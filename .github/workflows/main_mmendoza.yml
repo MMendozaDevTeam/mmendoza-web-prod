@@ -56,4 +56,4 @@ jobs:
           app-name: 'mmendoza'
           slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_6D3A8D20EF584E8BA01A7E52B1106014 }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_25F8CC616F194CC6923C55217BD6179F }}
