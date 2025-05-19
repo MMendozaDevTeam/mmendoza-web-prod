@@ -1,10 +1,22 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Projects\\Clients\\Mauricio\\mmendoza-web\\",
+  "WorkspaceRootPath": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{00EDB8D3-D754-F51E-9D13-F776F26FDF08}|C:\\Projects\\Clients\\Mauricio\\mmendoza-web|c:\\projects\\clients\\mauricio\\mmendoza-web\\landing\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{00EDB8D3-D754-F51E-9D13-F776F26FDF08}|C:\\Projects\\Clients\\Mauricio\\mmendoza-web|solutionrelative:landing\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|c:\\projects\\clientes\\mauricio\\mmendoza-web\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|solutionrelative:index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
+      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|solutionrelative:controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\app_code\\global_exec.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
+      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|solutionrelative:app_code\\global_exec.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|c:\\projects\\clientes\\mauricio\\mmendoza-web\\javascriptfunctions\\a_clientes.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Projects\\Clientes\\Mauricio\\mmendoza-web|solutionrelative:javascriptfunctions\\a_clientes.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     }
   ],
   "DocumentGroupContainers": [
@@ -24,13 +36,52 @@
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "index.html",
-              "DocumentMoniker": "C:\\Projects\\Clients\\Mauricio\\mmendoza-web\\landing\\index.html",
-              "RelativeDocumentMoniker": "landing\\index.html",
-              "ToolTip": "C:\\Projects\\Clients\\Mauricio\\mmendoza-web\\landing\\index.html",
-              "RelativeToolTip": "landing\\index.html",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAWAAAAAAAAAA==",
+              "DocumentMoniker": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\index.html",
+              "RelativeDocumentMoniker": "index.html",
+              "ToolTip": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\index.html",
+              "RelativeToolTip": "index.html",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAAOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
-              "WhenOpened": "2025-04-17T13:25:57.096Z",
+              "WhenOpened": "2025-05-19T19:48:14.826Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "a_clientes.js",
+              "DocumentMoniker": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\javascriptfunctions\\a_clientes.js",
+              "RelativeDocumentMoniker": "javascriptfunctions\\a_clientes.js",
+              "ToolTip": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\javascriptfunctions\\a_clientes.js",
+              "RelativeToolTip": "javascriptfunctions\\a_clientes.js",
+              "ViewState": "AgIAAG4AAAAAAAAAAAAuwKEAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2025-05-19T17:43:19.653Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "global_exec.vb",
+              "DocumentMoniker": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\App_Code\\global_exec.vb",
+              "RelativeDocumentMoniker": "App_Code\\global_exec.vb",
+              "ToolTip": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\App_Code\\global_exec.vb",
+              "RelativeToolTip": "App_Code\\global_exec.vb",
+              "ViewState": "AgIAAAEAAAAAAAAAAAAUwBIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2025-05-19T17:42:57.944Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "configuracion_controller.aspx.vb",
+              "DocumentMoniker": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\controllers\\configuracion_controller.aspx.vb",
+              "RelativeDocumentMoniker": "controllers\\configuracion_controller.aspx.vb",
+              "ToolTip": "C:\\Projects\\Clientes\\Mauricio\\mmendoza-web\\controllers\\configuracion_controller.aspx.vb",
+              "RelativeToolTip": "controllers\\configuracion_controller.aspx.vb",
+              "ViewState": "AgIAACMBAAAAAAAAAAAmwDMBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2025-05-19T17:34:15.783Z",
               "EditorCaption": ""
             }
           ]

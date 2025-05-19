@@ -244,55 +244,90 @@ Partial Class controllers_configuracion_controller
         End If
     End Sub
 
+    'Private Sub subirArchivos()
+    '    If exec.userHasFunctionAccess(userName, "admin_archivos") Then
+    '        Dim filename, googleFileName, badFiles As String
+    '        Dim ext As String
+
+    '        If hfc.Count > 0 Then
+    '            badFiles = ""
+    '            Dim fileupload As fileClassGoogle = New fileClassGoogle()
+    '            'fileupload.auth_init()
+    '            For i = 0 To hfc.Count - 1
+    '                Dim pf As HttpPostedFile = hfc(i)
+    '                ext = Path.GetExtension(pf.FileName).ToLower()
+    '                filename = Path.GetFileNameWithoutExtension(pf.FileName).ToUpper()
+    '                ext = ext.Remove(0, 1)
+
+    '                If ext.ToUpper() = "PDF" Then
+    '                    ds = exec.getClientDataByRFC(filename)
+    '                    If ds.Tables(0).Rows.Count > 0 Then
+    '                        id_user = ds.Tables(0).Rows(0)("id").ToString()
+
+    '                        googleFileName = filename + "_" + tipoArchivos + "." + ext
+
+    '                        Dim fs As Stream = pf.InputStream
+
+    '                        Dim br As New BinaryReader(fs)
+    '                        Dim bytes As Byte() = br.ReadBytes(Convert.ToInt32(fs.Length))
+    '                        Dim base64String As String = Convert.ToBase64String(bytes)
+
+    '                        Dim fsGoole As MemoryStream = New MemoryStream(Convert.FromBase64String(base64String))
+    '                        fileupload.update(fsGoole, id_user, googleFileName)
+
+    '                        fileupload.Run().Wait()
+    '                        Dim downloadUrl As String = fileupload.getdownloadUrl()
+
+    '                        exec.subirArchivosParaAPI(id_user, googleFileName, downloadUrl, tipoArchivos)
+    '                        'exec.subirArchivoBase64(newID, base64String)
+    '                    Else
+    '                        badFiles += pf.FileName + ", "
+    '                    End If
+    '                End If
+    '            Next
+    '            If badFiles = "" Then
+    '                Response.Write("ok")
+    '            Else
+    '                Response.Write(html.errorLabel("Los siguientes archivos no tienen el formato correcto de un RFC valido dentro del sistema: " + badFiles))
+    '            End If
+    '        End If
+    '    Else
+    '        Response.StatusCode = 403
+    '    End If
+    'End Sub
+
     Private Sub subirArchivos()
-        If exec.userHasFunctionAccess(userName, "admin_archivos") Then
-            Dim filename, googleFileName, badFiles As String
-            Dim ext As String
+        Dim baseURL As String = "https://www.consultoresyasesoresmmendoza.com/"
 
-            If hfc.Count > 0 Then
-                badFiles = ""
-                Dim fileupload As fileClassGoogle = New fileClassGoogle()
-                'fileupload.auth_init()
-                For i = 0 To hfc.Count - 1
-                    Dim pf As HttpPostedFile = hfc(i)
-                    ext = Path.GetExtension(pf.FileName).ToLower()
-                    filename = Path.GetFileNameWithoutExtension(pf.FileName).ToUpper()
-                    ext = ext.Remove(0, 1)
+        Dim tipoPath As String
+        If tipoArchivos = "OPINION" Then
+            tipoPath = "files/OC/"
+        ElseIf tipoArchivos = "CONSTANCIA" Then
+            tipoPath = "files/CSF/"
+        End If
 
-                    If ext.ToUpper() = "PDF" Then
-                        ds = exec.getClientDataByRFC(filename)
-                        If ds.Tables(0).Rows.Count > 0 Then
-                            id_user = ds.Tables(0).Rows(0)("id").ToString()
-
-                            googleFileName = filename + "_" + tipoArchivos + "." + ext
-
-                            Dim fs As Stream = pf.InputStream
-
-                            Dim br As New BinaryReader(fs)
-                            Dim bytes As Byte() = br.ReadBytes(Convert.ToInt32(fs.Length))
-                            Dim base64String As String = Convert.ToBase64String(bytes)
-
-                            Dim fsGoole As MemoryStream = New MemoryStream(Convert.FromBase64String(base64String))
-                            fileupload.update(fsGoole, id_user, googleFileName)
-
-                            fileupload.Run().Wait()
-                            Dim downloadUrl As String = fileupload.getdownloadUrl()
-
-                            exec.subirArchivosParaAPI(id_user, googleFileName, downloadUrl, tipoArchivos)
-                            'exec.subirArchivoBase64(newID, base64String)
-                        Else
-                            badFiles += pf.FileName + ", "
-                        End If
-                    End If
-                Next
-                If badFiles = "" Then
-                    Response.Write("ok")
-                Else
-                    Response.Write(html.errorLabel("Los siguientes archivos no tienen el formato correcto de un RFC valido dentro del sistema: " + badFiles))
-                End If
+        If hfc.Count > 0 Then
+            Dim sPath As String = System.Web.Hosting.HostingEnvironment.MapPath("~/" + tipoPath)
+            If Not Directory.Exists(sPath) Then
+                Directory.CreateDirectory(sPath)
             End If
-        Else
-            Response.StatusCode = 403
+            For i = 0 To hfc.Count - 1
+                Dim rfcFile As String = Path.GetFileNameWithoutExtension(hfc(i).FileName)
+                Dim dsRFC As DataSet = exec.getIDByRFC(rfcFile)
+                If dsRFC.Tables.Count = 0 OrElse dsRFC.Tables(0).Rows.Count = 0 Then
+                    ' Skip this file if no ID is found
+                    Continue For
+                End If
+                Dim fileName As String = rfcFile + "_" + tipoArchivos + ".pdf"
+                Dim fileURL As String = baseURL + tipoPath + fileName
+                Dim rfcID As String = exec.getIDByRFC(rfcFile).Tables(0).Rows(0)("id").ToString()
+
+                Dim pf As HttpPostedFile = hfc(i)
+                Dim savePath As String = Path.Combine(sPath, fileName)
+                pf.SaveAs(savePath)
+                exec.subirArchivosParaAPI(rfcID, fileName, fileURL, tipoArchivos)
+            Next
+            Response.Write("ok")
         End If
     End Sub
 

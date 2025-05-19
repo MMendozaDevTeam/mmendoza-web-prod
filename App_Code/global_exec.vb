@@ -6,6 +6,7 @@ Imports Microsoft.VisualBasic
 Imports System.Text
 
 Imports System.IO
+Imports System.Diagnostics
 
 Public Class global_exec
     Public db As New sqlConn()
@@ -418,6 +419,22 @@ Public Class global_exec
         Return db.Inserted_ID
     End Function
 
+    'Public Sub subirArchivosParaAPI(id_user As String, filename As String, downloadUrl As String, tipo As String)
+    '    query = "delete from tb_clientes_archivos_para_api where cliente_id = " + id_user + " and tipo = '" + tipo + "'"
+
+    '    query += " insert into tb_clientes_archivos_para_api (cliente_id,fileName,google_url,upload_date,active,tipo)"
+    '    query += " values ("
+    '    query += "'" + id_user + "'"
+    '    query += ",'" + filename + "'"
+    '    query += ",'" + downloadUrl + "'"
+    '    query += ",getdate()"
+    '    query += ",1"
+    '    query += ",'" + tipo + "'"
+    '    query += ")"
+    '    db.ExecuteNonQuery(query)
+
+    'End Sub
+
     Public Sub subirArchivosParaAPI(id_user As String, filename As String, downloadUrl As String, tipo As String)
         query = "delete from tb_clientes_archivos_para_api where cliente_id = " + id_user + " and tipo = '" + tipo + "'"
 
@@ -433,6 +450,12 @@ Public Class global_exec
         db.ExecuteNonQuery(query)
 
     End Sub
+
+    Public Function getIDByRFC(rfc As String) As DataSet
+        query = "select id from tb_clientes where rfc = '" + rfc + "';"
+        db.ExecuteQuery(query)
+        Return db.dataSet
+    End Function
 
     Public Function getArchivos(id_user As String, fromDate As String, toDate As String) As DataSet
         query = "select id, fileName, fileExt, google_url, upload_date, upload_by_employee, fileDate"
