@@ -3,10 +3,6 @@
   "WorkspaceRootPath": "C:\\Users\\Carlos\\Downloads\\wwwroot\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\web.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
-      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:web.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
       "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
     },
@@ -30,7 +26,7 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 1,
               "Title": "a_clientes_xml.js",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js",
               "RelativeDocumentMoniker": "javascriptfunctions\\a_clientes_xml.js",
@@ -45,19 +41,6 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "Web.config",
-              "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\Web.config",
-              "RelativeDocumentMoniker": "Web.config",
-              "ToolTip": "C:\\Users\\Carlos\\Downloads\\wwwroot\\Web.config",
-              "RelativeToolTip": "Web.config",
-              "ViewState": "AgIAAEAAAAAAAAAAAAAAAE4AAAAIAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
-              "WhenOpened": "2025-07-09T16:51:04.306Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
               "Title": "a_cliente_xml.aspx",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\a_cliente_xml.aspx",
               "RelativeDocumentMoniker": "a_cliente_xml.aspx",
@@ -70,7 +53,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 2,
               "Title": "configuracion_controller.aspx.vb",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb",
               "RelativeDocumentMoniker": "controllers\\configuracion_controller.aspx.vb",
