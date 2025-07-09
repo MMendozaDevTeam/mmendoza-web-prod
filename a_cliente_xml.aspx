@@ -27,7 +27,11 @@
                     </div>
                     <h2 id="cfdisCount" style="display:none;margin: 0;display: flex;justify-content: center;"></h2>
                     <div class="form-group col-md-12 b-r">
-                        <button type="button" onclick="generarCuadros()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar cuadros</button>    
+                        <button type="button" onclick="generarCuadros()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar cuadros</button>
+                        <div class="checkbox checkbox-success checkbox-inline pull-left m-r-10">
+                            <input id="pue" type="checkbox">
+                            <label for="pue"> Solo PUE </label>
+                        </div>
                         <%--<button type="button" onclick="generarDiot()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Diot</button>--%>    
                         <%--<button type="button" onclick="generaPagos()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Pagos</button>--%>
                     </div>

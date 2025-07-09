@@ -123,7 +123,7 @@ function generarCuadros() {
 
     $("#myLink").css('display', 'none')
     $("#myLink").attr('href', '');
-
+    var isChecked_PUE = $("#pue").is(':checked');
     var fecha_desde = $("#tbx_fecha_desde").val()
     var fecha_hasta = $("#tbx_fecha_hasta").val()
 
@@ -228,7 +228,12 @@ function generarCuadros() {
                                     //console.log("BASE 64 ", myUUIDs[i].xml)
 
                                     if (myUUIDs[i].xml != "Pendiente" && myUUIDs[i].xml != "No disponible") {
-
+                                        if (isChecked_PUE) {
+                                            if (myUUIDs[i].metodoPago != "PUE") {
+                                                continue;
+                                            }
+                                        }
+                                        
                                         myDecodedString = atob(data.data[i].xml)
 
                                         //myDecodedString = Base64.decode(myUUIDs[i].xml)

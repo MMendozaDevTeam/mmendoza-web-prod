@@ -9,7 +9,10 @@ function crearCliente() {
     var email1 = $("#tbx_email1").val()
     var email2 = $("#tbx_email2").val()
     var email3 = $("#tbx_email3").val()
-
+    var ciec = $("#tbx_ciec").val()
+    var fiel = $("#tbx_fiel").val()
+    var keyFile = $("#file_key")[0].files[0];
+    var cerFile = $("#file_cer")[0].files[0];
     var clasificacion;
 
     if (document.getElementById('radio1').checked) {
@@ -59,10 +62,18 @@ function crearCliente() {
         postData.append("email1", email1);
         postData.append("email2", email2);
         postData.append("email3", email3);
+        postData.append("ciec", ciec);
+        postData.append("fiel", fiel);
         postData.append("userName", userName)
         postData.append("token", token)
         postData.append("clasificacion", clasificacion)
-
+        // Append the files if they are selected
+        if (keyFile) {
+            postData.append("keyFile", keyFile);
+        }
+        if (cerFile) {
+            postData.append("cerFile", cerFile);
+        }
         $.ajax({
             type: "POST",
             data: postData,

@@ -32,6 +32,8 @@ function getClienteGeralInfo() {
 
             $("#tbx_name").val(datos[0].name);
             $("#tbx_rfc").val(datos[0].rfc);
+            $("#tbx_ciec").val(datos[0].ciec);
+            $("#tbx_fiel").val(datos[0].fiel);
             $("#tbx_email1").val(datos[0].email1);
             $("#tbx_email2").val(datos[0].email2);
             $("#tbx_email3").val(datos[0].email3);
@@ -82,10 +84,13 @@ function actualizarCliente(password) {
     var email1 = $("#tbx_email1").val()
     var email2 = $("#tbx_email2").val()
     var email3 = $("#tbx_email3").val()
+    var ciec = $("#tbx_ciec").val()
+    var fiel = $("#tbx_fiel").val()
+    var keyFile = $("#file_key")[0].files[0];
+    var cerFile = $("#file_cer")[0].files[0];
     var whatsAppAlias = $("#tbx_whatsapp").val()
     var wwtelefono = $("#tbx_telefono").val()
     var clasificacion;
-
     if (document.getElementById('radio1').checked) {
         clasificacion = 'Cliente';
     }
@@ -124,7 +129,6 @@ function actualizarCliente(password) {
     }
 
     if ($("#divMsg").html() === "") {
-
         $("#divMsg").empty()
         var postData = new FormData();
         postData.append("method", "actualizarCliente")
@@ -133,6 +137,8 @@ function actualizarCliente(password) {
         postData.append("email1", email1);
         postData.append("email2", email2);
         postData.append("email3", email3);
+        postData.append("ciec", ciec);
+        postData.append("fiel", fiel);
         postData.append("whatsAppAlias", whatsAppAlias);
         postData.append("wwtelefono", wwtelefono);
         postData.append("userName", userName)
@@ -140,6 +146,14 @@ function actualizarCliente(password) {
         postData.append("clasificacion", clasificacion)
         postData.append("id_user", id_user)
         postData.append("password", password)
+
+        // Append the files if they are selected
+        if (keyFile) {
+            postData.append("keyFile", keyFile);
+        }
+        if (cerFile) {
+            postData.append("cerFile", cerFile);
+        }
 
         $.ajax({
             type: "POST",
@@ -152,9 +166,13 @@ function actualizarCliente(password) {
                 $("#btn_actualizarCliente").attr({ disabled: "disabled" });
             },
             success: function (data) {
-                if (data === "ok" || data === "okok") {
-                    showToaster("Cliente actualizado", "Transacción exitosa", "success", "center")
-                } else {
+                if (data === "ok") {
+                    showToaster("Cliente actualizado - Fiel no Actualizada", "Transacción exitosa", "success", "center")
+                }
+                else if (data === "okok") {
+                    showToaster("Cliente actualizado - Fiel Actualizada", "Transacción exitosa", "success", "center")
+                }
+                else {
                     $("#divMsg").html(data)
                 }
             },

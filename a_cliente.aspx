@@ -30,6 +30,34 @@
                     </div>
 
                     <div class="form-group">
+                        <label class="col-md-12">CIEC<span class="help"> </span></label>
+                        <div class="col-md-12">
+                            <input id="tbx_ciec" type="text" class="form-control" placeholder="CIEC" value="">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-md-12">FIEL<span class="help"> </span></label>
+                        <div class="col-md-12">
+                            <input id="tbx_fiel" type="text" class="form-control" placeholder="FIEL" value="">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-md-12">Archivo .key<span class="help"> </span></label>
+                        <div class="col-md-12">
+                            <input id="file_key" type="file" class="form-control" accept=".key">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-md-12">Archivo .cer<span class="help"> </span></label>
+                        <div class="col-md-12">
+                            <input id="file_cer" type="file" class="form-control" accept=".cer">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
                         <label class="col-md-12" for="example-email">Correo electrónico (Opción 1) <span style="color:red;">*</span> <span class="help">e.g. "example@gmail.com"</span></label>
                         <div class="col-md-12">
                             <input type="email" id="tbx_email1" name="example-email" class="form-control" placeholder="Email" >

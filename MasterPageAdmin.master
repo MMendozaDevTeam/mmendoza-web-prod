@@ -128,7 +128,7 @@
                             <img src="img/user.png" alt="user-img" width="36" class="img-circle"><b class="hidden-xs" id="usernameLabel1"></b><span class="caret"></span> </a>
                         <ul class="dropdown-menu dropdown-user animated flipInY">
                             <li role="separator" class="divider"></li>
-                            <li><a href="#" onclick="logout()"><i class="fa fa-power-off"></i>&nbsp;&nbsp;  Cerrar sesión</a></li>
+                            <li><a href="#" onclick="logout()"><i class="fa fa-power-off"></i>&nbsp;&nbsp;  Cerrar sesion</a></li>
                         </ul>
                         <!-- /.dropdown-user -->
                     </li>
@@ -157,7 +157,7 @@
                         <a href="#" class="dropdown-toggle u-dropdown" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><b id="usernameLabel2"></b><span class="caret"></span></a>
                         <ul class="dropdown-menu animated flipInY">
                             <li role="separator" class="divider"></li>
-                            <li><a href="#" onclick="logout()"><i class="fa fa-power-off"></i>&nbsp;&nbsp;  Cerrar sesión</a></li>
+                            <li><a href="#" onclick="logout()"><i class="fa fa-power-off"></i>&nbsp;&nbsp;  Cerrar sesion</a></li>
                         </ul>
                     </div>
                 </div>
@@ -335,7 +335,7 @@
                     localStorage.removeItem('token')
                     localStorage.removeItem('userName')
                     //window.location.href = "landing/Default.aspx"
-                    window.location.href = "landing/index.html"
+                    window.location.href = "index.html"
                 },
                 error: function (data) {
 

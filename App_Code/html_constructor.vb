@@ -1,4 +1,4 @@
-﻿Imports System
+Imports System
 Imports System.Data
 Imports System.Diagnostics
 Imports System.Net
@@ -823,6 +823,7 @@ Public Class html_constructor
         htmlDiv.AppendLine("        <th>Nombre</th>")
         htmlDiv.AppendLine("        <th>RFC</th>")
         htmlDiv.AppendLine("        <th>CFDIS (" + DateTime.Now.Year.ToString() + ")</th>")
+        htmlDiv.AppendLine("        <th>Fiel</th>")
 
         htmlDiv.AppendLine("    </tr>")
         htmlDiv.AppendLine("    </thead>")
@@ -832,6 +833,7 @@ Public Class html_constructor
         htmlDiv.AppendLine("        <th>Nombre</th>")
         htmlDiv.AppendLine("        <th>RFC</th>")
         htmlDiv.AppendLine("        <th>CFDIS (" + DateTime.Now.Year.ToString() + ")</th>")
+        htmlDiv.AppendLine("        <th>Fiel</th>")
 
         htmlDiv.AppendLine("    </tr>")
         htmlDiv.AppendLine("    </tfoot>")
@@ -855,6 +857,14 @@ Public Class html_constructor
             htmlDiv.AppendLine("        <td>" + ds.Tables(0).Rows(j)("Nombre").ToString() + "</td>")
             htmlDiv.AppendLine("        <td>" + ds.Tables(0).Rows(j)("RFC").ToString() + "</td>")
             htmlDiv.AppendLine("        <td>" + ds.Tables(0).Rows(j)("cfdiscount").ToString() + "</td>")
+            If ds.Tables(0).Rows(j)("validFiel").ToString() = "1" Then
+                htmlDiv.AppendLine("        <td>✅</td>")
+            ElseIf ds.Tables(0).Rows(j)("validFiel").ToString() = "0" Then
+                htmlDiv.AppendLine("        <td>❌</td>")
+            ElseIf ds.Tables(0).Rows(j)("validFiel").ToString() = "2" Then
+                htmlDiv.AppendLine("        <td>🔃</td>")
+            End If
+
             htmlDiv.AppendLine("    </tr>")
         Next
 

@@ -214,6 +214,7 @@ Public Class global_exec
         query += ",c.clasificacion as [Clasificacion]"
         query += ",c.email1"
         query += ",c.cfdiscount"
+        query += ",c.validFiel"
         query += " from tb_clientes c"
         query += " where c.active = 1"
         query += " order by c.[name]"
@@ -249,7 +250,7 @@ Public Class global_exec
     End Sub
 
     Public Function getClienteGeralInfo(id_user As String) As DataSet
-        query = "select  [name], rfc, email1, email2, email3,clasificacion,whatsapp_alias, telefono "
+        query = "select  [name], rfc, email1, email2, email3,clasificacion,whatsapp_alias, telefono, ciec, fiel "
         query += " from tb_clientes where id = " + id_user
         db.ExecuteQuery(query)
         Return db.dataSet
@@ -276,7 +277,7 @@ Public Class global_exec
         Return db.dataSet
     End Function
 
-    Public Sub actualizarCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, id_user As String, whatsAppAlias As String, wwtelefono As String)
+    Public Sub actualizarClienteFull(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, id_user As String, whatsAppAlias As String, wwtelefono As String, ciec As String, fiel As String, keyFilePath As String, cerFilePath As String)
         query = "update tb_clientes set"
         query += " name = '" + Replace(nombre, "'", "") + "'"
         query += ",email1 = '" + email1 + "'"
@@ -286,6 +287,26 @@ Public Class global_exec
         query += ",rfc = '" + rfc + "'"
         query += ",whatsapp_alias = '" + whatsAppAlias + "'"
         query += ",telefono = '" + wwtelefono + "'"
+        query += ",ciec = '" + ciec + "'"
+        query += ",fiel = '" + fiel + "'"
+        query += ",keyFile = '" + keyFilePath + "'"
+        query += ",cerFile = '" + cerFilePath + "'"
+        query += " where id = '" + id_user + "' and active=1"
+        db.ExecuteNonQuery(query)
+    End Sub
+
+    Public Sub actualizarCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, id_user As String, whatsAppAlias As String, wwtelefono As String, ciec As String, fiel As String)
+        query = "update tb_clientes set"
+        query += " name = '" + Replace(nombre, "'", "") + "'"
+        query += ",email1 = '" + email1 + "'"
+        query += ",email2 = '" + email2 + "'"
+        query += ",email3 = '" + email3 + "'"
+        query += ",clasificacion = '" + clasificacion + "'"
+        query += ",rfc = '" + rfc + "'"
+        query += ",whatsapp_alias = '" + whatsAppAlias + "'"
+        query += ",telefono = '" + wwtelefono + "'"
+        query += ",ciec = '" + ciec + "'"
+        query += ",fiel = '" + fiel + "'"
         query += " where id = '" + id_user + "' and active=1"
         db.ExecuteNonQuery(query)
     End Sub
@@ -310,11 +331,11 @@ Public Class global_exec
         End If
     End Function
 
-    Public Function crearCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String) As String
+    Public Function crearCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, ciec As String, fiel As String, keyFile As String, cerFile As String) As String
         Dim password As String = CrearPassword(8)
         Dim encriptacion As String = GetHash(password)
 
-        query = "insert into tb_clientes (name,rfc,email1,email2,email3,[password],active,clasificacion) values ("
+        query = "insert into tb_clientes (name,rfc,email1,email2,email3,[password],active,clasificacion, ciec, fiel,keyFile,cerFile ) values ("
         query += "'" + Replace(nombre, "'", "") + "'"
         query += ",upper('" + Replace(rfc, "'", "") + "')"
         query += ",'" + Replace(email1, "'", "") + "'"
@@ -323,6 +344,10 @@ Public Class global_exec
         query += ",'" + encriptacion + "'"
         query += ",1"
         query += ",'" + clasificacion + "'"
+        query += ",'" + ciec + "'"
+        query += ",'" + fiel + "'"
+        query += ",'" + keyFile + "'"
+        query += ",'" + cerFile + "'"
         query += ")"
         db.ExecuteNonQuery(query)
 
