@@ -113,6 +113,385 @@ function generaPagos() {
     });
 }
 
+function generarComplementos() {
+   
+    $("#cfdisCount").html('');
+
+    $("#myLink").css('display', 'none')
+    $("#myLink").attr('href', '');
+   
+    var fecha_desde = $("#tbx_fecha_desde").val()
+    var fecha_hasta = $("#tbx_fecha_hasta").val()
+
+    if (fecha_desde === "" || fecha_hasta === "") {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
+    } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
+    } else {
+        var postData = new FormData();
+        postData.append("method", "getClientDataByIDK")
+        postData.append("id_user", id_user)
+        postData.append("userName", userName)
+        postData.append("token", token)
+
+        // Obtiene cliente, luego realiza solicitud de comprobantes tipo "P"
+        $.ajax({
+            type: "POST",
+            data: postData,
+            processData: false,
+            contentType: false,
+            url: "/controllers/configuracion_controller.aspx",
+            beforeSend: function () {
+                showLoading();
+            },
+            success: function (data) {
+                console.log(data)
+                var myObj = JSON.parse(data)
+                var rfc = myObj.Table[0].rfc
+
+
+                var myParm = {};
+                myParm.apikey = myObj.Table[0].myKey;
+                myParm.fechaIni = fecha_desde
+                myParm.fechaFin = fecha_hasta
+                myParm.rfc = rfc
+                myParm.tipoDeComprobante = "P"
+                //myParm.estatus = "vigente"
+                //myParm.layout = "default"
+
+                $.ajax({
+                    type: "POST",
+                    url: "https://sistema.bovedafacturalo.com/ws/obtenerCFDISPorFecha",
+                    cache: false,
+                    data: myParm,
+                    async: false,
+                    success: function (data) {
+                        console.log("Response API:",data)
+                        if (data.codigo === 200) {
+                            //console.log(data)
+                            var myDecodedString
+                            myUUIDs = data.data
+
+                            if (myUUIDs.length > 0) {
+                                var myTable = [];
+
+                                var Ingreso_subtotalResumen = 0
+                                var Ingreso_iva8Resumen = 0
+                                var Ingreso_iva16Resumen = 0
+                                var Ingreso_TotalImpuestosTrasladadosResumen = 0
+                                var Ingreso_retISRResumen = 0
+                                var Ingreso_retIVAResumen = 0
+                                var Ingreso_TotalImpuestosRetenidosResumen = 0
+                                var Ingreso_descuentoResumen = 0
+                                var Ingreso_totalResumen = 0
+
+                                var gasto_subtotalResumen = 0
+                                var gasto_iva8Resumen = 0
+                                var gasto_iva16Resumen = 0
+                                var gasto_TotalImpuestosTrasladadosResumen = 0
+                                var gasto_retISRResumen = 0
+                                var gasto_retIVAResumen = 0
+                                var gasto_TotalImpuestosRetenidosResumen = 0
+                                var gasto_descuentoResumen = 0
+                                var gasto_totalResumen = 0
+
+                                for (var i = 0; i < myUUIDs.length; i++) {
+                                    var clasificacion = "N/A"
+                                    var TipodeComprobante = "OTRO"
+                                    var TotalImpuestosTrasladados = 0
+                                    var TotalImpuestosRetenidos = 0
+                                    var iva8 = 0
+                                    var iva16 = 0
+                                    var retIVA = 0
+                                    var retISR = 0
+                                    var descuento = 0
+                                    var RegimenFiscal = "n/a"
+                                    var RegimenFiscalReceptor = "n/a"
+                                    var Moneda = "n/a"
+                                    var UsoCFDI = "n/a"
+
+                                    if (myUUIDs[i].xml != "Pendiente" && myUUIDs[i].xml != "No disponible") {
+                                        //if (isChecked_PUE) {
+                                        //    if (myUUIDs[i].metodoPago != "PUE") {
+                                        //        continue;
+                                        //    }
+                                        //}
+
+                                        myDecodedString = atob(data.data[i].xml)
+
+                                        //myDecodedString = Base64.decode(myUUIDs[i].xml)
+                                        //console.log("de codificada", myDecodedString)
+
+                                        if (myDecodedString.substring(0, 1) != "<") myDecodedString = myDecodedString.substring(1)
+                                        //console.log("primera letra",myDecodedString)
+                                        if (myDecodedString.substring(0, 1) != "<") myDecodedString = myDecodedString.substring(1)
+                                        //console.log("segunda letra",myDecodedString)
+                                        if (myDecodedString.substring(0, 1) != "<") myDecodedString = myDecodedString.substring(1)
+                                        // console.log("tercera letra", myDecodedString)
+                                        myDecodedString = myDecodedString.replace('AÃ±o', 'Anio')
+                                        //myDecodedString = myDecodedString.substring(3)
+                                        //console.log("sin 3 digitos",myDecodedString)
+                                        //console.log(xml2json(decodedStringAtoB.substring(3),""))
+                                        var xmlDoc = new DOMParser().parseFromString(myDecodedString, "text/xml")
+                                        //console.log(xmlDoc)
+                                        ////console.log(xmlDoc.getElementsByTagName("cfdi:Conceptos"))
+
+
+                                        var jsonString = JSON.stringify(xmlToJson(xmlDoc))
+                                        //console.log(jsonString)
+                                        var obj = JSON.parse(jsonString)
+                                        //console.log(obj)
+                                        //console.log(obj["cfdi:Comprobante"]["cfdi:Complemento"]["tfd:TimbreFiscalDigital"]["@attributes"].UUID)
+
+                                        if (typeof (obj["cfdi:Comprobante"]["cfdi:Emisor"]) != "undefined") {
+                                            if (typeof (obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"]) != "undefined") {
+                                                RegimenFiscal = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"].RegimenFiscal
+                                            }
+                                        }
+
+                                        if (typeof (obj["cfdi:Comprobante"]["cfdi:Receptor"]) != "undefined") {
+
+                                            if (typeof (obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].RegimenFiscalReceptor) != "undefined") {
+                                                RegimenFiscalReceptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].RegimenFiscalReceptor
+                                            }
+
+                                            if (typeof (obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].UsoCFDI) != "undefined") {
+                                                UsoCFDI = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].UsoCFDI
+                                            }
+                                        }
+
+                                        if (typeof (obj["cfdi:Comprobante"]["@attributes"].Moneda) != "undefined") {
+                                            Moneda = obj["cfdi:Comprobante"]["@attributes"].Moneda
+                                        }
+
+                                        if (typeof (obj["cfdi:Comprobante"]["@attributes"].Descuento) != "undefined") {
+                                            descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento
+                                        }
+
+                                        if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]) != "undefined") {
+                                            if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"]) != "undefined") {
+                                                if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosTrasladados) != "undefined") {
+                                                    TotalImpuestosTrasladados = TotalImpuestosTrasladados + parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosTrasladados)
+
+                                                    if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]) != "undefined") {
+                                                        if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]) != "undefined") {
+                                                            var traslados = []
+                                                            traslados = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]
+
+                                                            if (traslados.length > 0) {
+                                                                for (var n = 0; n < traslados.length; n++) {
+                                                                    if (traslados[n]["@attributes"].TasaOCuota === "0.080000") {
+                                                                        iva8 = iva8 + parseFloat(traslados[n]["@attributes"].Importe)
+                                                                    } else if (traslados[n]["@attributes"].TasaOCuota === "0.160000") {
+                                                                        iva16 = iva16 + parseFloat(traslados[n]["@attributes"].Importe)
+                                                                    }
+                                                                }
+                                                            } else {
+                                                                if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"].TasaOCuota) != "undefined") {
+                                                                    if (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"].TasaOCuota === "0.080000" || obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"].TasaOCuota === "0.08") {
+                                                                        iva8 = iva8 + parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"].Importe)
+                                                                    } else if (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"].TasaOCuota === "0.160000" || obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"].TasaOCuota === "0.16") {
+                                                                        iva16 = iva16 + parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"].Importe)
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+
+                                                if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosRetenidos) != "undefined") {
+                                                    TotalImpuestosRetenidos = TotalImpuestosRetenidos + parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosRetenidos)
+
+                                                    if (parseFloat(TotalImpuestosRetenidos) > 0) {
+                                                        if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]["cfdi:Retencion"]) != "undefined") {
+                                                            var retensiones = []
+                                                            retensiones = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]["cfdi:Retencion"]
+                                                            if (retensiones.length > 0) {
+
+                                                                for (var m = 0; m < retensiones.length; m++) {
+                                                                    if (retensiones[m]["@attributes"].Impuesto === "001") {
+                                                                        retISR = retISR + parseFloat(retensiones[m]["@attributes"].Importe)
+                                                                    } else if (retensiones[m]["@attributes"].Impuesto === "002") {
+                                                                        retIVA = retIVA + parseFloat(retensiones[m]["@attributes"].Importe)
+                                                                    }
+                                                                }
+                                                            } else {
+                                                                if (typeof (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]["cfdi:Retencion"]["@attributes"].Importe) != "undefined") {
+                                                                    if (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]["cfdi:Retencion"]["@attributes"].Impuesto === "001") {
+                                                                        retISR = parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]["cfdi:Retencion"]["@attributes"].Importe)
+                                                                    } else if (obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]["cfdi:Retencion"]["@attributes"].Impuesto === "002") {
+                                                                        retIVA = parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]["cfdi:Retencion"]["@attributes"].Importe)
+                                                                    }
+                                                                }
+                                                            }
+
+
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if (myUUIDs[i].rfcReceptor === rfc && myUUIDs[i].tipoDeComprobante === "I") {
+                                            clasificacion = "Egreso"
+                                        } else if (myUUIDs[i].rfcEmisor === rfc && myUUIDs[i].tipoDeComprobante === "N") {
+                                            clasificacion = "Egreso"
+                                        } else if (myUUIDs[i].rfcReceptor === rfc && myUUIDs[i].tipoDeComprobante === "N") {
+                                            clasificacion = "Ingreso"
+                                        } else if (myUUIDs[i].rfcEmisor === rfc && myUUIDs[i].tipoDeComprobante != "N") {
+                                            clasificacion = "Ingreso"
+                                        } else if (myUUIDs[i].rfcReceptor === rfc && myUUIDs[i].tipoDeComprobante === "P") {
+                                            clasificacion = "Egreso"
+                                        } else if (myUUIDs[i].rfcReceptor === rfc && myUUIDs[i].tipoDeComprobante === "E") {
+                                            clasificacion = "Egreso"
+                                        } else if (myUUIDs[i].rfcEmisor === rfc && myUUIDs[i].tipoDeComprobante != "E") {
+                                            clasificacion = "Egreso"
+                                        } else if (myUUIDs[i].tipoDeComprobante === "I") {
+                                            clasificacion = "Ingreso"
+                                        }
+
+                                        if (myUUIDs[i].tipoDeComprobante === "I") {
+                                            TipodeComprobante = "Ingreso"
+                                        } else if (myUUIDs[i].tipoDeComprobante === "N") {
+                                            TipodeComprobante = "Nomina"
+                                        } else if (myUUIDs[i].tipoDeComprobante === "E") {
+                                            TipodeComprobante = "Egreso"
+                                        } else if (myUUIDs[i].tipoDeComprobante === "P") {
+                                            TipodeComprobante = "Pago"
+                                        } else if (myUUIDs[i].tipoDeComprobante === "T") {
+                                            TipodeComprobante = "Traslado"
+                                        }
+
+
+                                        var myRow = [
+                                            myUUIDs[i].uuid,
+                                            myUUIDs[i].fechaEmision,
+                                            myUUIDs[i].rfcEmisor,
+                                            RegimenFiscal,
+                                            myUUIDs[i].rfcReceptor,
+                                            RegimenFiscalReceptor,
+                                            iva8,
+                                            iva16,
+                                            TotalImpuestosTrasladados,
+                                            retISR,
+                                            retIVA,
+                                            TotalImpuestosRetenidos,
+                                            myUUIDs[i].subtotal,
+                                            myUUIDs[i].total,
+                                            Moneda,
+                                            clasificacion,
+                                            descuento,
+                                            TipodeComprobante,
+                                            myUUIDs[i].formaPago,
+                                            myUUIDs[i].metodoPago,
+                                            UsoCFDI
+                                        ]
+
+                                        if (clasificacion === "Ingreso") {
+
+                                            Ingreso_subtotalResumen += parseFloat(myUUIDs[i].subtotal)
+                                            Ingreso_iva8Resumen += parseFloat(iva8)
+                                            Ingreso_iva16Resumen += parseFloat(iva16)
+                                            Ingreso_TotalImpuestosTrasladadosResumen += parseFloat(TotalImpuestosTrasladados)
+                                            Ingreso_retISRResumen += parseFloat(retISR)
+                                            Ingreso_retIVAResumen += parseFloat(retIVA)
+                                            Ingreso_TotalImpuestosRetenidosResumen += parseFloat(TotalImpuestosRetenidos)
+                                            Ingreso_descuentoResumen += parseFloat(descuento)
+                                            Ingreso_totalResumen += parseFloat(myUUIDs[i].total)
+
+                                        } else if (clasificacion === "Egreso") {
+
+                                            gasto_subtotalResumen += parseFloat(myUUIDs[i].subtotal)
+                                            gasto_iva8Resumen += parseFloat(iva8)
+                                            gasto_iva16Resumen += parseFloat(iva16)
+                                            gasto_TotalImpuestosTrasladadosResumen += parseFloat(TotalImpuestosTrasladados)
+                                            gasto_retISRResumen += parseFloat(retISR)
+                                            gasto_retIVAResumen += parseFloat(retIVA)
+                                            gasto_TotalImpuestosRetenidosResumen += parseFloat(TotalImpuestosRetenidos)
+                                            gasto_descuentoResumen += parseFloat(descuento)
+                                            gasto_totalResumen += parseFloat(myUUIDs[i].total)
+
+                                        }
+                                        //console.log("iva", myUUIDs[i].iva)
+                                        myTable.push(myRow)
+                                    }
+
+                                    console.log(myTable)
+                                
+                                }
+
+                                $("#cfdisCount").html("CFDIS: " + data.totalRegistros)
+                                $("#cfdisCount").css('display', 'flex')
+                                
+                                //Generar excel 
+                                var postData = new FormData();
+                                postData.append("method", "generarComplementos")
+                                postData.append("id_user", id_user)
+                                postData.append("facturasData", JSON.stringify(myTable))
+                                postData.append("userName", userName)
+                                postData.append("token", token)
+
+                                $.ajax({
+                                    type: "POST",
+                                    data: postData,
+                                    cache: false,
+                                    processData: false,
+                                    contentType: false,
+                                    url: "/controllers/configuracion_controller.aspx",
+
+                                    success: function (data) {
+
+                                        $("#myLink").css('display', 'block')
+                                        $("#myLink").attr('download', rfc + '.xlsx')
+                                        $("#myLink").attr('textContent', 'Bajar Archivo')
+                                        $("#myLink").css('display', 'block')
+                                        $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                                        //saveAsXlsxFile(data)
+                                        //$("#myLink")
+                                        //showToaster('El ingreso fue guardado correctamente', '', 'success', 'full')
+                                    },
+
+                                    error: function (data) {
+                                        if (data.status === 401) {
+                                            logout();
+                                        }
+                                        if (data.status === 403) {
+                                            showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                                        } 
+                                    }
+                                });
+
+
+                            } else {
+                                alert("No se encontraron registros de la fecha seleccionada")
+                            }
+
+                        } else {
+                            alert("Error: " + data.mensaje + ", pongase en contacto con administrador del sistema")
+                        }
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+
+                    }
+                });
+            },
+            complete: function () {
+                hideLoading();
+            },
+            error: function (data) {
+                if (data.status === 401) {
+                    logout();
+                }
+                if (data.status === 403) {
+                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                }
+            }
+        });
+    }
+
+}
+
+
 function generarCuadros() {
     $("#morris-donut-chart").html('');
     $("#morris-donut-chart-iva8").html('');

@@ -190,6 +190,8 @@ Partial Class controllers_configuracion_controller
                         getClientDataByIDK()
                     Case "generarCuadros"
                         generarCuadros()
+                    Case "generarComplementos"
+                        generarComplementos()
                     Case "getMyQuery"
                         getMyQuery()
                     Case "execMyQuery"
@@ -4446,6 +4448,1762 @@ Partial Class controllers_configuracion_controller
         Response.Write(base64)
 
     End Function
+
+    Private Async Function generarComplementos() As Task
+        ds = exec.getClientDataByID(id_user)
+        Dim myCliente As String = ds.Tables(0).Rows(0)("name").ToString().ToUpper()
+
+        Dim factObject = JValue.Parse(facturasData)
+        Dim myTable As DataTable = New DataTable()
+
+        'Debug.WriteLine("Entrando al método de carga de facturas")
+        'Debug.WriteLine("Complementos" & factObject.ToString())
+
+        Dim tipocambio As String = "1"
+
+        ' Define columns for myTable
+        Dim mesEmision As DataColumn = New DataColumn("mesEmision", GetType(System.Int64))
+        Dim mesNombreEmision As DataColumn = New DataColumn("mesNombreEmision")
+        Dim uuid As DataColumn = New DataColumn("uuid")
+        Dim fechaEmision As DataColumn = New DataColumn("fechaEmision")
+        Dim rfcEmisor As DataColumn = New DataColumn("rfcEmisor")
+        Dim RegimenFiscal As DataColumn = New DataColumn("RegimenFiscal")
+        Dim rfcReceptor As DataColumn = New DataColumn("rfcReceptor")
+        Dim RegimenFiscalReceptor As DataColumn = New DataColumn("RegimenFiscalReceptor")
+        Dim iva8 As DataColumn = New DataColumn("iva8")
+        Dim iva16 As DataColumn = New DataColumn("iva16")
+        Dim TotalImpuestosTrasladados As DataColumn = New DataColumn("TotalImpuestosTrasladados")
+        Dim retISR As DataColumn = New DataColumn("retISR")
+        Dim retIVA As DataColumn = New DataColumn("retIVA")
+        Dim TotalImpuestosRetenidos As DataColumn = New DataColumn("TotalImpuestosRetenidos")
+        Dim subtotal As DataColumn = New DataColumn("subtotal")
+        Dim total As DataColumn = New DataColumn("total")
+        Dim Moneda As DataColumn = New DataColumn("Moneda")
+        Dim clasificacion As DataColumn = New DataColumn("clasificacion")
+        Dim descuento As DataColumn = New DataColumn("descuento")
+        Dim TipodeComprobante As DataColumn = New DataColumn("TipodeComprobante")
+        Dim formaPago As DataColumn = New DataColumn("formaPago")
+        Dim metodoPago As DataColumn = New DataColumn("metodoPago")
+        Dim UsoCFDI As DataColumn = New DataColumn("UsoCFDI")
+
+        myTable.Columns.Add(mesEmision)
+        myTable.Columns.Add(mesNombreEmision)
+        myTable.Columns.Add(uuid)
+        myTable.Columns.Add(fechaEmision)
+        myTable.Columns.Add(rfcEmisor)
+        myTable.Columns.Add(RegimenFiscal)
+        myTable.Columns.Add(rfcReceptor)
+        myTable.Columns.Add(RegimenFiscalReceptor)
+        myTable.Columns.Add(iva8)
+        myTable.Columns.Add(iva16)
+        myTable.Columns.Add(TotalImpuestosTrasladados)
+        myTable.Columns.Add(retISR)
+        myTable.Columns.Add(retIVA)
+        myTable.Columns.Add(TotalImpuestosRetenidos)
+        myTable.Columns.Add(subtotal)
+        myTable.Columns.Add(total)
+        myTable.Columns.Add(Moneda)
+        myTable.Columns.Add(clasificacion)
+        myTable.Columns.Add(descuento)
+        myTable.Columns.Add(TipodeComprobante)
+        myTable.Columns.Add(formaPago)
+        myTable.Columns.Add(metodoPago)
+        myTable.Columns.Add(UsoCFDI)
+
+        Dim myTableTemp As DataTable = myTable.Clone()
+        Dim dsFact As DataSet = New DataSet()
+
+        ' Populate myTable
+        For Each factRow In factObject
+            Dim mEmi As Integer = Month(Convert.ToDateTime(Convert.ToString(factRow(1))))
+            Dim mEmiNombre As String = getMes(Convert.ToInt32(mEmi))
+            myTable.Rows.Add(mEmi, mEmiNombre, Convert.ToString(factRow(0)), Convert.ToString(factRow(1)), Convert.ToString(factRow(2)), Convert.ToString(factRow(3)), Convert.ToString(factRow(4)), Convert.ToString(factRow(5)), Convert.ToString(factRow(6)), Convert.ToString(factRow(7)), Convert.ToString(factRow(8)), Convert.ToString(factRow(9)), Convert.ToString(factRow(10)), Convert.ToString(factRow(11)), Convert.ToString(factRow(12)), Convert.ToString(factRow(13)), Convert.ToString(factRow(14)), Convert.ToString(factRow(15)), Convert.ToString(factRow(16)), Convert.ToString(factRow(17)), Convert.ToString(factRow(18)), Convert.ToString(factRow(19)), Convert.ToString(factRow(20)))
+        Next
+
+        myTable.DefaultView.Sort = "mesEmision asc, clasificacion desc, TipodeComprobante, rfcEmisor"
+        myTable = myTable.DefaultView.ToTable()
+
+        ' Print myTable contents
+        Debug.WriteLine("myTable Contents:")
+        Debug.WriteLine("Rows: " & myTable.Rows.Count)
+
+        For Each row As DataRow In myTable.Rows
+            Debug.WriteLine($"mesEmision: {row("mesEmision")}, mesNombreEmision: {row("mesNombreEmision")}, uuid: {row("uuid")}, fechaEmision: {row("fechaEmision")}, rfcEmisor: {row("rfcEmisor")}, RegimenFiscal: {row("RegimenFiscal")}, rfcReceptor: {row("rfcReceptor")}, RegimenFiscalReceptor: {row("RegimenFiscalReceptor")}, iva8: {row("iva8")}, iva16: {row("iva16")}, TotalImpuestosTrasladados: {row("TotalImpuestosTrasladados")}, retISR: {row("retISR")}, retIVA: {row("retIVA")}, TotalImpuestosRetenidos: {row("TotalImpuestosRetenidos")}, subtotal: {row("subtotal")}, total: {row("total")}, Moneda: {row("Moneda")}, clasificacion: {row("clasificacion")}, descuento: {row("descuento")}, TipodeComprobante: {row("TipodeComprobante")}, formaPago: {row("formaPago")}, metodoPago: {row("metodoPago")}, UsoCFDI: {row("UsoCFDI")}")
+        Next
+
+        ' Initialize Excel
+        Dim strFilename As String = "cuadros_" + Now.Date.Day.ToString + "-" + Now.Date.Month.ToString + "-" + Now.Date.Year.ToString + "-" + Now.Date.Minute.ToString + "-" + Now.Date.Second.ToString
+        ExcelPackage.LicenseContext = LicenseContext.NonCommercial
+        Dim excel As New ExcelPackage()
+
+        Debug.WriteLine("Before create worksheet")
+
+        ' Create worksheet list
+        Dim wsList As String = ""
+        Dim mTemp = ""
+        Dim mRow = ""
+        For i = 0 To myTable.Rows.Count - 1
+            mRow = myTable.Rows(i)("mesNombreEmision").ToString()
+            If i = 0 Then
+                wsList = mRow + ","
+            ElseIf mRow <> mTemp Then
+                wsList += mRow + ","
+            End If
+            mTemp = mRow
+        Next
+        wsList = wsList.Substring(0, wsList.Length - 1)
+        Dim myWorkSheets() As String = Split(wsList, ",")
+        Dim totalRows As Integer = myTable.Rows.Count
+
+        ' Define colors
+        Dim headerAzul As Color = System.Drawing.ColorTranslator.FromHtml("#2F75B5")
+        Dim subTotalAzul As Color = System.Drawing.ColorTranslator.FromHtml("#DDEBF7")
+        Dim totalesAzul As Color = System.Drawing.ColorTranslator.FromHtml("#1F4E78")
+        Dim headerGris As Color = System.Drawing.ColorTranslator.FromHtml("#7B7B7B")
+        Dim subTotalGris As Color = System.Drawing.ColorTranslator.FromHtml("#EDEDED")
+        Dim totalesGris As Color = System.Drawing.ColorTranslator.FromHtml("#525252")
+        Dim subrayadoAmarillo As Color = System.Drawing.ColorTranslator.FromHtml("#FFFF59")
+        Dim letrasBlancas As Color = Color.White
+
+        Try
+            For i = 0 To myWorkSheets.Length - 1
+                Dim subtotalAll As Decimal = 0
+                Dim iva8All As Decimal = 0
+                Dim iva16All As Decimal = 0
+                Dim totTraslAll As Decimal = 0
+                Dim retISRAll As Decimal = 0
+                Dim retIVAAll As Decimal = 0
+                Dim totReteAll As Decimal = 0
+                Dim totDescAll As Decimal = 0
+                Dim totalAll As Decimal = 0
+                Dim subtotalAllgastos As Decimal = 0
+                Dim iva8Allgastos As Decimal = 0
+                Dim iva16Allgastos As Decimal = 0
+                Dim totTraslAllgastos As Decimal = 0
+                Dim retISRAllgastos As Decimal = 0
+                Dim retIVAAllgastos As Decimal = 0
+                Dim totReteAllgastos As Decimal = 0
+                Dim totDescAllgastos As Decimal = 0
+                Dim totalAllgastos As Decimal = 0
+                Dim tempRFC As String = ""
+                Dim rowRFC As String = ""
+
+                Debug.WriteLine("Creating Tables")
+
+                'Dim dtINor As DataTable = myTableTemp.Clone()
+
+                'dsFact.Tables.Add(dtINor) ' tabla complementos
+
+                'For j = 0 To totalRows - 1
+                '    If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) Then
+                '        'If myTable.Rows(j)("TipodeComprobante").ToString() = "Ingreso" Then
+                '        dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+                '        'End If
+                '        'If myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Then
+                '        '    dsFact.Tables(1).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+                '        'End If
+                '    End If
+                'Next
+
+                Dim dtINor As DataTable = myTableTemp.Clone()
+                Dim dtINom As DataTable = myTableTemp.Clone()
+                Dim dtENor As DataTable = myTableTemp.Clone()
+                Dim dtENom As DataTable = myTableTemp.Clone()
+
+                dsFact.Tables.Add(dtINor) ' ingresos-normales
+                dsFact.Tables.Add(dtINom) ' ingresos-nomina
+                dsFact.Tables.Add(dtENor) ' egresos-normales
+                dsFact.Tables.Add(dtENom) ' egresos-nomina
+
+                For j = 0 To totalRows - 1
+                    If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) Then
+                        Debug.WriteLine("Populate rows")
+
+                        If myTable.Rows(j)("TipodeComprobante").ToString() = "Pago" Then
+                            dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+                        End If
+                        'If myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Then
+                        '    dsFact.Tables(1).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+                        'End If
+                    End If
+                Next
+
+
+
+
+                Dim ws As ExcelWorksheet = excel.Workbook.Worksheets.Add(myWorkSheets(i))
+                Dim excelRow = 1
+
+                ws.SetValue(excelRow, 1, myCliente + " | " + myWorkSheets(i).ToString() + " " + Year(myTable.Rows(0)("fechaEmision")).ToString())
+                ws.Cells("A1:V1").Merge = True
+                ws.Cells("A1:V1").Style.Font.Size = 12
+                ws.Cells("A1:V1").Style.Font.Bold = True
+                ws.Cells("A1:V1").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                excelRow += 1
+
+                'ws.SetValue(excelRow, 1, "Fecha")
+                'ws.SetValue(excelRow, 2, "Folio")
+                'ws.SetValue(excelRow, 3, "Emisor")
+                'ws.SetValue(excelRow, 4, "Regimen Emisor")
+                'ws.SetValue(excelRow, 5, "Receptor")
+                'ws.SetValue(excelRow, 6, "Regimen Receptor")
+                'ws.SetValue(excelRow, 7, "Fecha Pago")
+                'ws.SetValue(excelRow, 8, "SubTotal")
+                'ws.SetValue(excelRow, 9, "IVA 8%")
+                'ws.SetValue(excelRow, 10, "IVA 16%")
+                'ws.SetValue(excelRow, 11, "Total Trasladados")
+                'ws.SetValue(excelRow, 12, "Retencion ISR")
+                'ws.SetValue(excelRow, 13, "Retencion IVA")
+                'ws.SetValue(excelRow, 14, "Total Retenidos")
+                'ws.SetValue(excelRow, 15, "Descuento")
+                'ws.SetValue(excelRow, 16, "Total")
+                'ws.SetValue(excelRow, 17, "Forma Pago")
+                'ws.SetValue(excelRow, 18, "Moneda")
+                'ws.SetValue(excelRow, 19, "Tipo de cambio")
+                'ws.SetValue(excelRow, 20, "Clasificación")
+                'ws.SetValue(excelRow, 19, "Tipo de Comprobante")
+                'ws.SetValue(excelRow, 20, "Forma Pago")
+                'ws.SetValue(excelRow, 21, "Metodo Pago")
+                'ws.SetValue(excelRow, 22, "Uso CFDI")
+                ws.SetValue(excelRow, 1, "Fecha")
+                ws.SetValue(excelRow, 2, "Folio")
+                ws.SetValue(excelRow, 3, "Emisor")
+                ws.SetValue(excelRow, 4, "Regimen Emisor")
+                ws.SetValue(excelRow, 5, "Receptor")
+                ws.SetValue(excelRow, 6, "Regimen Receptor")
+                ws.SetValue(excelRow, 7, "SubTotal")
+                ws.SetValue(excelRow, 8, "IVA 8%")
+                ws.SetValue(excelRow, 9, "IVA 16%")
+                ws.SetValue(excelRow, 10, "Total Trasladados")
+                ws.SetValue(excelRow, 11, "Retencion ISR")
+                ws.SetValue(excelRow, 12, "Retencion IVA")
+                ws.SetValue(excelRow, 13, "Total Retenidos")
+                ws.SetValue(excelRow, 14, "Descuento")
+                ws.SetValue(excelRow, 15, "Total")
+                ws.SetValue(excelRow, 16, "Moneda")
+                ws.SetValue(excelRow, 17, "Tipo de cambio")
+                ws.SetValue(excelRow, 18, "Clasificación")
+                ws.SetValue(excelRow, 19, "Tipo de Comprobante")
+                ws.SetValue(excelRow, 20, "Forma Pago")
+                ws.SetValue(excelRow, 21, "Metodo Pago")
+                ws.SetValue(excelRow, 22, "Uso CFDI")
+                excelRow += 1
+
+                ws.Row(2).Height = 30
+                ws.Column(1).Width = 12
+                ws.Column(2).Width = 39
+                ws.Column(3).Width = 15
+                ws.Column(4).Width = 9
+                ws.Column(5).Width = 15
+                ws.Column(6).Width = 9
+                ws.Column(7).Width = 15
+                ws.Column(8).Width = 15
+                ws.Column(9).Width = 15
+                ws.Column(10).Width = 15
+                ws.Column(11).Width = 15
+                ws.Column(12).Width = 15
+                ws.Column(13).Width = 15
+                ws.Column(14).Width = 15
+                ws.Column(15).Width = 15
+                ws.Column(16).Width = 8
+                ws.Column(17).Width = 8
+                ws.Column(18).Width = 12
+                ws.Column(19).Width = 12
+                ws.Column(20).Width = 7
+                ws.Column(21).Width = 8
+                ws.Column(22).Width = 6
+
+                ws.Cells("A2:V2").Style.Font.Bold = True
+                ws.Cells("A2:V2").Style.WrapText = True
+                ws.Cells("A2:V2").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                ws.Cells("A2:V2").Style.Border.Top.Style = ExcelBorderStyle.Thin
+                ws.Cells("A2:V2").Style.Border.Left.Style = ExcelBorderStyle.Thin
+                ws.Cells("A2:V2").Style.Border.Right.Style = ExcelBorderStyle.Thin
+                ws.Cells("A2:V2").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+                If dsFact.Tables(0).Rows.Count > 0 Then
+                    ws.SetValue(excelRow, 1, "INGRESOS")
+                    ws.Cells(excelRow, 1, excelRow, 22).Merge = True
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Bold = True
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(headerAzul)
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+                    excelRow += 1
+
+                    'Conversion tipo cambio
+                    For a = 0 To dsFact.Tables(0).Rows.Count - 1
+                        Select Case dsFact.Tables(0).Rows(a)("Moneda").ToString()
+                            Case "MXN"
+                                tipocambio = "1"
+                            Case "USD"
+                                Try
+                                    Dim maxRetries As Integer = 8
+                                    Dim attempt As Integer = 1
+                                    Dim success As Boolean = False
+                                    Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString())
+                                    Do While attempt < maxRetries AndAlso Not success
+                                        Try
+                                            Dim firstDate As String = dateemi.AddDays(-attempt).ToString("dd-MM-yyyy")
+                                            Dim secondDate As String = dateemi.ToString("dd-MM-yyyy")
+                                            Dim url As String = "https://sidofqa.segob.gob.mx/dof/sidof/indicadores/158/" & firstDate & "/" & secondDate
+                                            Dim response As String = Await MakeHttpRequest(url)
+                                            For Each value As String In ReadJsonArrayElements(response, "ListaIndicadores", "valor")
+                                                tipocambio = value
+                                                success = True
+                                            Next
+                                        Catch ex As Exception
+                                            attempt += 1
+                                            If attempt = maxRetries Then
+                                                tipocambio = "1"
+                                            End If
+                                        End Try
+                                    Loop
+                                Catch ex As Exception
+                                    Debug.WriteLine(ex)
+                                End Try
+                            Case Else
+                                tipocambio = "1"
+                        End Select
+
+                        ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString()))
+                        ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
+                        ws.SetValue(excelRow, 2, dsFact.Tables(0).Rows(a)("uuid").ToString())
+                        ws.SetValue(excelRow, 3, dsFact.Tables(0).Rows(a)("rfcEmisor").ToString())
+                        ws.SetValue(excelRow, 4, dsFact.Tables(0).Rows(a)("RegimenFiscal").ToString())
+                        rowRFC = dsFact.Tables(0).Rows(a)("rfcReceptor").ToString()
+                        ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
+                        ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
+                        ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 16, dsFact.Tables(0).Rows(a)("Moneda").ToString())
+                        ws.SetValue(excelRow, 17, Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 18, dsFact.Tables(0).Rows(a)("clasificacion").ToString())
+                        ws.SetValue(excelRow, 19, dsFact.Tables(0).Rows(a)("TipodeComprobante").ToString())
+                        ws.SetValue(excelRow, 20, dsFact.Tables(0).Rows(a)("formaPago").ToString())
+                        ws.SetValue(excelRow, 21, dsFact.Tables(0).Rows(a)("metodoPago").ToString())
+                        ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("UsoCFDI").ToString())
+
+                        ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+                        ws.Cells(excelRow, 17, excelRow, 17).Style.Numberformat.Format = "$#,##0.00"
+                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                        If dsFact.Tables(0).Rows(a)("formaPago").ToString() = "Efectivo" Then
+                            ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+                            ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subrayadoAmarillo)
+                        End If
+
+                        subtotalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio)
+                        iva8All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio)
+                        iva16All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio)
+                        totTraslAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio)
+                        retISRAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio)
+                        retIVAAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio)
+                        totReteAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio)
+                        totDescAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio)
+                        totalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio)
+                        excelRow += 1
+                    Next
+
+                    ws.SetValue(excelRow, 1, "TOTAL INGRESOS NORMALES")
+                    ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+                    ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+                    ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+                    ws.SetValue(excelRow, 7, subtotalAll)
+                    ws.SetValue(excelRow, 8, iva8All)
+                    ws.SetValue(excelRow, 9, iva16All)
+                    ws.SetValue(excelRow, 10, totTraslAll)
+                    ws.SetValue(excelRow, 11, retISRAll)
+                    ws.SetValue(excelRow, 12, retIVAAll)
+                    ws.SetValue(excelRow, 13, totReteAll)
+                    ws.SetValue(excelRow, 14, totDescAll)
+                    ws.SetValue(excelRow, 15, totalAll)
+                    ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+                    ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subTotalAzul)
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    subtotalAllgastos += subtotalAll
+                    iva8Allgastos += iva8All
+                    iva16Allgastos += iva16All
+                    totTraslAllgastos += totTraslAll
+                    retISRAllgastos += retISRAll
+                    retIVAAllgastos += retIVAAll
+                    totReteAllgastos += totReteAll
+                    totDescAllgastos += totDescAll
+                    totalAllgastos += totalAll
+                    excelRow += 2
+                End If
+
+
+                If dsFact.Tables(0).Rows.Count > 0 Or dsFact.Tables(1).Rows.Count > 0 Then
+                    ws.SetValue(excelRow, 1, "TOTAL TODOS LOS INGRESOS")
+                    ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+                    ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+                    ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+                    ws.SetValue(excelRow, 7, subtotalAllgastos)
+                    ws.SetValue(excelRow, 8, iva8Allgastos)
+                    ws.SetValue(excelRow, 9, iva16Allgastos)
+                    ws.SetValue(excelRow, 10, totTraslAllgastos)
+                    ws.SetValue(excelRow, 11, retISRAllgastos)
+                    ws.SetValue(excelRow, 12, retIVAAllgastos)
+                    ws.SetValue(excelRow, 13, totReteAllgastos)
+                    ws.SetValue(excelRow, 14, totDescAllgastos)
+                    ws.SetValue(excelRow, 15, totalAllgastos)
+                    ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+                    ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(totalesAzul)
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    excelRow += 2
+                End If
+
+
+
+                dsFact.Tables.Clear()
+            Next
+
+            ' Output Excel as Base64
+            Dim myBites() As Byte = excel.GetAsByteArray()
+            Dim base64 As String = Convert.ToBase64String(myBites)
+            Response.Write(base64)
+
+        Catch ex As Exception
+            Debug.WriteLine(ex)
+            Response.Write("Error generating report: " & ex.Message)
+        Finally
+            excel.Dispose()
+        End Try
+    End Function
+
+    'Private Async Function generarComplementos() As Task
+    '    ds = exec.getClientDataByID(id_user)
+    '    Dim myCliente As String = ds.Tables(0).Rows(0)("name").ToString().ToUpper()
+
+    '    Dim myObj = facturasData
+    '    Dim dsFacts As DataSet = New DataSet
+    '    'dsFacts.Tables.Add(JsonConvert.DeserializeObject(Of DataTable)(myObj))
+    '    Dim factObject = JValue.Parse(myObj)
+
+    '    Dim myTable As DataTable = New DataTable()
+    '    Dim dtAnual As DataTable = New DataTable()
+    '    Dim dtRetenciones As DataTable = New DataTable()
+
+    '    Dim tipocambio As String = "1"
+
+    '    Dim mesEmision As DataColumn = New DataColumn("mesEmision", GetType(System.Int64))
+    '    Dim mesNombreEmision As DataColumn = New DataColumn("mesNombreEmision")
+    '    Dim uuid As DataColumn = New DataColumn("uuid")
+    '    Dim fechaEmision As DataColumn = New DataColumn("fechaEmision")
+    '    Dim rfcEmisor As DataColumn = New DataColumn("rfcEmisor")
+    '    Dim RegimenFiscal As DataColumn = New DataColumn("RegimenFiscal")
+    '    Dim rfcReceptor As DataColumn = New DataColumn("rfcReceptor")
+    '    Dim RegimenFiscalReceptor As DataColumn = New DataColumn("RegimenFiscalReceptor")
+    '    Dim iva8 As DataColumn = New DataColumn("iva8")
+    '    Dim iva16 As DataColumn = New DataColumn("iva16")
+    '    Dim TotalImpuestosTrasladados As DataColumn = New DataColumn("TotalImpuestosTrasladados")
+    '    Dim retISR As DataColumn = New DataColumn("retISR")
+    '    Dim retIVA As DataColumn = New DataColumn("retIVA")
+    '    Dim TotalImpuestosRetenidos As DataColumn = New DataColumn("TotalImpuestosRetenidos")
+    '    Dim subtotal As DataColumn = New DataColumn("subtotal")
+    '    Dim total As DataColumn = New DataColumn("total")
+    '    Dim Moneda As DataColumn = New DataColumn("Moneda")
+    '    'Dim TipoCambio As DataColumn = New DataColumn("TipoCambio")
+    '    Dim clasificacion As DataColumn = New DataColumn("clasificacion")
+    '    Dim descuento As DataColumn = New DataColumn("descuento")
+    '    Dim TipodeComprobante As DataColumn = New DataColumn("TipodeComprobante")
+    '    Dim formaPago As DataColumn = New DataColumn("formaPago")
+    '    Dim metodoPago As DataColumn = New DataColumn("metodoPago")
+    '    Dim UsoCFDI As DataColumn = New DataColumn("UsoCFDI")
+
+    '    Dim anualRFC As DataColumn = New DataColumn("anualRFC")
+    '    Dim anualRetencionISR As DataColumn = New DataColumn("anualRetencionISR")
+    '    Dim anualRetencionIVA As DataColumn = New DataColumn("anualRetencionIVA")
+    '    Dim anualRetencionTotal As DataColumn = New DataColumn("anualRetencionTotal")
+    '    Dim anualClasificacion As DataColumn = New DataColumn("anualClasificacion")
+    '    Dim anualMes As DataColumn = New DataColumn("anualMes")
+    '    Dim anualSubtotal As DataColumn = New DataColumn("anualSubtotal")
+    '    Dim anualIVA8 As DataColumn = New DataColumn("anualIVA8")
+    '    Dim anualIVA16 As DataColumn = New DataColumn("anualIVA16")
+    '    Dim anualTrasladosTotal As DataColumn = New DataColumn("anualTrasladosTotal")
+    '    Dim anualDescuento As DataColumn = New DataColumn("anualDescuento")
+    '    Dim anualTotal As DataColumn = New DataColumn("anualTotal")
+    '    Dim anualRegimenFiscalEmisor As DataColumn = New DataColumn("anualRegimenFiscalEmisor")
+    '    Dim anualRegimenFiscalReceptor As DataColumn = New DataColumn("anualRegimenFiscalReceptor")
+
+    '    dtRetenciones.Columns.Add(anualRFC)
+    '    dtRetenciones.Columns.Add(anualClasificacion)
+    '    dtRetenciones.Columns.Add(anualRetencionISR)
+    '    dtRetenciones.Columns.Add(anualRetencionIVA)
+    '    dtRetenciones.Columns.Add(anualRetencionTotal)
+    '    dtRetenciones.Columns.Add(anualMes)
+    '    dtRetenciones.Columns.Add(anualSubtotal)
+    '    dtRetenciones.Columns.Add(anualIVA8)
+    '    dtRetenciones.Columns.Add(anualIVA16)
+    '    dtRetenciones.Columns.Add(anualTrasladosTotal)
+    '    dtRetenciones.Columns.Add(anualDescuento)
+    '    dtRetenciones.Columns.Add(anualTotal)
+    '    dtRetenciones.Columns.Add(anualRegimenFiscalEmisor)
+    '    dtRetenciones.Columns.Add(anualRegimenFiscalReceptor)
+
+    '    myTable.Columns.Add(mesEmision)
+    '    myTable.Columns.Add(mesNombreEmision)
+    '    myTable.Columns.Add(uuid)
+    '    myTable.Columns.Add(fechaEmision)
+    '    myTable.Columns.Add(rfcEmisor)
+    '    myTable.Columns.Add(RegimenFiscal)
+    '    myTable.Columns.Add(rfcReceptor)
+    '    myTable.Columns.Add(RegimenFiscalReceptor)
+    '    myTable.Columns.Add(iva8)
+    '    myTable.Columns.Add(iva16)
+    '    myTable.Columns.Add(TotalImpuestosTrasladados)
+    '    myTable.Columns.Add(retISR)
+    '    myTable.Columns.Add(retIVA)
+    '    myTable.Columns.Add(TotalImpuestosRetenidos)
+    '    myTable.Columns.Add(subtotal)
+    '    myTable.Columns.Add(total)
+    '    myTable.Columns.Add(Moneda)
+    '    'myTable.Columns.Add(TipoCambio)
+    '    myTable.Columns.Add(clasificacion)
+    '    myTable.Columns.Add(descuento)
+    '    myTable.Columns.Add(TipodeComprobante)
+    '    myTable.Columns.Add(formaPago)
+    '    myTable.Columns.Add(metodoPago)
+    '    myTable.Columns.Add(UsoCFDI)
+
+    '    Dim myTableTemp As DataTable
+    '    myTableTemp = myTable.Clone()
+
+    '    dtAnual = myTable.Clone()
+    '    dtAnual.Columns.Remove("mesEmision")
+    '    dtAnual.Columns.Remove("uuid")
+    '    dtAnual.Columns.Remove("fechaEmision")
+    '    dtAnual.Columns.Remove("rfcEmisor")
+    '    dtAnual.Columns.Remove("RegimenFiscal")
+    '    dtAnual.Columns.Remove("rfcReceptor")
+    '    dtAnual.Columns.Remove("RegimenFiscalReceptor")
+    '    dtAnual.Columns.Remove("Moneda")
+    '    dtAnual.Columns.Remove("TipodeComprobante")
+    '    dtAnual.Columns.Remove("formaPago")
+    '    dtAnual.Columns.Remove("metodoPago")
+    '    dtAnual.Columns.Remove("UsoCFDI")
+
+    '    Dim dsFact As DataSet = New DataSet
+
+    '    Dim datasetAnualRetenciones As DataSet = New DataSet
+
+    '    For Each factRow In factObject
+    '        Dim mEmi As Integer = Month(Convert.ToDateTime(Convert.ToString(factRow(1))))
+    '        Dim mEmiNombre As String = getMes(Convert.ToInt32(mEmi))
+    '        myTable.Rows.Add(mEmi, mEmiNombre, Convert.ToString(factRow(0)), Convert.ToString(factRow(1)), Convert.ToString(factRow(2)), Convert.ToString(factRow(3)), Convert.ToString(factRow(4)), Convert.ToString(factRow(5)), Convert.ToString(factRow(6)), Convert.ToString(factRow(7)), Convert.ToString(factRow(8)), Convert.ToString(factRow(9)), Convert.ToString(factRow(10)), Convert.ToString(factRow(11)), Convert.ToString(factRow(12)), Convert.ToString(factRow(13)), Convert.ToString(factRow(14)), Convert.ToString(factRow(15)), Convert.ToString(factRow(16)), Convert.ToString(factRow(17)), Convert.ToString(factRow(18)), Convert.ToString(factRow(19)), Convert.ToString(factRow(20)))
+    '    Next
+
+    '    myTable.DefaultView.Sort = "mesEmision asc, clasificacion desc, TipodeComprobante, rfcEmisor"
+    '    myTable = myTable.DefaultView.ToTable()
+
+    '    'myTable.DefaultView.Sort = "mesEmision asc"
+    '    'myTable = myTable.DefaultView.ToTable()
+    '    Dim mTemp = ""
+    '    Dim mRow = ""
+    '    Dim strFilename As String = "cuadros_" + Now.Date.Day.ToString + "-" + Now.Date.Month.ToString + "-" + Now.Date.Year.ToString + "-" + Now.Date.Minute.ToString + "-" + Now.Date.Second.ToString
+    '    ExcelPackage.LicenseContext = LicenseContext.NonCommercial
+    '    Dim excel As New ExcelPackage()
+    '    'Dim ExcelWorksheets As ExcelWorksheet
+    '    'Dim ExcelWorksheets As ExcelWorksheet
+    '    Dim ec As Integer = 0
+    '    Dim wsList As String = ""
+
+    '    For i = 0 To myTable.Rows.Count - 1
+    '        mRow = myTable.Rows(i)("mesNombreEmision").ToString()
+
+    '        If i = 0 Then
+    '            wsList = mRow + ","
+    '        ElseIf mRow = mTemp Then
+
+    '        Else
+    '            wsList += mRow + ","
+    '        End If
+
+    '        mTemp = mRow
+    '    Next
+
+    '    wsList = wsList.Substring(0, wsList.Length - 1)
+    '    Dim totalRows As Integer = myTable.Rows.Count
+
+    '    Dim myWorkSheets() As String
+    '    myWorkSheets = Split(wsList, ",")
+    '    Dim subtotalAnual As Decimal = 0
+    '    Dim iva8Anual As Decimal = 0
+    '    Dim iva16Anual As Decimal = 0
+    '    Dim totTraslAnual As Decimal = 0
+    '    Dim retISRAnual As Decimal = 0
+    '    Dim retIVAAnual As Decimal = 0
+    '    Dim totReteAnual As Decimal = 0
+    '    Dim totDescAnual As Decimal = 0
+    '    Dim totalAnual As Decimal = 0
+    '    Dim excelRow = 1
+
+    '    Dim headerAzul As Color = System.Drawing.ColorTranslator.FromHtml("#2F75B5")
+    '    Dim subTotalAzul As Color = System.Drawing.ColorTranslator.FromHtml("#DDEBF7")
+    '    Dim totalesAzul As Color = System.Drawing.ColorTranslator.FromHtml("#1F4E78")
+
+    '    Dim headerGris As Color = System.Drawing.ColorTranslator.FromHtml("#7B7B7B")
+    '    Dim subTotalGris As Color = System.Drawing.ColorTranslator.FromHtml("#EDEDED")
+    '    Dim totalesGris As Color = System.Drawing.ColorTranslator.FromHtml("#525252")
+
+    '    Dim subrayadoAmarillo As Color = System.Drawing.ColorTranslator.FromHtml("#FFFF59")
+
+    '    Dim letrasBlancas As Color = Color.White
+
+    '    datasetAnualRetenciones.Tables.Add(dtRetenciones) 'retenciones
+    '    Try
+    '        For i = 0 To myWorkSheets.Length - 1
+    '            Dim subtotalAll As Decimal = 0
+    '            Dim iva8All As Decimal = 0
+    '            Dim iva16All As Decimal = 0
+    '            Dim totTraslAll As Decimal = 0
+    '            Dim retISRAll As Decimal = 0
+    '            Dim retIVAAll As Decimal = 0
+    '            Dim totReteAll As Decimal = 0
+    '            Dim totDescAll As Decimal = 0
+    '            Dim totalAll As Decimal = 0
+
+    '            Dim subtotalAllgastos As Decimal = 0
+    '            Dim iva8Allgastos As Decimal = 0
+    '            Dim iva16Allgastos As Decimal = 0
+    '            Dim totTraslAllgastos As Decimal = 0
+    '            Dim retISRAllgastos As Decimal = 0
+    '            Dim retIVAAllgastos As Decimal = 0
+    '            Dim totReteAllgastos As Decimal = 0
+    '            Dim totDescAllgastos As Decimal = 0
+    '            Dim totalAllgastos As Decimal = 0
+
+    '            Dim tempRFC As String = ""
+    '            Dim rowRFC As String = ""
+
+    '            Dim dtINor As DataTable = myTableTemp.Clone()
+    '            Dim dtINom As DataTable = myTableTemp.Clone()
+    '            Dim dtENor As DataTable = myTableTemp.Clone()
+    '            Dim dtENom As DataTable = myTableTemp.Clone()
+
+
+    '            dsFact.Tables.Add(dtINor) 'ingresos-normales
+    '            dsFact.Tables.Add(dtINom) 'ingresos-nomina
+    '            dsFact.Tables.Add(dtENor) 'egresos-normales
+    '            dsFact.Tables.Add(dtENom) 'egresos-nomina
+
+
+    '            For j = 0 To totalRows - 1
+    '                If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) Then
+    '                    If myTable.Rows(j)("clasificacion").ToString() = "Ingreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Ingreso" Then
+    '                        dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+    '                    End If
+
+    '                    If myTable.Rows(j)("clasificacion").ToString() = "Ingreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Then
+    '                        dsFact.Tables(1).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+    '                    End If
+
+    '                    If myTable.Rows(j)("clasificacion").ToString() = "Egreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Ingreso" Then
+    '                        dsFact.Tables(2).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+    '                    End If
+
+    '                    If myTable.Rows(j)("clasificacion").ToString() = "Egreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Then
+    '                        dsFact.Tables(3).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
+    '                    End If
+    '                End If
+    '            Next
+
+    '            Dim ws As ExcelWorksheet = excel.Workbook.Worksheets.Add(myWorkSheets(i))
+    '            excelRow = 1
+
+    '            ws.SetValue(excelRow, 1, myCliente + " | " + myWorkSheets(i).ToString() + " " + Year(myTable.Rows(0)("fechaEmision")).ToString())
+    '            excelRow += 1
+
+    '            ws.SetValue(excelRow, 1, "Fecha")
+    '            ws.SetValue(excelRow, 2, "Folio")
+    '            ws.SetValue(excelRow, 3, "Emisor")
+    '            ws.SetValue(excelRow, 4, "Regimen Emisor")
+    '            ws.SetValue(excelRow, 5, "Receptor")
+    '            ws.SetValue(excelRow, 6, "Regimen Receptor")
+    '            ws.SetValue(excelRow, 7, "SubTotal")
+    '            ws.SetValue(excelRow, 8, "IVA 8%")
+    '            ws.SetValue(excelRow, 9, "IVA 16%")
+    '            ws.SetValue(excelRow, 10, "Total Trasladados")
+    '            ws.SetValue(excelRow, 11, "Retencion ISR")
+    '            ws.SetValue(excelRow, 12, "Retencion IVA")
+    '            ws.SetValue(excelRow, 13, "Total Retenidos")
+    '            ws.SetValue(excelRow, 14, "Descuento")
+    '            ws.SetValue(excelRow, 15, "Total")
+    '            ws.SetValue(excelRow, 16, "Moneda")
+    '            ws.SetValue(excelRow, 17, "Tipo de cambio")
+    '            ws.SetValue(excelRow, 18, "Clasificación")
+    '            ws.SetValue(excelRow, 19, "Tipo de Comprobante")
+    '            ws.SetValue(excelRow, 20, "Forma Pago")
+    '            ws.SetValue(excelRow, 21, "Metodo Pago")
+    '            ws.SetValue(excelRow, 22, "Uso CFDI")
+    '            excelRow += 1
+
+    '            ws.Row(2).Height = 30
+    '            'ws.Cells("A2:U2").AutoFitColumns()
+    '            ws.Column(1).Width = 12
+    '            ws.Column(2).Width = 39
+    '            ws.Column(3).Width = 15
+    '            ws.Column(4).Width = 9
+    '            ws.Column(5).Width = 15
+    '            ws.Column(6).Width = 9
+    '            ws.Column(7).Width = 15
+    '            ws.Column(8).Width = 15
+    '            ws.Column(9).Width = 15
+    '            ws.Column(10).Width = 15
+    '            ws.Column(11).Width = 15
+    '            ws.Column(12).Width = 15
+    '            ws.Column(13).Width = 15
+    '            ws.Column(14).Width = 15
+    '            ws.Column(15).Width = 15
+    '            ws.Column(16).Width = 8
+    '            ws.Column(17).Width = 8
+    '            ws.Column(18).Width = 12
+    '            ws.Column(19).Width = 12
+    '            ws.Column(20).Width = 7
+    '            ws.Column(21).Width = 8
+    '            ws.Column(22).Width = 6
+    '            ws.Column(23).Width = 6
+
+    '            ws.Cells("A1:V1").Merge = True
+    '            ws.Cells("A1:V1").Style.Font.Size = 12
+    '            ws.Cells("A1:V2").Style.Font.Bold = True
+    '            ws.Cells("A1:V1").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '            ws.Cells("A2:V2").Style.WrapText = True
+    '            ws.Cells("A2:V2").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '            'ws.Cells("A2:U2").Style.VerticalAlignment = ExcelVerticalAlignment.Center
+    '            ws.Cells("A2:V2").Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '            ws.Cells("A2:V2").Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '            ws.Cells("A2:V2").Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '            ws.Cells("A2:V2").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '            If dsFact.Tables(0).Rows.Count > 0 Then
+
+    '                ws.SetValue(excelRow, 1, "INGRESOS")
+    '                ws.Cells(excelRow, 1, excelRow, 22).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(headerAzul)
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+    '                Dim sumAnualRetISR As Decimal = 0
+    '                Dim sumAnualRetIVA As Decimal = 0
+    '                Dim sumAnualRetTotal As Decimal = 0
+    '                Dim sumAnualSubtotal As Decimal = 0
+    '                Dim sumAnualIVA8 As Decimal = 0
+    '                Dim sumAnualIVA16 As Decimal = 0
+    '                Dim sumAnualTrasladosTotal As Decimal = 0
+    '                Dim sumAnualDescuento As Decimal = 0
+    '                Dim sumAnualTotal As Decimal = 0
+    '                excelRow += 1
+    '                For a = 0 To dsFact.Tables(0).Rows.Count - 1
+    '                    Select Case dsFact.Tables(0).Rows(a)("Moneda").ToString()
+    '                        Case "MXN"
+    '                            tipocambio = "1"
+
+    '                        Case "USD"
+    '                            Try
+    '                                Dim maxRetries As Integer = 8
+    '                                Dim attempt As Integer = 1
+    '                                Dim success As Boolean = False
+    '                                Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString())
+
+    '                                Do While attempt < maxRetries AndAlso Not success
+    '                                    Try
+    '                                        ' Subtract days based on attempt count
+    '                                        Dim firstDate As String = dateemi.AddDays(-attempt).ToString("dd-MM-yyyy")
+    '                                        Dim secondDate As String = dateemi.ToString("dd-MM-yyyy")
+    '                                        Dim url As String = "https://sidofqa.segob.gob.mx/dof/sidof/indicadores/158/" & firstDate & "/" & secondDate
+
+    '                                        Dim response As String = Await MakeHttpRequest(url)
+
+    '                                        For Each value As String In ReadJsonArrayElements(response, "ListaIndicadores", "valor")
+    '                                            tipocambio = value
+    '                                            success = True ' Set success to True if we get a value
+    '                                        Next
+
+    '                                    Catch ex As Exception
+    '                                        attempt += 1
+    '                                        If attempt = maxRetries Then
+    '                                            tipocambio = "1"
+    '                                        End If
+    '                                    End Try
+    '                                Loop
+    '                            Catch ex As Exception
+    '                                Debug.WriteLine(ex)
+    '                            End Try
+    '                        Case Else
+    '                            tipocambio = "1"
+    '                    End Select
+
+    '                    ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString()))
+    '                    ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
+    '                    ws.SetValue(excelRow, 2, dsFact.Tables(0).Rows(a)("uuid").ToString())
+    '                    ws.SetValue(excelRow, 3, dsFact.Tables(0).Rows(a)("rfcEmisor").ToString())
+    '                    ws.SetValue(excelRow, 4, dsFact.Tables(0).Rows(a)("RegimenFiscal").ToString())
+    '                    rowRFC = dsFact.Tables(0).Rows(a)("rfcReceptor").ToString()
+    '                    ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
+    '                    ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
+    '                    ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                    ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 16, dsFact.Tables(0).Rows(a)("Moneda").ToString())
+    '                    ws.SetValue(excelRow, 17, Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 18, dsFact.Tables(0).Rows(a)("clasificacion").ToString())
+    '                    ws.SetValue(excelRow, 19, dsFact.Tables(0).Rows(a)("TipodeComprobante").ToString())
+    '                    ws.SetValue(excelRow, 20, dsFact.Tables(0).Rows(a)("formaPago").ToString())
+    '                    ws.SetValue(excelRow, 21, dsFact.Tables(0).Rows(a)("metodoPago").ToString())
+    '                    ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("UsoCFDI").ToString())
+
+    '                    ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                    ws.Cells(excelRow, 17, excelRow, 17).Style.Numberformat.Format = "$#,##0.00"
+
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+    '                    'ws.Cells(excelRow, 1).Style.Border.BorderAround(ExcelBorderStyle.Thick)
+    '                    If (dsFact.Tables(0).Rows(a)("formaPago").ToString() = "Efectivo") Then
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subrayadoAmarillo)
+    '                    End If
+    '                    sumAnualRetISR = Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualRetIVA = Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualSubtotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualIVA8 = Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualIVA16 = Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualTrasladosTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualDescuento = Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString() * Convert.ToDouble(tipocambio))
+    '                    sumAnualRetTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString() * Convert.ToDouble(tipocambio))
+    '                    If (sumAnualRetTotal <> 0) Then
+    '                        datasetAnualRetenciones.Tables(0).Rows.Add(rowRFC, "INGRESO", sumAnualRetISR, sumAnualRetIVA, sumAnualRetTotal, getMes(i + 1), sumAnualSubtotal, sumAnualIVA8, sumAnualIVA16, sumAnualTrasladosTotal, sumAnualDescuento, sumAnualTotal, dsFact.Tables(0).Rows(a)("RegimenFiscal").ToString(), dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
+    '                    End If
+    '                    excelRow += 1
+    '                    subtotalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString() * Convert.ToDouble(tipocambio))
+    '                    iva8All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString() * Convert.ToDouble(tipocambio))
+    '                    iva16All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString() * Convert.ToDouble(tipocambio))
+    '                    totTraslAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString() * Convert.ToDouble(tipocambio))
+    '                    retISRAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString() * Convert.ToDouble(tipocambio))
+    '                    retIVAAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString() * Convert.ToDouble(tipocambio))
+    '                    totReteAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString() * Convert.ToDouble(tipocambio))
+    '                    totDescAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString() * Convert.ToDouble(tipocambio))
+    '                    totalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString() * Convert.ToDouble(tipocambio))
+
+    '                Next
+
+    '                ws.SetValue(excelRow, 1, "TOTAL INGRESOS NORMALES")
+    '                ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '                ws.SetValue(excelRow, 7, subtotalAll)
+    '                ws.SetValue(excelRow, 8, iva8All)
+    '                ws.SetValue(excelRow, 9, iva16All)
+    '                ws.SetValue(excelRow, 10, totTraslAll)
+    '                ws.SetValue(excelRow, 11, retISRAll)
+    '                ws.SetValue(excelRow, 12, retIVAAll)
+    '                ws.SetValue(excelRow, 13, totReteAll)
+    '                ws.SetValue(excelRow, 14, totDescAll)
+    '                ws.SetValue(excelRow, 15, totalAll)
+
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subTotalAzul)
+
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                subtotalAllgastos += subtotalAll
+    '                iva8Allgastos += iva8All
+    '                iva16Allgastos += iva16All
+    '                totTraslAllgastos += totTraslAll
+    '                retISRAllgastos += retISRAll
+    '                retIVAAllgastos += retIVAAll
+    '                totReteAllgastos += totReteAll
+    '                totDescAllgastos += totDescAll
+    '                totalAllgastos += totalAll
+
+    '                excelRow += 2
+    '            End If
+    '            If dsFact.Tables(1).Rows.Count > 0 Then
+    '                ws.SetValue(excelRow, 1, "INGRESOS - NOMINA")
+    '                ws.Cells(excelRow, 1, excelRow, 22).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(headerAzul)
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+
+    '                excelRow += 1
+
+    '                subtotalAll = 0
+    '                iva8All = 0
+    '                iva16All = 0
+    '                totTraslAll = 0
+    '                retISRAll = 0
+    '                retIVAAll = 0
+    '                totReteAll = 0
+    '                totDescAll = 0
+    '                totalAll = 0
+
+    '                For a = 0 To dsFact.Tables(1).Rows.Count - 1
+
+
+    '                    Select Case dsFact.Tables(1).Rows(a)("Moneda").ToString()
+    '                        Case "MXN"
+    '                            tipocambio = "1"
+
+    '                        Case "USD"
+    '                            Try
+    '                                Dim maxRetries As Integer = 8
+    '                                Dim attempt As Integer = 1
+    '                                Dim success As Boolean = False
+    '                                Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(1).Rows(a)("fechaEmision").ToString())
+
+    '                                Do While attempt < maxRetries AndAlso Not success
+    '                                    Try
+    '                                        ' Subtract days based on attempt count
+    '                                        Dim firstDate As String = dateemi.AddDays(-attempt).ToString("dd-MM-yyyy")
+    '                                        Dim secondDate As String = dateemi.ToString("dd-MM-yyyy")
+    '                                        Dim url As String = "https://sidofqa.segob.gob.mx/dof/sidof/indicadores/158/" & firstDate & "/" & secondDate
+
+    '                                        Dim response As String = Await MakeHttpRequest(url)
+    '                                        For Each value As String In ReadJsonArrayElements(response, "ListaIndicadores", "valor")
+    '                                            tipocambio = value
+    '                                            success = True ' Set success to True if we get a value
+    '                                        Next
+
+    '                                    Catch ex As Exception
+    '                                        attempt += 1
+    '                                        If attempt = maxRetries Then
+    '                                            tipocambio = "1"
+    '                                        End If
+    '                                    End Try
+    '                                Loop
+    '                            Catch ex As Exception
+    '                                Debug.WriteLine(ex)
+    '                            End Try
+    '                        Case Else
+    '                            tipocambio = "1"
+    '                    End Select
+
+    '                    ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(1).Rows(a)("fechaEmision").ToString()))
+    '                    ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
+    '                    ws.SetValue(excelRow, 2, dsFact.Tables(1).Rows(a)("uuid").ToString())
+    '                    ws.SetValue(excelRow, 3, dsFact.Tables(1).Rows(a)("rfcEmisor").ToString())
+    '                    ws.SetValue(excelRow, 4, dsFact.Tables(1).Rows(a)("RegimenFiscal").ToString())
+    '                    ws.SetValue(excelRow, 5, dsFact.Tables(1).Rows(a)("rfcReceptor").ToString())
+    '                    ws.SetValue(excelRow, 6, dsFact.Tables(1).Rows(a)("RegimenFiscalReceptor").ToString())
+    '                    ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                    ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(1).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(1).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(1).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(1).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(1).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(1).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(1).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(1).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(1).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 16, dsFact.Tables(1).Rows(a)("Moneda").ToString())
+    '                    ws.SetValue(excelRow, 17, Convert.ToDouble(tipocambio))
+    '                    ws.SetValue(excelRow, 18, dsFact.Tables(1).Rows(a)("clasificacion").ToString())
+    '                    ws.SetValue(excelRow, 19, dsFact.Tables(1).Rows(a)("TipodeComprobante").ToString())
+    '                    ws.SetValue(excelRow, 20, dsFact.Tables(1).Rows(a)("formaPago").ToString())
+    '                    ws.SetValue(excelRow, 22, dsFact.Tables(1).Rows(a)("metodoPago").ToString())
+    '                    ws.SetValue(excelRow, 22, dsFact.Tables(1).Rows(a)("UsoCFDI").ToString())
+
+    '                    ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                    ws.Cells(excelRow, 17, excelRow, 17).Style.Numberformat.Format = "$#,##0.00"
+
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                    If (dsFact.Tables(1).Rows(a)("formaPago").ToString() = "Efectivo") Then
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subrayadoAmarillo)
+    '                    End If
+    '                    excelRow += 1
+
+    '                    subtotalAll += Convert.ToDouble(dsFact.Tables(1).Rows(a)("subtotal").ToString() * Convert.ToDouble(tipocambio))
+    '                    iva8All += Convert.ToDouble(dsFact.Tables(1).Rows(a)("iva8").ToString() * Convert.ToDouble(tipocambio))
+    '                    iva16All += Convert.ToDouble(dsFact.Tables(1).Rows(a)("iva16").ToString() * Convert.ToDouble(tipocambio))
+    '                    totTraslAll += Convert.ToDouble(dsFact.Tables(1).Rows(a)("TotalImpuestosTrasladados").ToString() * Convert.ToDouble(tipocambio))
+    '                    retISRAll += Convert.ToDouble(dsFact.Tables(1).Rows(a)("retISR").ToString() * Convert.ToDouble(tipocambio))
+    '                    retIVAAll += Convert.ToDouble(dsFact.Tables(1).Rows(a)("retIVA").ToString() * Convert.ToDouble(tipocambio))
+    '                    totReteAll += Convert.ToDouble(dsFact.Tables(1).Rows(a)("TotalImpuestosRetenidos").ToString() * Convert.ToDouble(tipocambio))
+    '                    totDescAll += Convert.ToDouble(dsFact.Tables(1).Rows(a)("descuento").ToString() * Convert.ToDouble(tipocambio))
+    '                    totalAll += Convert.ToDouble(dsFact.Tables(1).Rows(a)("total").ToString() * Convert.ToDouble(tipocambio))
+
+    '                Next
+    '                ws.SetValue(excelRow, 1, "TOTAL INGRESOS NOMINA")
+    '                ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '                ws.SetValue(excelRow, 7, subtotalAll)
+    '                ws.SetValue(excelRow, 8, iva8All)
+    '                ws.SetValue(excelRow, 9, iva16All)
+    '                ws.SetValue(excelRow, 10, totTraslAll)
+    '                ws.SetValue(excelRow, 11, retISRAll)
+    '                ws.SetValue(excelRow, 12, retIVAAll)
+    '                ws.SetValue(excelRow, 13, totReteAll)
+    '                ws.SetValue(excelRow, 14, totDescAll)
+    '                ws.SetValue(excelRow, 15, totalAll)
+
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subTotalAzul)
+
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                excelRow += 2
+
+    '                subtotalAllgastos += subtotalAll
+    '                iva8Allgastos += iva8All
+    '                iva16Allgastos += iva16All
+    '                totTraslAllgastos += totTraslAll
+    '                retISRAllgastos += retISRAll
+    '                retIVAAllgastos += retIVAAll
+    '                totReteAllgastos += totReteAll
+    '                totDescAllgastos += totDescAll
+    '                totalAllgastos += totalAll
+
+    '            End If
+    '            If dsFact.Tables(0).Rows.Count > 0 Or dsFact.Tables(1).Rows.Count > 0 Then
+    '                'excelRow += 1
+    '                ws.SetValue(excelRow, 1, "TOTAL TODOS LOS INGRESOS")
+    '                ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '                ws.SetValue(excelRow, 7, subtotalAllgastos)
+    '                ws.SetValue(excelRow, 8, iva8Allgastos)
+    '                ws.SetValue(excelRow, 9, iva16Allgastos)
+    '                ws.SetValue(excelRow, 10, totTraslAllgastos)
+    '                ws.SetValue(excelRow, 11, retISRAllgastos)
+    '                ws.SetValue(excelRow, 12, retIVAAllgastos)
+    '                ws.SetValue(excelRow, 13, totReteAllgastos)
+    '                ws.SetValue(excelRow, 14, totDescAllgastos)
+    '                ws.SetValue(excelRow, 15, totalAllgastos)
+
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(totalesAzul)
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                excelRow += 2
+
+    '                dtAnual.Rows.Add(myWorkSheets(i), iva8Allgastos, iva16Allgastos, totTraslAllgastos, retISRAllgastos, retIVAAllgastos, totReteAllgastos, subtotalAllgastos, totalAllgastos, "INGRESOS", totDescAllgastos)
+
+    '            End If
+
+    '            If dsFact.Tables(2).Rows.Count > 0 Then
+    '                ws.SetValue(excelRow, 1, "GASTOS")
+    '                ws.Cells(excelRow, 1, excelRow, 22).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(headerGris)
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+
+    '                excelRow += 1
+    '                rowRFC = ""
+
+    '                subtotalAll = 0
+    '                iva8All = 0
+    '                iva16All = 0
+    '                totTraslAll = 0
+    '                retISRAll = 0
+    '                retIVAAll = 0
+    '                totReteAll = 0
+    '                totDescAll = 0
+    '                totalAll = 0
+
+    '                subtotalAllgastos = 0
+    '                iva8Allgastos = 0
+    '                iva16Allgastos = 0
+    '                totTraslAllgastos = 0
+    '                retISRAllgastos = 0
+    '                retIVAAllgastos = 0
+    '                totReteAllgastos = 0
+    '                totDescAllgastos = 0
+    '                totalAllgastos = 0
+
+    '                For a = 0 To dsFact.Tables(2).Rows.Count - 1
+    '                    Select Case dsFact.Tables(2).Rows(a)("Moneda").ToString()
+    '                        Case "MXN"
+    '                            tipocambio = "1"
+
+    '                        Case "USD"
+    '                            Try
+    '                                Dim maxRetries As Integer = 8
+    '                                Dim attempt As Integer = 1
+    '                                Dim success As Boolean = False
+    '                                Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(2).Rows(a)("fechaEmision").ToString())
+
+    '                                Do While attempt < maxRetries AndAlso Not success
+    '                                    Try
+    '                                        ' Subtract days based on attempt count
+    '                                        Dim firstDate As String = dateemi.AddDays(-attempt).ToString("dd-MM-yyyy")
+    '                                        Dim secondDate As String = dateemi.ToString("dd-MM-yyyy")
+    '                                        Dim url As String = "https://sidofqa.segob.gob.mx/dof/sidof/indicadores/158/" & firstDate & "/" & secondDate
+
+    '                                        Dim response As String = Await MakeHttpRequest(url)
+    '                                        For Each value As String In ReadJsonArrayElements(response, "ListaIndicadores", "valor")
+    '                                            tipocambio = value
+    '                                            success = True ' Set success to True if we get a value
+    '                                        Next
+
+    '                                    Catch ex As Exception
+    '                                        attempt += 1
+    '                                        If attempt = maxRetries Then
+    '                                            tipocambio = "1"
+    '                                        End If
+    '                                    End Try
+    '                                Loop
+    '                            Catch ex As Exception
+    '                                Debug.WriteLine(ex)
+    '                            End Try
+    '                        Case Else
+    '                            tipocambio = "1"
+    '                    End Select
+    '                    rowRFC = dsFact.Tables(2).Rows(a)("rfcEmisor").ToString()
+
+    '                    subtotalAllgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio)
+    '                    iva8Allgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio)
+    '                    iva16Allgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio)
+    '                    totTraslAllgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio)
+    '                    retISRAllgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio)
+    '                    retIVAAllgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio)
+    '                    totReteAllgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio)
+    '                    totDescAllgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio)
+    '                    totalAllgastos += Convert.ToDouble(dsFact.Tables(2).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio)
+    '                    If a = 0 Or rowRFC = tempRFC Then
+    '                        ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(2).Rows(a)("fechaEmision").ToString()))
+    '                        ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
+    '                        ws.SetValue(excelRow, 2, dsFact.Tables(2).Rows(a)("uuid").ToString())
+    '                        ws.SetValue(excelRow, 3, dsFact.Tables(2).Rows(a)("rfcEmisor").ToString())
+    '                        ws.SetValue(excelRow, 4, dsFact.Tables(2).Rows(a)("RegimenFiscal").ToString())
+    '                        ws.SetValue(excelRow, 5, dsFact.Tables(2).Rows(a)("rfcReceptor").ToString())
+    '                        ws.SetValue(excelRow, 6, dsFact.Tables(2).Rows(a)("RegimenFiscalReceptor").ToString())
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                        ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(2).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(2).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(2).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(2).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(2).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 16, dsFact.Tables(2).Rows(a)("Moneda").ToString())
+    '                        ws.SetValue(excelRow, 17, Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 18, dsFact.Tables(2).Rows(a)("clasificacion").ToString())
+    '                        ws.SetValue(excelRow, 19, dsFact.Tables(2).Rows(a)("TipodeComprobante").ToString())
+    '                        ws.SetValue(excelRow, 20, dsFact.Tables(2).Rows(a)("formaPago").ToString())
+    '                        ws.SetValue(excelRow, 21, dsFact.Tables(2).Rows(a)("metodoPago").ToString())
+    '                        ws.SetValue(excelRow, 22, dsFact.Tables(2).Rows(a)("UsoCFDI").ToString())
+
+    '                        ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                        ws.Cells(excelRow, 17, excelRow, 17).Style.Numberformat.Format = "$#,##0.00"
+
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                        If (dsFact.Tables(2).Rows(a)("formaPago").ToString() = "Efectivo") Then
+    '                            ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                            ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subrayadoAmarillo)
+    '                        End If
+
+    '                        excelRow += 1
+
+    '                        subtotalAll += Convert.ToDouble(dsFact.Tables(2).Rows(a)("subtotal").ToString() * Convert.ToDouble(tipocambio))
+    '                        iva8All += Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva8").ToString() * Convert.ToDouble(tipocambio))
+    '                        iva16All += Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva16").ToString() * Convert.ToDouble(tipocambio))
+    '                        totTraslAll += Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosTrasladados").ToString() * Convert.ToDouble(tipocambio))
+    '                        retISRAll += Convert.ToDouble(dsFact.Tables(2).Rows(a)("retISR").ToString() * Convert.ToDouble(tipocambio))
+    '                        retIVAAll += Convert.ToDouble(dsFact.Tables(2).Rows(a)("retIVA").ToString() * Convert.ToDouble(tipocambio))
+    '                        totReteAll += Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosRetenidos").ToString() * Convert.ToDouble(tipocambio))
+    '                        totDescAll += Convert.ToDouble(dsFact.Tables(2).Rows(a)("descuento").ToString() * Convert.ToDouble(tipocambio))
+    '                        totalAll += Convert.ToDouble(dsFact.Tables(2).Rows(a)("total").ToString() * Convert.ToDouble(tipocambio))
+
+    '                    Else
+    '                        'primero totales
+    '                        ws.SetValue(excelRow, 1, "TOTAL " + tempRFC)
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '                        ws.SetValue(excelRow, 7, subtotalAll)
+    '                        ws.SetValue(excelRow, 8, iva8All)
+    '                        ws.SetValue(excelRow, 9, iva16All)
+    '                        ws.SetValue(excelRow, 10, totTraslAll)
+    '                        ws.SetValue(excelRow, 11, retISRAll)
+    '                        ws.SetValue(excelRow, 12, retIVAAll)
+    '                        ws.SetValue(excelRow, 13, totReteAll)
+    '                        ws.SetValue(excelRow, 14, totDescAll)
+    '                        ws.SetValue(excelRow, 15, totalAll)
+    '                        Dim RFE As String = dsFact.Tables(2).Rows(a - 1)("RegimenFiscal").ToString()
+    '                        Dim RFR As String = dsFact.Tables(2).Rows(a - 1)("RegimenFiscalReceptor").ToString()
+    '                        If (totReteAll <> 0) Then
+    '                            datasetAnualRetenciones.Tables(0).Rows.Add(tempRFC, "EGRESO", retISRAll, retIVAAll, totReteAll, getMes(i + 1), subtotalAll, iva8All, iva16All, totTraslAll, totDescAll, totalAll, RFE, RFR)
+    '                        End If
+    '                        ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                        ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subTotalGris)
+
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                        excelRow += 2
+    '                        'luego lienas del nuevo
+
+    '                        ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(2).Rows(a)("fechaEmision").ToString()))
+    '                        ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
+    '                        ws.SetValue(excelRow, 2, dsFact.Tables(2).Rows(a)("uuid").ToString())
+    '                        ws.SetValue(excelRow, 3, dsFact.Tables(2).Rows(a)("rfcEmisor").ToString())
+    '                        ws.SetValue(excelRow, 4, dsFact.Tables(2).Rows(a)("RegimenFiscal").ToString())
+    '                        ws.SetValue(excelRow, 5, dsFact.Tables(2).Rows(a)("rfcReceptor").ToString())
+    '                        ws.SetValue(excelRow, 6, dsFact.Tables(2).Rows(a)("RegimenFiscalReceptor").ToString())
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                        ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(2).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(2).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(2).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(2).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(2).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 16, dsFact.Tables(2).Rows(a)("Moneda").ToString())
+    '                        ws.SetValue(excelRow, 17, Convert.ToDouble(tipocambio))
+    '                        ws.SetValue(excelRow, 18, dsFact.Tables(2).Rows(a)("clasificacion").ToString())
+    '                        ws.SetValue(excelRow, 19, dsFact.Tables(2).Rows(a)("TipodeComprobante").ToString())
+    '                        ws.SetValue(excelRow, 20, dsFact.Tables(2).Rows(a)("formaPago").ToString())
+    '                        ws.SetValue(excelRow, 21, dsFact.Tables(2).Rows(a)("metodoPago").ToString())
+    '                        ws.SetValue(excelRow, 22, dsFact.Tables(2).Rows(a)("UsoCFDI").ToString())
+
+    '                        ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                        ws.Cells(excelRow, 17, excelRow, 17).Style.Numberformat.Format = "$#,##0.00"
+
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                        If (dsFact.Tables(2).Rows(a)("formaPago").ToString() = "Efectivo") Then
+    '                            ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                            ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subrayadoAmarillo)
+    '                        End If
+
+    '                        excelRow += 1
+    '                        'se resetea porque son por RFC
+
+
+    '                        subtotalAll = Convert.ToDouble(dsFact.Tables(2).Rows(a)("subtotal").ToString() * Convert.ToDouble(tipocambio))
+    '                        iva8All = Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva8").ToString() * Convert.ToDouble(tipocambio))
+    '                        iva16All = Convert.ToDouble(dsFact.Tables(2).Rows(a)("iva16").ToString() * Convert.ToDouble(tipocambio))
+    '                        totTraslAll = Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosTrasladados").ToString() * Convert.ToDouble(tipocambio))
+    '                        retISRAll = Convert.ToDouble(dsFact.Tables(2).Rows(a)("retISR").ToString() * Convert.ToDouble(tipocambio))
+    '                        retIVAAll = Convert.ToDouble(dsFact.Tables(2).Rows(a)("retIVA").ToString() * Convert.ToDouble(tipocambio))
+    '                        totReteAll = Convert.ToDouble(dsFact.Tables(2).Rows(a)("TotalImpuestosRetenidos").ToString() * Convert.ToDouble(tipocambio))
+    '                        totDescAll = Convert.ToDouble(dsFact.Tables(2).Rows(a)("descuento").ToString() * Convert.ToDouble(tipocambio))
+    '                        totalAll = Convert.ToDouble(dsFact.Tables(2).Rows(a)("total").ToString() * Convert.ToDouble(tipocambio))
+
+    '                    End If
+
+    '                    If a = dsFact.Tables(2).Rows.Count - 1 Then
+    '                        ws.SetValue(excelRow, 1, "TOTAL " + rowRFC)
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                        ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+    '                        ws.SetValue(excelRow, 7, subtotalAll)
+    '                        ws.SetValue(excelRow, 8, iva8All)
+    '                        ws.SetValue(excelRow, 9, iva16All)
+    '                        ws.SetValue(excelRow, 10, totTraslAll)
+    '                        ws.SetValue(excelRow, 11, retISRAll)
+    '                        ws.SetValue(excelRow, 12, retIVAAll)
+    '                        ws.SetValue(excelRow, 13, totReteAll)
+    '                        ws.SetValue(excelRow, 14, totDescAll)
+    '                        ws.SetValue(excelRow, 15, totalAll)
+
+    '                        ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                        ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subTotalGris)
+
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                        excelRow += 1
+    '                    End If
+
+    '                    tempRFC = rowRFC
+
+    '                Next
+
+    '                excelRow += 1
+    '                ws.SetValue(excelRow, 1, "TOTAL GASTOS NORMALES")
+    '                ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '                ws.SetValue(excelRow, 7, subtotalAllgastos)
+    '                ws.SetValue(excelRow, 8, iva8Allgastos)
+    '                ws.SetValue(excelRow, 9, iva16Allgastos)
+    '                ws.SetValue(excelRow, 10, totTraslAllgastos)
+    '                ws.SetValue(excelRow, 11, retISRAllgastos)
+    '                ws.SetValue(excelRow, 12, retIVAAllgastos)
+    '                ws.SetValue(excelRow, 13, totReteAllgastos)
+    '                ws.SetValue(excelRow, 14, totDescAllgastos)
+    '                ws.SetValue(excelRow, 15, totalAllgastos)
+
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subTotalGris)
+
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                excelRow += 2
+
+    '            End If
+
+    '            If dsFact.Tables(3).Rows.Count > 0 Then
+    '                ws.SetValue(excelRow, 1, "GASTOS - NOMINA")
+    '                ws.Cells(excelRow, 1, excelRow, 22).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(headerGris)
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+
+    '                excelRow += 1
+
+    '                subtotalAll = 0
+    '                iva8All = 0
+    '                iva16All = 0
+    '                totTraslAll = 0
+    '                retISRAll = 0
+    '                retIVAAll = 0
+    '                totReteAll = 0
+    '                totDescAll = 0
+    '                totalAll = 0
+
+    '                For a = 0 To dsFact.Tables(3).Rows.Count - 1
+    '                    ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(3).Rows(a)("fechaEmision").ToString()))
+    '                    ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
+    '                    ws.SetValue(excelRow, 2, dsFact.Tables(3).Rows(a)("uuid").ToString())
+    '                    ws.SetValue(excelRow, 3, dsFact.Tables(3).Rows(a)("rfcEmisor").ToString())
+    '                    ws.SetValue(excelRow, 4, dsFact.Tables(3).Rows(a)("RegimenFiscal").ToString())
+    '                    ws.SetValue(excelRow, 5, dsFact.Tables(3).Rows(a)("rfcReceptor").ToString())
+    '                    ws.SetValue(excelRow, 6, dsFact.Tables(3).Rows(a)("RegimenFiscalReceptor").ToString())
+    '                    ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '                    ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(3).Rows(a)("subtotal").ToString()))
+    '                    ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(3).Rows(a)("iva8").ToString()))
+    '                    ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(3).Rows(a)("iva16").ToString()))
+    '                    ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(3).Rows(a)("TotalImpuestosTrasladados").ToString()))
+    '                    ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(3).Rows(a)("retISR").ToString()))
+    '                    ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(3).Rows(a)("retIVA").ToString()))
+    '                    ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(3).Rows(a)("TotalImpuestosRetenidos").ToString()))
+    '                    ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(3).Rows(a)("descuento").ToString()))
+    '                    ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(3).Rows(a)("total").ToString()))
+    '                    ws.SetValue(excelRow, 16, dsFact.Tables(3).Rows(a)("Moneda").ToString())
+    '                    ws.SetValue(excelRow, 18, dsFact.Tables(3).Rows(a)("clasificacion").ToString())
+    '                    ws.SetValue(excelRow, 19, dsFact.Tables(3).Rows(a)("TipodeComprobante").ToString())
+    '                    ws.SetValue(excelRow, 20, dsFact.Tables(3).Rows(a)("formaPago").ToString())
+    '                    ws.SetValue(excelRow, 21, dsFact.Tables(3).Rows(a)("metodoPago").ToString())
+    '                    ws.SetValue(excelRow, 22, dsFact.Tables(3).Rows(a)("UsoCFDI").ToString())
+
+    '                    ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                    ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                    If (dsFact.Tables(3).Rows(a)("formaPago").ToString() = "Efectivo") Then
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                        ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subrayadoAmarillo)
+    '                    End If
+
+    '                    excelRow += 1
+
+    '                    subtotalAll += Convert.ToDouble(dsFact.Tables(3).Rows(a)("subtotal").ToString())
+    '                    iva8All += Convert.ToDouble(dsFact.Tables(3).Rows(a)("iva8").ToString())
+    '                    iva16All += Convert.ToDouble(dsFact.Tables(3).Rows(a)("iva16").ToString())
+    '                    totTraslAll += Convert.ToDouble(dsFact.Tables(3).Rows(a)("TotalImpuestosTrasladados").ToString())
+    '                    retISRAll += Convert.ToDouble(dsFact.Tables(3).Rows(a)("retISR").ToString())
+    '                    retIVAAll += Convert.ToDouble(dsFact.Tables(3).Rows(a)("retIVA").ToString())
+    '                    totReteAll += Convert.ToDouble(dsFact.Tables(3).Rows(a)("TotalImpuestosRetenidos").ToString())
+    '                    totDescAll += Convert.ToDouble(dsFact.Tables(3).Rows(a)("descuento").ToString())
+    '                    totalAll += Convert.ToDouble(dsFact.Tables(3).Rows(a)("total").ToString())
+    '                Next
+
+    '                ws.SetValue(excelRow, 1, "TOTAL GASTOS NOMINA")
+    '                ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '                ws.SetValue(excelRow, 7, subtotalAll)
+    '                ws.SetValue(excelRow, 8, iva8All)
+    '                ws.SetValue(excelRow, 9, iva16All)
+    '                ws.SetValue(excelRow, 10, totTraslAll)
+    '                ws.SetValue(excelRow, 11, retISRAll)
+    '                ws.SetValue(excelRow, 12, retIVAAll)
+    '                ws.SetValue(excelRow, 13, totReteAll)
+    '                ws.SetValue(excelRow, 14, totDescAll)
+    '                ws.SetValue(excelRow, 15, totalAll)
+
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subTotalGris)
+
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                excelRow += 2
+
+    '                subtotalAllgastos += subtotalAll
+    '                iva8Allgastos += iva8All
+    '                iva16Allgastos += iva16All
+    '                totTraslAllgastos += totTraslAll
+    '                retISRAllgastos += retISRAll
+    '                retIVAAllgastos += retIVAAll
+    '                totReteAllgastos += totReteAll
+    '                totDescAllgastos += totDescAll
+    '                totalAllgastos += totalAll
+
+    '            End If
+
+    '            If dsFact.Tables(2).Rows.Count > 0 Or dsFact.Tables(3).Rows.Count > 0 Then
+    '                'excelRow += 1
+    '                ws.SetValue(excelRow, 1, "TOTAL TODOS LOS GASTOS")
+    '                ws.Cells(excelRow, 1, excelRow, 6).Merge = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '                ws.SetValue(excelRow, 7, subtotalAllgastos)
+    '                ws.SetValue(excelRow, 8, iva8Allgastos)
+    '                ws.SetValue(excelRow, 9, iva16Allgastos)
+    '                ws.SetValue(excelRow, 10, totTraslAllgastos)
+    '                ws.SetValue(excelRow, 11, retISRAllgastos)
+    '                ws.SetValue(excelRow, 12, retIVAAllgastos)
+    '                ws.SetValue(excelRow, 13, totReteAllgastos)
+    '                ws.SetValue(excelRow, 14, totDescAllgastos)
+    '                ws.SetValue(excelRow, 15, totalAllgastos)
+
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
+    '                ws.Cells(excelRow, 7, excelRow, 15).Style.Font.Bold = True
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(totalesGris)
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Font.Color.SetColor(letrasBlancas)
+
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '                ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '                excelRow += 2
+
+    '                dtAnual.Rows.Add(myWorkSheets(i), iva8Allgastos, iva16Allgastos, totTraslAllgastos, retISRAllgastos, retIVAAllgastos, totReteAllgastos, subtotalAllgastos, totalAllgastos, "GASTOS", totDescAllgastos)
+
+    '            End If
+    '            dsFact.Tables.Remove("Table1")
+    '            dsFact.Tables.Remove("Table2")
+    '            dsFact.Tables.Remove("Table3")
+    '            dsFact.Tables.Remove("Table4")
+
+    '        Next
+    '    Catch ex As Exception
+    '        Debug.WriteLine(ex)
+    '    End Try
+
+    '    Dim wst As ExcelWorksheet = excel.Workbook.Worksheets.Add("TOTAL")
+    '    excelRow = 1
+    '    wst.SetValue(excelRow, 1, myCliente + " | " + Year(myTable.Rows(0)("fechaEmision")).ToString())
+    '    excelRow += 1
+
+    '    Dim subtotalIngresos As Decimal = 0
+    '    Dim iva8Ingresos As Decimal = 0
+    '    Dim iva16Ingresos As Decimal = 0
+    '    Dim totTraslIngresos As Decimal = 0
+    '    Dim retISRIngresos As Decimal = 0
+    '    Dim retIVAIngresos As Decimal = 0
+    '    Dim totReteIngresos As Decimal = 0
+    '    Dim totDescIngresos As Decimal = 0
+    '    Dim totalIngresos As Decimal = 0
+
+    '    Dim subtotalGastos As Decimal = 0
+    '    Dim iva8Gastos As Decimal = 0
+    '    Dim iva16Gastos As Decimal = 0
+    '    Dim totTraslGastos As Decimal = 0
+    '    Dim retISRGastos As Decimal = 0
+    '    Dim retIVAGastos As Decimal = 0
+    '    Dim totReteGastos As Decimal = 0
+    '    Dim totDescGastos As Decimal = 0
+    '    Dim totalGastos As Decimal = 0
+
+    '    wst.SetValue(excelRow, 1, "Mes")
+    '    wst.SetValue(excelRow, 2, "Clasificacion")
+    '    wst.SetValue(excelRow, 3, "SubTotal")
+    '    wst.SetValue(excelRow, 4, "IVA 8%")
+    '    wst.SetValue(excelRow, 5, "IVA 16%")
+    '    wst.SetValue(excelRow, 6, "Total Trasladados")
+    '    wst.SetValue(excelRow, 7, "Retencion ISR")
+    '    wst.SetValue(excelRow, 8, "Retencion IVA")
+    '    wst.SetValue(excelRow, 9, "Total Retenidos")
+    '    wst.SetValue(excelRow, 10, "Descuento")
+    '    wst.SetValue(excelRow, 11, "Total")
+
+    '    wst.Columns(1, 11).Width = 16
+
+    '    wst.Cells("A1:K1").Merge = True
+    '    wst.Cells("A1:K1").Style.Font.Size = 12
+    '    wst.Cells("A1:K2").Style.Font.Bold = True
+    '    wst.Cells("A1:K1").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '    wst.Cells("A2:K2").Style.WrapText = True
+    '    wst.Cells("A2:K2").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '    'wts.Cells("A2:U2").Style.VerticalAlignment = ExcelVerticalAlignment.Center
+    '    wst.Cells("A2:K2").Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '    wst.Cells("A2:K2").Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '    wst.Cells("A2:K2").Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '    wst.Cells("A2:K2").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+    '    excelRow += 1
+    '    For n = 0 To dtAnual.Rows.Count - 1
+    '        wst.SetValue(excelRow, 1, dtAnual.Rows(n)("mesNombreEmision").ToString())
+    '        wst.SetValue(excelRow, 2, dtAnual.Rows(n)("clasificacion").ToString())
+    '        wst.SetValue(excelRow, 3, Convert.ToDouble(dtAnual.Rows(n)("subtotal").ToString()))
+    '        wst.SetValue(excelRow, 4, Convert.ToDouble(dtAnual.Rows(n)("iva8").ToString()))
+    '        wst.SetValue(excelRow, 5, Convert.ToDouble(dtAnual.Rows(n)("iva16").ToString()))
+    '        wst.SetValue(excelRow, 6, Convert.ToDouble(dtAnual.Rows(n)("TotalImpuestosTrasladados").ToString()))
+    '        wst.SetValue(excelRow, 7, Convert.ToDouble(dtAnual.Rows(n)("retISR").ToString()))
+    '        wst.SetValue(excelRow, 8, Convert.ToDouble(dtAnual.Rows(n)("retIVA").ToString()))
+    '        wst.SetValue(excelRow, 9, Convert.ToDouble(dtAnual.Rows(n)("TotalImpuestosRetenidos").ToString()))
+    '        wst.SetValue(excelRow, 10, Convert.ToDouble(dtAnual.Rows(n)("descuento").ToString()))
+    '        wst.SetValue(excelRow, 11, Convert.ToDouble(dtAnual.Rows(n)("total").ToString()))
+
+    '        wst.Cells(excelRow, 3, excelRow, 11).Style.Numberformat.Format = "$#,##0.00"
+
+    '        wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '        wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '        wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '        wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '        If dtAnual.Rows(n)("clasificacion").ToString() = "INGRESOS" Then
+    '            subtotalIngresos += Convert.ToDecimal(dtAnual.Rows(n)("subtotal").ToString())
+    '            iva8Ingresos += Convert.ToDecimal(dtAnual.Rows(n)("iva8").ToString())
+    '            iva16Ingresos += Convert.ToDecimal(dtAnual.Rows(n)("iva16").ToString())
+    '            totTraslIngresos += Convert.ToDecimal(dtAnual.Rows(n)("TotalImpuestosTrasladados").ToString())
+    '            retISRIngresos += Convert.ToDecimal(dtAnual.Rows(n)("retISR").ToString())
+    '            retIVAIngresos += Convert.ToDecimal(dtAnual.Rows(n)("retIVA").ToString())
+    '            totReteIngresos += Convert.ToDecimal(dtAnual.Rows(n)("TotalImpuestosRetenidos").ToString())
+    '            totDescIngresos += Convert.ToDecimal(dtAnual.Rows(n)("descuento").ToString())
+    '            totalIngresos += Convert.ToDecimal(dtAnual.Rows(n)("total").ToString())
+
+    '            wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '            wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.BackgroundColor.SetColor(subTotalAzul)
+
+    '        ElseIf dtAnual.Rows(n)("clasificacion").ToString() = "GASTOS" Then
+    '            subtotalGastos += Convert.ToDecimal(dtAnual.Rows(n)("subtotal").ToString())
+    '            iva8Gastos += Convert.ToDecimal(dtAnual.Rows(n)("iva8").ToString())
+    '            iva16Gastos += Convert.ToDecimal(dtAnual.Rows(n)("iva16").ToString())
+    '            totTraslGastos += Convert.ToDecimal(dtAnual.Rows(n)("TotalImpuestosTrasladados").ToString())
+    '            retISRGastos += Convert.ToDecimal(dtAnual.Rows(n)("retISR").ToString())
+    '            retIVAGastos += Convert.ToDecimal(dtAnual.Rows(n)("retIVA").ToString())
+    '            totReteGastos += Convert.ToDecimal(dtAnual.Rows(n)("TotalImpuestosRetenidos").ToString())
+    '            totDescGastos += Convert.ToDecimal(dtAnual.Rows(n)("descuento").ToString())
+    '            totalGastos += Convert.ToDecimal(dtAnual.Rows(n)("total").ToString())
+
+    '            wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '            wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.BackgroundColor.SetColor(subTotalGris)
+
+    '        End If
+
+    '        excelRow += 1
+
+    '    Next
+
+    '    excelRow += 1
+    '    wst.SetValue(excelRow, 1, "TOTAL INGRESOS")
+    '    wst.SetValue(excelRow, 3, subtotalIngresos)
+    '    wst.SetValue(excelRow, 4, iva8Ingresos)
+    '    wst.SetValue(excelRow, 5, iva16Ingresos)
+    '    wst.SetValue(excelRow, 6, totTraslIngresos)
+    '    wst.SetValue(excelRow, 7, retISRIngresos)
+    '    wst.SetValue(excelRow, 8, retIVAIngresos)
+    '    wst.SetValue(excelRow, 9, totReteIngresos)
+    '    wst.SetValue(excelRow, 10, totDescIngresos)
+    '    wst.SetValue(excelRow, 11, totalIngresos)
+
+    '    wst.Cells(excelRow, 1, excelRow, 2).Merge = True
+    '    wst.Cells(excelRow, 1, excelRow, 2).Style.Font.Bold = True
+    '    wst.Cells(excelRow, 1, excelRow, 2).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '    wst.Cells(excelRow, 3, excelRow, 11).Style.Numberformat.Format = "$#,##0.00"
+    '    wst.Cells(excelRow, 3, excelRow, 11).Style.Font.Bold = True
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.BackgroundColor.SetColor(totalesAzul)
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Font.Color.SetColor(letrasBlancas)
+
+    '    excelRow += 1
+    '    wst.SetValue(excelRow, 1, "TOTAL GASTOS")
+    '    wst.SetValue(excelRow, 3, subtotalGastos)
+    '    wst.SetValue(excelRow, 4, iva8Gastos)
+    '    wst.SetValue(excelRow, 5, iva16Gastos)
+    '    wst.SetValue(excelRow, 6, totTraslGastos)
+    '    wst.SetValue(excelRow, 7, retISRGastos)
+    '    wst.SetValue(excelRow, 8, retIVAGastos)
+    '    wst.SetValue(excelRow, 9, totReteGastos)
+    '    wst.SetValue(excelRow, 10, totDescGastos)
+    '    wst.SetValue(excelRow, 11, totalGastos)
+
+    '    wst.Cells(excelRow, 1, excelRow, 2).Merge = True
+    '    wst.Cells(excelRow, 1, excelRow, 2).Style.Font.Bold = True
+    '    wst.Cells(excelRow, 1, excelRow, 2).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right
+
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
+    '    wst.Cells(excelRow, 3, excelRow, 11).Style.Numberformat.Format = "$#,##0.00"
+    '    wst.Cells(excelRow, 3, excelRow, 11).Style.Font.Bold = True
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Fill.BackgroundColor.SetColor(totalesGris)
+    '    wst.Cells(excelRow, 1, excelRow, 11).Style.Font.Color.SetColor(letrasBlancas)
+
+    '    Dim wsr As ExcelWorksheet = excel.Workbook.Worksheets.Add("RETENCIONES")
+    '    excelRow = 1
+    '    wsr.SetValue(excelRow, 1, myCliente + " | " + Year(myTable.Rows(0)("fechaEmision")).ToString())
+    '    wsr.Cells("A1:N1").Merge = True
+    '    wsr.Cells("A1:N1").Style.Font.Size = 12
+    '    wsr.Cells("A1:N1").Style.Font.Bold = True
+    '    wsr.Cells("A1:N1").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '    wsr.Columns(1, 14).Width = 16
+    '    excelRow += 1
+    '    wsr.SetValue(excelRow, 1, "RFC")
+    '    wsr.SetValue(excelRow, 2, "Regimen Emisor")
+    '    wsr.SetValue(excelRow, 3, "Regimen Receptor")
+    '    wsr.SetValue(excelRow, 4, "Clasificacion")
+    '    wsr.SetValue(excelRow, 5, "SubTotal")
+    '    wsr.SetValue(excelRow, 6, "IVA 8%")
+    '    wsr.SetValue(excelRow, 7, "IVA 16%")
+    '    wsr.SetValue(excelRow, 8, "Total Trasladados")
+    '    wsr.SetValue(excelRow, 9, "RetencionISR")
+    '    wsr.SetValue(excelRow, 10, "RetencionIVA")
+    '    wsr.SetValue(excelRow, 11, "RetencionTotal")
+    '    wsr.SetValue(excelRow, 12, "Descuento")
+    '    wsr.SetValue(excelRow, 13, "Total")
+    '    wsr.SetValue(excelRow, 14, "Mes")
+    '    wsr.Cells(excelRow, 1, excelRow, 14).Style.Font.Bold = True
+    '    wsr.Cells(excelRow, 1, excelRow, 14).Style.WrapText = True
+    '    wsr.Cells(excelRow, 1, excelRow, 14).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '    wsr.Cells(excelRow, 1, excelRow, 14).Style.Border.Top.Style = ExcelBorderStyle.Thin
+    '    wsr.Cells(excelRow, 1, excelRow, 14).Style.Border.Left.Style = ExcelBorderStyle.Thin
+    '    wsr.Cells(excelRow, 1, excelRow, 14).Style.Border.Right.Style = ExcelBorderStyle.Thin
+    '    wsr.Cells(excelRow, 1, excelRow, 14).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+    '    For Each row As DataRow In datasetAnualRetenciones.Tables(0).Rows
+    '        excelRow += 1
+    '        wsr.SetValue(excelRow, 1, row("anualRFC"))
+    '        wsr.SetValue(excelRow, 2, row("anualRegimenFiscalEmisor"))
+    '        wsr.SetValue(excelRow, 3, row("anualRegimenFiscalReceptor"))
+    '        wsr.SetValue(excelRow, 4, row("anualClasificacion"))
+    '        wsr.SetValue(excelRow, 5, Convert.ToDouble(row("anualSubtotal")))
+    '        wsr.SetValue(excelRow, 6, Convert.ToDouble(row("anualIVA8")))
+    '        wsr.SetValue(excelRow, 7, Convert.ToDouble(row("anualIVA16")))
+    '        wsr.SetValue(excelRow, 8, Convert.ToDouble(row("anualTrasladosTotal")))
+    '        wsr.SetValue(excelRow, 9, Convert.ToDouble(row("anualRetencionISR")))
+    '        wsr.SetValue(excelRow, 10, Convert.ToDouble(row("anualRetencionIVA")))
+    '        wsr.SetValue(excelRow, 11, Convert.ToDouble(row("anualRetencionTotal")))
+    '        wsr.SetValue(excelRow, 12, Convert.ToDouble(row("anualDescuento")))
+    '        wsr.SetValue(excelRow, 13, Convert.ToDouble(row("anualTotal")))
+    '        wsr.SetValue(excelRow, 14, row("anualMes"))
+    '        wsr.Cells(excelRow, 5, excelRow, 13).Style.Numberformat.Format = "$#,##0.00"
+    '        wsr.Cells(excelRow, 1, excelRow, 14).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+    '        If (row("anualClasificacion") = "INGRESO") Then
+    '            wsr.Cells(excelRow, 1, excelRow, 14).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '            wsr.Cells(excelRow, 1, excelRow, 14).Style.Fill.BackgroundColor.SetColor(subTotalAzul)
+    '        Else
+    '            wsr.Cells(excelRow, 1, excelRow, 14).Style.Fill.PatternType = ExcelFillStyle.Solid
+    '            wsr.Cells(excelRow, 1, excelRow, 14).Style.Fill.BackgroundColor.SetColor(subTotalGris)
+    '        End If
+
+
+    '    Next
+
+
+    '    Dim myBites() = excel.GetAsByteArray()
+    '    Dim base64 As String = Convert.ToBase64String(myBites)
+
+    '    'Dim Path As String = Server.MapPath("~/includes/" + strFilename.ToString() + ".xlsx")
+    '    'File.WriteAllBytes(Path, myBites)
+    '    Response.Write(base64)
+
+    'End Function
 
     Public Function getFormaDePago(code As String) As String
         Select Case code
