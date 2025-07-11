@@ -857,12 +857,22 @@ Public Class html_constructor
             htmlDiv.AppendLine("        <td>" + ds.Tables(0).Rows(j)("Nombre").ToString() + "</td>")
             htmlDiv.AppendLine("        <td>" + ds.Tables(0).Rows(j)("RFC").ToString() + "</td>")
             htmlDiv.AppendLine("        <td>" + ds.Tables(0).Rows(j)("cfdiscount").ToString() + "</td>")
+            'If ds.Tables(0).Rows(j)("validFiel").ToString() = "1" Then
+            '    htmlDiv.AppendLine("        <td>✅</td>")
+            'ElseIf ds.Tables(0).Rows(j)("validFiel").ToString() = "0" Then
+            '    htmlDiv.AppendLine("        <td>❌</td>")
+            'ElseIf ds.Tables(0).Rows(j)("validFiel").ToString() = "2" Then
+            '    htmlDiv.AppendLine("        <td>🔃</td>")
+            'End If
+
             If ds.Tables(0).Rows(j)("validFiel").ToString() = "1" Then
                 htmlDiv.AppendLine("        <td>✅</td>")
             ElseIf ds.Tables(0).Rows(j)("validFiel").ToString() = "0" Then
                 htmlDiv.AppendLine("        <td>❌</td>")
             ElseIf ds.Tables(0).Rows(j)("validFiel").ToString() = "2" Then
                 htmlDiv.AppendLine("        <td>🔃</td>")
+            Else
+                htmlDiv.AppendLine("        <td>?</td>") ' Valor por defecto para evitar romper tabla
             End If
 
             htmlDiv.AppendLine("    </tr>")
