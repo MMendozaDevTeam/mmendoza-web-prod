@@ -586,6 +586,222 @@ function generarComplementos() {
 
 }
 
+function generarEgresos() {
+
+    $("#cfdisCount").html('');
+
+    $("#myLink").css('display', 'none')
+    $("#myLink").attr('href', '');
+
+    var fecha_desde = $("#tbx_fecha_desde").val()
+    var fecha_hasta = $("#tbx_fecha_hasta").val()
+
+    if (fecha_desde === "" || fecha_hasta === "") {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
+    } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
+    } else {
+        var postData = new FormData();
+        postData.append("method", "getClientDataByIDK")
+        postData.append("id_user", id_user)
+        postData.append("userName", userName)
+        postData.append("token", token)
+
+        // Obtiene cliente, luego realiza solicitud de comprobantes tipo "E"
+        $.ajax({
+            type: "POST",
+            data: postData,
+            processData: false,
+            contentType: false,
+            url: "/controllers/configuracion_controller.aspx",
+            beforeSend: function () {
+                showLoading();
+            },
+            success: function (data) {
+                console.log(data);
+                var myObj = JSON.parse(data);
+                var rfc = myObj.Table[0].rfc;
+
+                var myParm = {};
+                myParm.apikey = myObj.Table[0].myKey;
+                myParm.fechaIni = fecha_desde;
+                myParm.fechaFin = fecha_hasta;
+                myParm.rfc = rfc;
+                myParm.tipoDeComprobante = "E";
+
+                $.ajax({
+                    type: "POST",
+                    url: "https://sistema.bovedafacturalo.com/ws/obtenerCFDISPorFecha",
+                    cache: false,
+                    data: myParm,
+                    async: false,
+                    success: function (data) {
+                        if (data.codigo === 200) {
+                            var myUUIDs = data.data;
+                            if (myUUIDs.length > 0) {
+                                var myTable = [];
+
+                                for (var i = 0; i < myUUIDs.length; i++) {
+                                    var clasificacion = myUUIDs[i].rfcEmisor === rfc ? "Ingreso" : "Gasto";
+                                    var TipodeComprobante = "Egreso";
+                                    var TotalImpuestosTrasladados = 0;
+                                    var TotalImpuestosRetenidos = 0;
+                                    var iva8 = 0;
+                                    var iva16 = 0;
+                                    var retIVA = 0;
+                                    var retISR = 0;
+                                    var descuento = 0;
+                                    var RegimenFiscal = "";
+                                    var RegimenFiscalReceptor = "";
+                                    var Moneda = "";
+                                    var UsoCFDI = "";
+                                    var fechaPago = "";
+                                    var subtotal = 0;
+                                    var total = 0;
+                                    var formaPago = "";
+
+                                    if (myUUIDs[i].xml !== "Pendiente" && myUUIDs[i].xml !== "No disponible") {
+                                        var myDecodedString = atob(myUUIDs[i].xml);
+                                        myDecodedString = myDecodedString.replace(/AÃ±o/g, 'Anio');
+
+                                        // Ensure XML starts with '<'
+                                        while (myDecodedString.charAt(0) !== '<' && myDecodedString.length > 0) {
+                                            myDecodedString = myDecodedString.substring(1);
+                                        }
+
+                                        var xmlDoc = new DOMParser().parseFromString(myDecodedString, "text/xml");
+                                        var obj = xmlToJson(xmlDoc);
+
+                                        console.log(obj);
+
+                                        // Regimen Fiscal Emisor
+                                        if (obj["cfdi:Comprobante"]["cfdi:Emisor"]?.["@attributes"]?.RegimenFiscal) {
+                                            RegimenFiscal = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"].RegimenFiscal;
+                                        }
+
+                                        // Regimen Fiscal Receptor and UsoCFDI
+                                        if (obj["cfdi:Comprobante"]["cfdi:Receptor"]?.["@attributes"]) {
+                                            RegimenFiscalReceptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].RegimenFiscalReceptor || "";
+                                            UsoCFDI = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].UsoCFDI || "";
+                                        }
+
+                                        // Moneda
+                                        Moneda = obj["cfdi:Comprobante"]["@attributes"].Moneda || "XXX";
+
+                                        // Descuento
+                                        descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
+
+                                        //Subtotal y Total
+                                        subtotal = obj["cfdi:Comprobante"]["@attributes"].SubTotal || "0";
+                                        total = obj["cfdi:Comprobante"]["@attributes"].Total || "0"; 
+
+                                        //IVA
+                                        var iva = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"];
+                                        if (iva != null || iva != undefined) {
+                                            if (iva.TasaOCuota.toString() == "0.160000") {
+                                                iva16 = iva.Importe;
+                                            } else {
+                                                iva8 = iva.Importe
+                                            }
+                                        }
+
+                                        //Pago
+                                        formaPago = obj["cfdi:Comprobante"]["@attributes"].FormaPago;
+
+                                        //Total Impuestos Traslados 
+                                        TotalImpuestosTrasladados = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosTrasladados;
+
+                                        var myRow = [
+                                            myUUIDs[i].uuid,
+                                            myUUIDs[i].fechaEmision,
+                                            myUUIDs[i].rfcEmisor,
+                                            RegimenFiscal,
+                                            myUUIDs[i].rfcReceptor,
+                                            RegimenFiscalReceptor,
+                                            iva8.toString(),
+                                            iva16.toString(),
+                                            TotalImpuestosTrasladados.toString(),
+                                            retISR.toString(),  //Revisar ejemplo
+                                            retIVA.toString(),  //Revisar ejemplo
+                                            TotalImpuestosRetenidos.toString(),  //Revisar ejemplo
+                                            subtotal.toString(),
+                                            total.toString(),
+                                            Moneda,
+                                            clasificacion,
+                                            descuento.toString(), //Remover
+                                            TipodeComprobante,
+                                            formaPago,
+                                            myUUIDs[i].metodoPago || "",
+                                            UsoCFDI,  
+                                            fechaPago  //Remover
+                                        ];
+                                        myTable.push(myRow);
+                                    }
+                                }
+
+                                console.log("Parsed myTable:", myTable);
+
+                                $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
+                                $("#cfdisCount").css('display', 'flex');
+
+                                // Solicitud Generar excel
+                                var postData = new FormData();
+                                postData.append("method", "generarEgresos");
+                                postData.append("id_user", id_user);
+                                postData.append("facturasData", JSON.stringify(myTable));
+                                postData.append("userName", userName);
+                                postData.append("token", token);
+
+                                $.ajax({
+                                    type: "POST",
+                                    data: postData,
+                                    cache: false,
+                                    processData: false,
+                                    contentType: false,
+                                    url: "/controllers/configuracion_controller.aspx",
+                                    success: function (data) {
+                                        $("#myLink").css('display', 'block');
+                                        $("#myLink").attr('download', rfc + '.xlsx');
+                                        $("#myLink").attr('textContent', 'Bajar Archivo');
+                                        $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                                    },
+                                    error: function (data) {
+                                        if (data.status === 401) {
+                                            logout();
+                                        }
+                                        if (data.status === 403) {
+                                            showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full');
+                                        }
+                                    }
+                                });
+                            } else {
+                                alert("No se encontraron registros de la fecha seleccionada");
+                            }
+                        } else {
+                            alert("Error: " + data.mensaje + ", póngase en contacto con administrador del sistema");
+                        }
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        console.error("Error fetching CFDI data:", textStatus, errorThrown);
+                    }
+                });
+            },
+            complete: function () {
+                hideLoading();
+            },
+            error: function (data) {
+                if (data.status === 401) {
+                    logout();
+                }
+                if (data.status === 403) {
+                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                }
+            }
+        });
+    }
+
+}
+
 
 function generarCuadros() {
     $("#morris-donut-chart").html('');
