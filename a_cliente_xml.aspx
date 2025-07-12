@@ -43,7 +43,7 @@
 
                      <%--Generar complemento--%>
                      <div class="form-group col-md-12 b-r">
-                         <button type="button" onclick="generarEgresos()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Egresos</button>
+                         <button type="button" onclick="generarEgresos()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Notas Credito</button>
                      </div>
 
                 </div>

@@ -145,7 +145,7 @@ function generarComplementos() {
                 showLoading();
             },
             success: function(data) {
-                console.log(data);
+                //console.log(data);
                 var myObj = JSON.parse(data);
                 var rfc = myObj.Table[0].rfc;
 
@@ -198,6 +198,8 @@ function generarComplementos() {
 
                                         var xmlDoc = new DOMParser().parseFromString(myDecodedString, "text/xml");
                                         var obj = xmlToJson(xmlDoc);
+
+                                        console.log(obj);
 
 
                                         // Regimen Fiscal Emisor
