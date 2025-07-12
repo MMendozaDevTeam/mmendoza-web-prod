@@ -201,7 +201,6 @@ function generarComplementos() {
 
                                         console.log(obj);
 
-
                                         // Regimen Fiscal Emisor
                                         if (obj["cfdi:Comprobante"]["cfdi:Emisor"]?.["@attributes"]?.RegimenFiscal) {
                                             RegimenFiscal = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"].RegimenFiscal;
@@ -218,22 +217,26 @@ function generarComplementos() {
                                             obj["cfdi:Comprobante"]["@attributes"].Moneda || "XXX";
 
                                         // Descuento
-                                        descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0"; 
+                                        descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
 
                                         // Payment-specific fields (pago20:Pagos)
-                                        if (TipodeComprobante === "Pago" && obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]) {
+                                        if (obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]) {
                                             var totales = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Totales"]?.["@attributes"];
                                             var pago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"];
 
                                             if (totales) {
-                                                iva16 = totales.TotalTrasladosImpuestoIVA16 || "0";
-                                                TotalImpuestosTrasladados = totales.TotalTrasladosImpuestoIVA16 || "0";
-                                                subtotal = totales.TotalTrasladosBaseIVA16 || "0";
-                                                total = totales.MontoTotalPagos || "0";
+                                                iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
+                                                iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
+                                                TotalImpuestosTrasladados = (parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0) +
+                                                    (parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0);
+                                                subtotal = (parseFloat(totales.TotalTrasladosBaseIVA8) || 0) +
+                                                    (parseFloat(totales.TotalTrasladosBaseIVA16) || 0) +
+                                                    (parseFloat(totales.TotalTrasladosBaseIVA0) || 0);
+                                                total = parseFloat(totales.MontoTotalPagos) || 0;
                                             }
                                             if (pago) {
                                                 fechaPago = pago.FechaPago || "";
-                                                formaPago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"].FormaDePagoP || "";
+                                                formaPago = pago.FormaDePagoP || "";
                                             }
                                         }
 
