@@ -3,16 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\Carlos\\Downloads\\wwwroot\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|C:\\Users\\Carlos\\Downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
-      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
       "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:javascriptfunctions\\a_clientes_xml.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|C:\\Users\\Carlos\\Downloads\\wwwroot\\a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
       "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|C:\\Users\\Carlos\\Downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
+      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,17 +22,17 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "a_clientes_xml.js",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js",
               "RelativeDocumentMoniker": "javascriptfunctions\\a_clientes_xml.js",
               "ToolTip": "C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js",
               "RelativeToolTip": "javascriptfunctions\\a_clientes_xml.js",
-              "ViewState": "AgIAAA4BAAAAAAAAAAAAAOoAAABhAAAAAAAAAA==",
+              "ViewState": "AgIAAPYAAAAAAAAAAAAcwBABAAApAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
               "WhenOpened": "2025-07-09T15:39:19.806Z",
               "IsPinned": true,
@@ -40,7 +40,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 1,
               "Title": "a_cliente_xml.aspx",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\a_cliente_xml.aspx",
               "RelativeDocumentMoniker": "a_cliente_xml.aspx",
@@ -48,17 +48,18 @@
               "RelativeToolTip": "a_cliente_xml.aspx",
               "LogicalView": "7651a703-06e5-11d1-8ebd-00a0c90f26ea",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000195|",
-              "WhenOpened": "2025-07-11T16:15:50.626Z"
+              "WhenOpened": "2025-07-11T16:15:50.626Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "configuracion_controller.aspx.vb",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb",
               "RelativeDocumentMoniker": "controllers\\configuracion_controller.aspx.vb",
               "ToolTip": "C:\\Users\\Carlos\\Downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb",
               "RelativeToolTip": "controllers\\configuracion_controller.aspx.vb",
-              "ViewState": "AgIAAF8SAAAAAAAAAAAcwH0SAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAADISAAAAAAAAAAAcwHoSAABkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
               "WhenOpened": "2025-07-09T23:51:47.837Z",
               "EditorCaption": ""

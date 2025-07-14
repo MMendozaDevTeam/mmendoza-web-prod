@@ -4524,7 +4524,7 @@ Partial Class controllers_configuracion_controller
             myTable.Rows.Add(mEmi, mEmiNombre, Convert.ToString(factRow(0)), Convert.ToString(factRow(1)), Convert.ToString(factRow(2)), Convert.ToString(factRow(3)), Convert.ToString(factRow(4)), Convert.ToString(factRow(5)), Convert.ToString(factRow(6)), Convert.ToString(factRow(7)), Convert.ToString(factRow(8)), Convert.ToString(factRow(9)), Convert.ToString(factRow(10)), Convert.ToString(factRow(11)), Convert.ToString(factRow(12)), Convert.ToString(factRow(13)), Convert.ToString(factRow(14)), Convert.ToString(factRow(15)), Convert.ToString(factRow(16)), Convert.ToString(factRow(17)), Convert.ToString(factRow(18)), Convert.ToString(factRow(19)), Convert.ToString(factRow(20)), Convert.ToString(factRow(21)))
         Next
 
-        myTable.DefaultView.Sort = "mesEmision asc, clasificacion desc, TipodeComprobante, rfcEmisor"
+        myTable.DefaultView.Sort = "fechaEmision asc"
         myTable = myTable.DefaultView.ToTable()
 
         ' Print myTable contents
@@ -4539,8 +4539,6 @@ Partial Class controllers_configuracion_controller
         Dim strFilename As String = "cuadros_" + Now.Date.Day.ToString + "-" + Now.Date.Month.ToString + "-" + Now.Date.Year.ToString + "-" + Now.Date.Minute.ToString + "-" + Now.Date.Second.ToString
         ExcelPackage.LicenseContext = LicenseContext.NonCommercial
         Dim excel As New ExcelPackage()
-
-        Debug.WriteLine("Before create worksheet")
 
         ' Create worksheet list
         Dim wsList As String = ""
@@ -4591,7 +4589,30 @@ Partial Class controllers_configuracion_controller
                     If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) Then
                         Debug.WriteLine("Populate rows")
                         If myTable.Rows(j)("TipodeComprobante").ToString() = "Pago" Then
-                            dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString(), myTable.Rows(j)("fechaPago").ToString())
+                            dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(),
+                                                      myTable.Rows(j)("mesNombreEmision").ToString(),
+                                                      myTable.Rows(j)("uuid").ToString(),
+                                                      myTable.Rows(j)("fechaEmision").ToString(),
+                                                      myTable.Rows(j)("rfcEmisor").ToString(),
+                                                      myTable.Rows(j)("RegimenFiscal").ToString(),
+                                                      myTable.Rows(j)("rfcReceptor").ToString(),
+                                                      myTable.Rows(j)("RegimenFiscalReceptor").ToString(),
+                                                      myTable.Rows(j)("iva8").ToString(),
+                                                      myTable.Rows(j)("iva16").ToString(),
+                                                      myTable.Rows(j)("TotalImpuestosTrasladados").ToString(),
+                                                      myTable.Rows(j)("retISR").ToString(),
+                                                      myTable.Rows(j)("retIVA").ToString(),
+                                                      myTable.Rows(j)("TotalImpuestosRetenidos").ToString(),
+                                                      myTable.Rows(j)("subtotal").ToString(),
+                                                      myTable.Rows(j)("total").ToString(),
+                                                      myTable.Rows(j)("Moneda").ToString(),
+                                                      myTable.Rows(j)("clasificacion").ToString(),
+                                                      myTable.Rows(j)("descuento").ToString(),
+                                                      myTable.Rows(j)("TipodeComprobante").ToString(),
+                                                      getFormaDePago(myTable.Rows(j)("formaPago").ToString()),
+                                                      myTable.Rows(j)("metodoPago").ToString(),
+                                                      myTable.Rows(j)("UsoCFDI").ToString(),
+                                                      myTable.Rows(j)("fechaPago").ToString())
                         End If
                     End If
                 Next
@@ -4627,6 +4648,9 @@ Partial Class controllers_configuracion_controller
                 ws.SetValue(excelRow, 19, "Tipo de Cambio")
                 ws.SetValue(excelRow, 20, "Clasificación")
                 ws.SetValue(excelRow, 21, "Tipo Comprobante")
+                ws.SetValue(excelRow, 22, "Uso CFDI")
+
+
 
                 excelRow += 1
 
@@ -4652,7 +4676,8 @@ Partial Class controllers_configuracion_controller
                 ws.Column(19).Width = 12
                 ws.Column(20).Width = 12
                 ws.Column(21).Width = 14
-                ws.Column(22).Width = 6
+                ws.Column(22).Width = 10
+
 
                 ws.Cells("A2:V2").Style.Font.Bold = True
                 ws.Cells("A2:V2").Style.WrapText = True
@@ -4721,11 +4746,10 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 19, Convert.ToDouble(tipocambio))
                         ws.SetValue(excelRow, 20, dsFact.Tables(0).Rows(a)("clasificacion").ToString())
                         ws.SetValue(excelRow, 21, dsFact.Tables(0).Rows(a)("TipodeComprobante").ToString())
-                        ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("metodoPago").ToString())
-                        'ws.SetValue(excelRow, 23, dsFact.Tables(0).Rows(a)("UsoCFDI").ToString())
+                        ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("usoCFDI").ToString())
+
 
                         ws.Cells(excelRow, 8, excelRow, 16).Style.Numberformat.Format = "$#,##0.00"
-                        'ws.Cells(excelRow, 16, excelRow, 16).Style.Numberformat.Format = "$#,##0.00"
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin

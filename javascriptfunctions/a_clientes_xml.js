@@ -220,9 +220,30 @@ function generarComplementos() {
                                         descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
 
                                         // Payment-specific fields (pago20:Pagos)
+                                        //if (obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]) {
+                                        //    var totales = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Totales"]?.["@attributes"];
+                                        //    var pago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"];
+
+                                        //    if (totales) {
+                                        //        iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
+                                        //        iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
+                                        //        TotalImpuestosTrasladados = (parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0) +
+                                        //            (parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0);
+                                        //        subtotal = (parseFloat(totales.TotalTrasladosBaseIVA8) || 0) +
+                                        //            (parseFloat(totales.TotalTrasladosBaseIVA16) || 0) +
+                                        //            (parseFloat(totales.TotalTrasladosBaseIVA0) || 0);
+                                        //        total = parseFloat(totales.MontoTotalPagos) || 0;
+                                        //    }
+                                        //    if (pago) {
+                                        //        fechaPago = pago.FechaPago || "";
+                                        //        formaPago = pago.FormaDePagoP || "";
+                                        //    }
+                                        //}
+
                                         if (obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]) {
                                             var totales = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Totales"]?.["@attributes"];
                                             var pago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"];
+                                            var impuestosP = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["pago20:ImpuestosP"]?.["pago20:RetencionesP"]?.["pago20:RetencionP"];
 
                                             if (totales) {
                                                 iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
@@ -237,6 +258,17 @@ function generarComplementos() {
                                             if (pago) {
                                                 fechaPago = pago.FechaPago || "";
                                                 formaPago = pago.FormaDePagoP || "";
+                                            }
+                                            if (impuestosP) {
+                                                impuestosP = Array.isArray(impuestosP) ? impuestosP : [impuestosP];
+                                                impuestosP.forEach(retencion => {
+                                                    if (retencion["@attributes"].ImpuestoP === "001") {
+                                                        retISR += parseFloat(retencion["@attributes"].ImporteP) || 0;
+                                                    } else if (retencion["@attributes"].ImpuestoP === "002") {
+                                                        retIVA += parseFloat(retencion["@attributes"].ImporteP) || 0;
+                                                    }
+                                                });
+                                                TotalImpuestosRetenidos = retISR + retIVA;
                                             }
                                         }
 
