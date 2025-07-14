@@ -3,11 +3,11 @@
   "WorkspaceRootPath": "C:\\Users\\Carlos\\Downloads\\wwwroot\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
       "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:javascriptfunctions\\a_clientes_xml.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|C:\\Users\\Carlos\\Downloads\\wwwroot\\a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
       "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
     },
     {
@@ -32,7 +32,7 @@
               "RelativeDocumentMoniker": "javascriptfunctions\\a_clientes_xml.js",
               "ToolTip": "C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js",
               "RelativeToolTip": "javascriptfunctions\\a_clientes_xml.js",
-              "ViewState": "AgIAALQAAAAAAAAAAAAAAMoAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAANIAAAAAAAAAAAAAAOoAAABhAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
               "WhenOpened": "2025-07-09T15:39:19.806Z",
               "IsPinned": true,
@@ -48,8 +48,7 @@
               "RelativeToolTip": "a_cliente_xml.aspx",
               "LogicalView": "7651a703-06e5-11d1-8ebd-00a0c90f26ea",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000195|",
-              "WhenOpened": "2025-07-11T16:15:50.626Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-07-11T16:15:50.626Z"
             },
             {
               "$type": "Document",

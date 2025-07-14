@@ -4606,27 +4606,27 @@ Partial Class controllers_configuracion_controller
                 ws.Cells("A1:V1").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
                 excelRow += 1
 
-                ws.SetValue(excelRow, 1, "fecha")
-                ws.SetValue(excelRow, 2, "folio")
-                ws.SetValue(excelRow, 3, "emisor")
-                ws.SetValue(excelRow, 4, "regimen emisor")
-                ws.SetValue(excelRow, 5, "receptor")
-                ws.SetValue(excelRow, 6, "regimen receptor")
-                ws.SetValue(excelRow, 7, "fecha pago")
-                ws.SetValue(excelRow, 8, "subtotal")
-                ws.SetValue(excelRow, 9, "iva 8%")
-                ws.SetValue(excelRow, 10, "iva 16%")
-                ws.SetValue(excelRow, 11, "total trasladados")
-                ws.SetValue(excelRow, 12, "retencion isr")
-                ws.SetValue(excelRow, 13, "retencion iva")
-                ws.SetValue(excelRow, 14, "total retenidos")
-                ws.SetValue(excelRow, 15, "descuento")
-                ws.SetValue(excelRow, 16, "total")
-                ws.SetValue(excelRow, 17, "forma pago")
-                ws.SetValue(excelRow, 18, "moneda")
-                ws.SetValue(excelRow, 19, "tipo de cambio")
-                ws.SetValue(excelRow, 20, "clasificación")
-                ws.SetValue(excelRow, 21, "tipo de comprobante")
+                ws.SetValue(excelRow, 1, "Fecha")
+                ws.SetValue(excelRow, 2, "UUID")
+                ws.SetValue(excelRow, 3, "Emisor")
+                ws.SetValue(excelRow, 4, "Regimen Emisor")
+                ws.SetValue(excelRow, 5, "Receptor")
+                ws.SetValue(excelRow, 6, "Regimen Receptor")
+                ws.SetValue(excelRow, 7, "Fecha Pago")
+                ws.SetValue(excelRow, 8, "Subtotal")
+                ws.SetValue(excelRow, 9, "IVA 8%")
+                ws.SetValue(excelRow, 10, "IVA 16%")
+                ws.SetValue(excelRow, 11, "Total Trasladados")
+                ws.SetValue(excelRow, 12, "Retencion ISR")
+                ws.SetValue(excelRow, 13, "Retencion IVA")
+                ws.SetValue(excelRow, 14, "Total Retenidos")
+                ws.SetValue(excelRow, 15, "Descuento")
+                ws.SetValue(excelRow, 16, "Total")
+                ws.SetValue(excelRow, 17, "Forma Pago")
+                ws.SetValue(excelRow, 18, "Moneda")
+                ws.SetValue(excelRow, 19, "Tipo de Cambio")
+                ws.SetValue(excelRow, 20, "Clasificación")
+                ws.SetValue(excelRow, 21, "Tipo Comprobante")
 
                 excelRow += 1
 
@@ -4646,12 +4646,12 @@ Partial Class controllers_configuracion_controller
                 ws.Column(13).Width = 15
                 ws.Column(14).Width = 15
                 ws.Column(15).Width = 15
-                ws.Column(16).Width = 8
-                ws.Column(17).Width = 8
+                ws.Column(16).Width = 12
+                ws.Column(17).Width = 15
                 ws.Column(18).Width = 12
                 ws.Column(19).Width = 12
-                ws.Column(20).Width = 7
-                ws.Column(21).Width = 8
+                ws.Column(20).Width = 12
+                ws.Column(21).Width = 14
                 ws.Column(22).Width = 6
 
                 ws.Cells("A2:V2").Style.Font.Bold = True
@@ -4697,7 +4697,6 @@ Partial Class controllers_configuracion_controller
                                 tipocambio = "1"
                         End Select
 
-
                         'Rellenar hoja excel con los datos 
                         ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString()))
                         ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
@@ -4707,7 +4706,7 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
                         ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
                         ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        ws.SetValue(excelRow, 7, dsFact.Tables(0).Rows(a)("fechaPago").ToString()) 'Falta parsear 
+                        ws.SetValue(excelRow, 7, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaPago")).ToString("dd-MM-yyyy"))
                         ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
                         ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
                         ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
@@ -4725,8 +4724,8 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("metodoPago").ToString())
                         'ws.SetValue(excelRow, 23, dsFact.Tables(0).Rows(a)("UsoCFDI").ToString())
 
-                        ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
-                        ws.Cells(excelRow, 17, excelRow, 17).Style.Numberformat.Format = "$#,##0.00"
+                        ws.Cells(excelRow, 8, excelRow, 16).Style.Numberformat.Format = "$#,##0.00"
+                        'ws.Cells(excelRow, 16, excelRow, 16).Style.Numberformat.Format = "$#,##0.00"
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
