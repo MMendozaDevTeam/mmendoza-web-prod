@@ -219,32 +219,13 @@ function generarComplementos() {
                                         // Descuento
                                         descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
 
-                                        // Payment-specific fields (pago20:Pagos)
-                                        //if (obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]) {
-                                        //    var totales = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Totales"]?.["@attributes"];
-                                        //    var pago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"];
-
-                                        //    if (totales) {
-                                        //        iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
-                                        //        iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
-                                        //        TotalImpuestosTrasladados = (parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0) +
-                                        //            (parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0);
-                                        //        subtotal = (parseFloat(totales.TotalTrasladosBaseIVA8) || 0) +
-                                        //            (parseFloat(totales.TotalTrasladosBaseIVA16) || 0) +
-                                        //            (parseFloat(totales.TotalTrasladosBaseIVA0) || 0);
-                                        //        total = parseFloat(totales.MontoTotalPagos) || 0;
-                                        //    }
-                                        //    if (pago) {
-                                        //        fechaPago = pago.FechaPago || "";
-                                        //        formaPago = pago.FormaDePagoP || "";
-                                        //    }
-                                        //}
-
+                                        //Impuestos
                                         if (obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]) {
                                             var totales = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Totales"]?.["@attributes"];
                                             var pago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"];
                                             var impuestosP = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["pago20:ImpuestosP"]?.["pago20:RetencionesP"]?.["pago20:RetencionP"];
 
+                                            //Traslados
                                             if (totales) {
                                                 iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
                                                 iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
@@ -259,6 +240,7 @@ function generarComplementos() {
                                                 fechaPago = pago.FechaPago || "";
                                                 formaPago = pago.FormaDePagoP || "";
                                             }
+                                            //Retenciones
                                             if (impuestosP) {
                                                 impuestosP = Array.isArray(impuestosP) ? impuestosP : [impuestosP];
                                                 impuestosP.forEach(retencion => {
@@ -368,33 +350,6 @@ function generarComplementos() {
 
 }
 
-//function downloadBase64Excel(base64Data, filename) {
-//    const byteCharacters = atob(base64Data);
-//    const byteArrays = [];
-
-//    for (let offset = 0; offset < byteCharacters.length; offset += 512) {
-//        const slice = byteCharacters.slice(offset, offset + 512);
-//        const byteNumbers = new Array(slice.length);
-
-//        for (let i = 0; i < slice.length; i++) {
-//            byteNumbers[i] = slice.charCodeAt(i);
-//        }
-
-//        const byteArray = new Uint8Array(byteNumbers);
-//        byteArrays.push(byteArray);
-//    }
-
-//    const blob = new Blob(byteArrays, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-
-//    const link = document.createElement('a');
-//    link.href = URL.createObjectURL(blob);
-//    link.download = filename;
-//    link.click();
-
-//    // Limpia el blob después de usarlo
-//    URL.revokeObjectURL(link.href);
-//}
-
 function downloadBase64Excel(base64Data, filename) {
     if (typeof base64Data !== 'string' || base64Data.trim() === '') {
         console.error("Base64 data is invalid or empty.");
@@ -495,7 +450,6 @@ function generarEgresos() {
                                 var myTable = [];
 
                                 for (var i = 0; i < myUUIDs.length; i++) {
-                                    var clasificacion = myUUIDs[i].rfcEmisor === rfc ? "Ingreso" : "Gasto";
                                     var TipodeComprobante = "Egreso";
                                     var TotalImpuestosTrasladados = 0;
                                     var TotalImpuestosRetenidos = 0;
@@ -508,7 +462,6 @@ function generarEgresos() {
                                     var RegimenFiscalReceptor = "";
                                     var Moneda = "";
                                     var UsoCFDI = "";
-                                    var fechaPago = "";
                                     var subtotal = 0;
                                     var total = 0;
                                     var formaPago = "";
@@ -544,25 +497,45 @@ function generarEgresos() {
                                         // Descuento
                                         descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
 
-                                        //Subtotal y Total
-                                        subtotal = obj["cfdi:Comprobante"]["@attributes"].SubTotal || "0";
-                                        total = obj["cfdi:Comprobante"]["@attributes"].Total || "0"; 
+                                        // Subtotal and Total
+                                        subtotal = parseFloat(obj["cfdi:Comprobante"]["@attributes"].SubTotal) || 0;
+                                        total = parseFloat(obj["cfdi:Comprobante"]["@attributes"].Total) || 0;
 
-                                        //IVA
-                                        var iva = obj["cfdi:Comprobante"]["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"]?.["@attributes"];
-                                        if (iva != null || iva != undefined) {
-                                            if (iva.TasaOCuota.toString() == "0.160000") {
-                                                iva16 = iva.Importe;
-                                            } else {
-                                                iva8 = iva.Importe
+                                        // Forma Pago
+                                        formaPago = obj["cfdi:Comprobante"]["@attributes"].FormaPago || "";
+
+                                        // Taxes (Traslados and Retenciones)
+                                        if (obj["cfdi:Comprobante"]["cfdi:Impuestos"]?.["@attributes"]) {
+                                            TotalImpuestosTrasladados = parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosTrasladados) || 0;
+                                            TotalImpuestosRetenidos = parseFloat(obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosRetenidos) || 0;
+
+                                            // IVA (Traslados)
+                                            var traslados = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]?.["cfdi:Traslado"];
+                                            if (traslados) {
+                                                traslados = Array.isArray(traslados) ? traslados : [traslados];
+                                                traslados.forEach(traslado => {
+                                                    if (traslado["@attributes"].TasaOCuota === "0.080000" || traslado["@attributes"].TasaOCuota === "0.08") {
+                                                        iva8 += parseFloat(traslado["@attributes"].Importe) || 0;
+                                                    } else if (traslado["@attributes"].TasaOCuota === "0.160000" || traslado["@attributes"].TasaOCuota === "0.16") {
+                                                        iva16 += parseFloat(traslado["@attributes"].Importe) || 0;
+                                                    }
+                                                });
+                                            }
+
+                                            // Retenciones
+                                            var retenciones = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Retenciones"]?.["cfdi:Retencion"];
+                                            if (retenciones) {
+                                                retenciones = Array.isArray(retenciones) ? retenciones : [retenciones];
+                                                retenciones.forEach(retencion => {
+                                                    if (retencion["@attributes"].Impuesto === "001") {
+                                                        retISR += parseFloat(retencion["@attributes"].Importe) || 0;
+                                                    } else if (retencion["@attributes"].Impuesto === "002") {
+                                                        retIVA += parseFloat(retencion["@attributes"].Importe) || 0;
+                                                    }
+                                                });
+                                                TotalImpuestosRetenidos = retISR + retIVA; 
                                             }
                                         }
-
-                                        //Pago
-                                        formaPago = obj["cfdi:Comprobante"]["@attributes"].FormaPago;
-
-                                        //Total Impuestos Traslados 
-                                        TotalImpuestosTrasladados = obj["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"]?.TotalImpuestosTrasladados;
 
                                         var myRow = [
                                             myUUIDs[i].uuid,
@@ -573,20 +546,18 @@ function generarEgresos() {
                                             RegimenFiscalReceptor,
                                             iva8.toString(),
                                             iva16.toString(),
-                                            TotalImpuestosTrasladados?.toString() || "" ,
-                                            retISR.toString(),  
-                                            retIVA.toString(),  
-                                            TotalImpuestosRetenidos.toString() || "",  
+                                            TotalImpuestosTrasladados.toString(),
+                                            retISR.toString(),
+                                            retIVA.toString(),
+                                            TotalImpuestosRetenidos.toString(),
                                             subtotal.toString(),
                                             total.toString(),
                                             Moneda,
-                                            //clasificacion,
-                                            descuento.toString(), 
+                                            descuento.toString(),
                                             TipodeComprobante,
                                             formaPago,
                                             myUUIDs[i].metodoPago || "",
-                                            UsoCFDI,  
-                                            //fechaPago  
+                                            UsoCFDI,
                                         ];
                                         myTable.push(myRow);
                                     }
@@ -612,14 +583,8 @@ function generarEgresos() {
                                     processData: false,
                                     contentType: false,
                                     url: "/controllers/configuracion_controller.aspx",
-                                    //success: function (data) {
-                                    //    $("#myLink").css('display', 'block');
-                                    //    $("#myLink").attr('download', rfc + '.xlsx');
-                                    //    $("#myLink").attr('textContent', 'Bajar Archivo');
-                                    //    $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
-                                    //},
                                     success: function (data) {
-                                        const filename = rfc + '_notasCredito.xlsx';
+                                        const filename = myUUIDs[0].rfcEmisor + '_notasCredito.xlsx';
                                         downloadBase64Excel(data, filename);
                                     },
                                     error: function (data) {
@@ -638,6 +603,153 @@ function generarEgresos() {
                             alert("Error: " + data.mensaje + ", póngase en contacto con administrador del sistema");
                         }
                     },
+                    //success: function (data) {
+                    //    if (data.codigo === 200) {
+                    //        var myUUIDs = data.data;
+                    //        if (myUUIDs.length > 0) {
+                    //            var myTable = [];
+
+                    //            for (var i = 0; i < myUUIDs.length; i++) {
+                    //                var TipodeComprobante = "Egreso";
+                    //                var TotalImpuestosTrasladados = 0;
+                    //                var TotalImpuestosRetenidos = 0;
+                    //                var iva8 = 0;
+                    //                var iva16 = 0;
+                    //                var retIVA = 0;
+                    //                var retISR = 0;
+                    //                var descuento = 0;
+                    //                var RegimenFiscal = "";
+                    //                var RegimenFiscalReceptor = "";
+                    //                var Moneda = "";
+                    //                var UsoCFDI = "";
+                    //                var fechaPago = "";
+                    //                var subtotal = 0;
+                    //                var total = 0;
+                    //                var formaPago = "";
+
+                    //                if (myUUIDs[i].xml !== "Pendiente" && myUUIDs[i].xml !== "No disponible") {
+                    //                    var myDecodedString = atob(myUUIDs[i].xml);
+                    //                    myDecodedString = myDecodedString.replace(/AÃ±o/g, 'Anio');
+
+                    //                    // Ensure XML starts with '<'
+                    //                    while (myDecodedString.charAt(0) !== '<' && myDecodedString.length > 0) {
+                    //                        myDecodedString = myDecodedString.substring(1);
+                    //                    }
+
+                    //                    var xmlDoc = new DOMParser().parseFromString(myDecodedString, "text/xml");
+                    //                    var obj = xmlToJson(xmlDoc);
+
+                    //                    console.log(obj);
+
+                    //                    // Regimen Fiscal Emisor
+                    //                    if (obj["cfdi:Comprobante"]["cfdi:Emisor"]?.["@attributes"]?.RegimenFiscal) {
+                    //                        RegimenFiscal = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"].RegimenFiscal;
+                    //                    }
+
+                    //                    // Regimen Fiscal Receptor and UsoCFDI
+                    //                    if (obj["cfdi:Comprobante"]["cfdi:Receptor"]?.["@attributes"]) {
+                    //                        RegimenFiscalReceptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].RegimenFiscalReceptor || "";
+                    //                        UsoCFDI = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].UsoCFDI || "";
+                    //                    }
+
+                    //                    // Moneda
+                    //                    Moneda = obj["cfdi:Comprobante"]["@attributes"].Moneda || "XXX";
+
+                    //                    // Descuento
+                    //                    descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
+
+                    //                    //Subtotal y Total
+                    //                    subtotal = obj["cfdi:Comprobante"]["@attributes"].SubTotal || "0";
+                    //                    total = obj["cfdi:Comprobante"]["@attributes"].Total || "0"; 
+
+                    //                    //IVA
+                    //                    var iva = obj["cfdi:Comprobante"]["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"]?.["@attributes"];
+                    //                    if (iva != null || iva != undefined) {
+                    //                        if (iva.TasaOCuota.toString() == "0.160000") {
+                    //                            iva16 = iva.Importe;
+                    //                        } else {
+                    //                            iva8 = iva.Importe
+                    //                        }
+                    //                    }
+
+                    //                    //Forma Pago
+                    //                    formaPago = obj["cfdi:Comprobante"]["@attributes"].FormaPago;
+
+                    //                    //Total Impuestos Traslados 
+                    //                    TotalImpuestosTrasladados = obj["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"]?.TotalImpuestosTrasladados;
+
+                    //                    var myRow = [
+                    //                        myUUIDs[i].uuid,
+                    //                        myUUIDs[i].fechaEmision,
+                    //                        myUUIDs[i].rfcEmisor,
+                    //                        RegimenFiscal,
+                    //                        myUUIDs[i].rfcReceptor,
+                    //                        RegimenFiscalReceptor,
+                    //                        iva8.toString(),
+                    //                        iva16.toString(),
+                    //                        TotalImpuestosTrasladados?.toString() || "" ,
+                    //                        retISR.toString(),  
+                    //                        retIVA.toString(),  
+                    //                        TotalImpuestosRetenidos.toString() || "",  
+                    //                        subtotal.toString(),
+                    //                        total.toString(),
+                    //                        Moneda,
+                    //                        descuento.toString(), 
+                    //                        TipodeComprobante,
+                    //                        formaPago,
+                    //                        myUUIDs[i].metodoPago || "",
+                    //                        UsoCFDI,  
+                    //                    ];
+                    //                    myTable.push(myRow);
+                    //                }
+                    //            }
+
+                    //            console.log("Parsed myTable:", myTable);
+
+                    //            $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
+                    //            $("#cfdisCount").css('display', 'flex');
+
+                    //            // Solicitud Generar excel
+                    //            var postData = new FormData();
+                    //            postData.append("method", "generarEgresos");
+                    //            postData.append("id_user", id_user);
+                    //            postData.append("facturasData", JSON.stringify(myTable));
+                    //            postData.append("userName", userName);
+                    //            postData.append("token", token);
+
+                    //            $.ajax({
+                    //                type: "POST",
+                    //                data: postData,
+                    //                cache: false,
+                    //                processData: false,
+                    //                contentType: false,
+                    //                url: "/controllers/configuracion_controller.aspx",
+                    //                //success: function (data) {
+                    //                //    $("#myLink").css('display', 'block');
+                    //                //    $("#myLink").attr('download', rfc + '.xlsx');
+                    //                //    $("#myLink").attr('textContent', 'Bajar Archivo');
+                    //                //    $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                    //                //},
+                    //                success: function (data) {
+                    //                    const filename = rfc + '_notasCredito.xlsx';
+                    //                    downloadBase64Excel(data, filename);
+                    //                },
+                    //                error: function (data) {
+                    //                    if (data.status === 401) {
+                    //                        logout();
+                    //                    }
+                    //                    if (data.status === 403) {
+                    //                        showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full');
+                    //                    }
+                    //                }
+                    //            });
+                    //        } else {
+                    //            alert("No se encontraron registros de la fecha seleccionada");
+                    //        }
+                    //    } else {
+                    //        alert("Error: " + data.mensaje + ", póngase en contacto con administrador del sistema");
+                    //    }
+                    //},
                     error: function (jqXHR, textStatus, errorThrown) {
                         console.error("Error fetching CFDI data:", textStatus, errorThrown);
                     }
