@@ -225,17 +225,40 @@ function generarComplementos() {
                                             var pago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"];
                                             var impuestosP = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["pago20:ImpuestosP"]?.["pago20:RetencionesP"]?.["pago20:RetencionP"];
 
-                                            //Traslados
+                                            // Traslados
                                             if (totales) {
                                                 iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
                                                 iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
-                                                TotalImpuestosTrasladados = (parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0) +
-                                                    (parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0);
+
+                                                TotalImpuestosTrasladados = iva8 + iva16;
+
                                                 subtotal = (parseFloat(totales.TotalTrasladosBaseIVA8) || 0) +
                                                     (parseFloat(totales.TotalTrasladosBaseIVA16) || 0) +
-                                                    (parseFloat(totales.TotalTrasladosBaseIVA0) || 0);
+                                                    (parseFloat(totales.TotalTrasladosBaseIVA0) || 0) +
+                                                    (parseFloat(totales.TotalTrasladosBaseIVAExento) || 0);
+
                                                 total = parseFloat(totales.MontoTotalPagos) || 0;
+
+                                                // Manejar caso especial: solo IVA Exento
+                                                if (TotalImpuestosTrasladados === 0 &&
+                                                    (parseFloat(totales.TotalTrasladosBaseIVAExento) || 0) > 0) {
+                                                    subtotal = total;
+                                                }
                                             }
+
+                                            ////Traslados
+                                            //if (totales) {
+                                            //    iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
+                                            //    iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
+
+                                            //    TotalImpuestosTrasladados = (parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0) +
+                                            //        (parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0);
+                                            //    subtotal = (parseFloat(totales.TotalTrasladosBaseIVA8) || 0) +
+                                            //        (parseFloat(totales.TotalTrasladosBaseIVA16) || 0) +
+                                            //        (parseFloat(totales.TotalTrasladosBaseIVA0) || 0);
+                                            //    total = parseFloat(totales.MontoTotalPagos) || 0;
+                                            //}
+
                                             if (pago) {
                                                 fechaPago = pago.FechaPago || "";
                                                 formaPago = pago.FormaDePagoP || "";

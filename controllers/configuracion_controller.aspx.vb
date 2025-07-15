@@ -4819,7 +4819,9 @@ Partial Class controllers_configuracion_controller
             Response.Clear()
             Response.ContentType = "text/plain"
             Response.Write(Convert.ToBase64String(myBites))
-            Response.End()
+            Context.ApplicationInstance.CompleteRequest()
+
+            'Response.End()
 
 
         Catch ex As Exception
