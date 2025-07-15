@@ -368,8 +368,49 @@ function generarComplementos() {
 
 }
 
+//function downloadBase64Excel(base64Data, filename) {
+//    const byteCharacters = atob(base64Data);
+//    const byteArrays = [];
+
+//    for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+//        const slice = byteCharacters.slice(offset, offset + 512);
+//        const byteNumbers = new Array(slice.length);
+
+//        for (let i = 0; i < slice.length; i++) {
+//            byteNumbers[i] = slice.charCodeAt(i);
+//        }
+
+//        const byteArray = new Uint8Array(byteNumbers);
+//        byteArrays.push(byteArray);
+//    }
+
+//    const blob = new Blob(byteArrays, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+//    const link = document.createElement('a');
+//    link.href = URL.createObjectURL(blob);
+//    link.download = filename;
+//    link.click();
+
+//    // Limpia el blob después de usarlo
+//    URL.revokeObjectURL(link.href);
+//}
+
 function downloadBase64Excel(base64Data, filename) {
-    const byteCharacters = atob(base64Data);
+    if (typeof base64Data !== 'string' || base64Data.trim() === '') {
+        console.error("Base64 data is invalid or empty.");
+        return;
+    }
+
+    const cleanedBase64 = base64Data.replace(/^data:.*?;base64,/, '');
+
+    let byteCharacters;
+    try {
+        byteCharacters = atob(cleanedBase64);
+    } catch (error) {
+        console.error("Failed to decode Base64:", error);
+        return;
+    }
+
     const byteArrays = [];
 
     for (let offset = 0; offset < byteCharacters.length; offset += 512) {
@@ -384,16 +425,18 @@ function downloadBase64Excel(base64Data, filename) {
         byteArrays.push(byteArray);
     }
 
-    const blob = new Blob(byteArrays, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const blob = new Blob(byteArrays, {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
 
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = filename;
     link.click();
 
-    // Limpia el blob después de usarlo
     URL.revokeObjectURL(link.href);
 }
+
 
 
 function generarEgresos() {
@@ -506,7 +549,7 @@ function generarEgresos() {
                                         total = obj["cfdi:Comprobante"]["@attributes"].Total || "0"; 
 
                                         //IVA
-                                        var iva = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["cfdi:Traslados"]["cfdi:Traslado"]["@attributes"];
+                                        var iva = obj["cfdi:Comprobante"]["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"]?.["@attributes"];
                                         if (iva != null || iva != undefined) {
                                             if (iva.TasaOCuota.toString() == "0.160000") {
                                                 iva16 = iva.Importe;
@@ -519,7 +562,7 @@ function generarEgresos() {
                                         formaPago = obj["cfdi:Comprobante"]["@attributes"].FormaPago;
 
                                         //Total Impuestos Traslados 
-                                        TotalImpuestosTrasladados = obj["cfdi:Comprobante"]["cfdi:Impuestos"]["@attributes"].TotalImpuestosTrasladados;
+                                        TotalImpuestosTrasladados = obj["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"]?.TotalImpuestosTrasladados;
 
                                         var myRow = [
                                             myUUIDs[i].uuid,
@@ -530,20 +573,20 @@ function generarEgresos() {
                                             RegimenFiscalReceptor,
                                             iva8.toString(),
                                             iva16.toString(),
-                                            TotalImpuestosTrasladados.toString(),
-                                            retISR.toString(),  //Revisar ejemplo
-                                            retIVA.toString(),  //Revisar ejemplo
-                                            TotalImpuestosRetenidos.toString(),  //Revisar ejemplo
+                                            TotalImpuestosTrasladados?.toString() || "" ,
+                                            retISR.toString(),  
+                                            retIVA.toString(),  
+                                            TotalImpuestosRetenidos.toString() || "",  
                                             subtotal.toString(),
                                             total.toString(),
                                             Moneda,
-                                            clasificacion,
-                                            descuento.toString(), //Remover
+                                            //clasificacion,
+                                            descuento.toString(), 
                                             TipodeComprobante,
                                             formaPago,
                                             myUUIDs[i].metodoPago || "",
                                             UsoCFDI,  
-                                            fechaPago  //Remover
+                                            //fechaPago  
                                         ];
                                         myTable.push(myRow);
                                     }
@@ -569,11 +612,15 @@ function generarEgresos() {
                                     processData: false,
                                     contentType: false,
                                     url: "/controllers/configuracion_controller.aspx",
+                                    //success: function (data) {
+                                    //    $("#myLink").css('display', 'block');
+                                    //    $("#myLink").attr('download', rfc + '.xlsx');
+                                    //    $("#myLink").attr('textContent', 'Bajar Archivo');
+                                    //    $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                                    //},
                                     success: function (data) {
-                                        $("#myLink").css('display', 'block');
-                                        $("#myLink").attr('download', rfc + '.xlsx');
-                                        $("#myLink").attr('textContent', 'Bajar Archivo');
-                                        $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                                        const filename = rfc + '_notasCredito.xlsx';
+                                        downloadBase64Excel(data, filename);
                                     },
                                     error: function (data) {
                                         if (data.status === 401) {
