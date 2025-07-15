@@ -15,6 +15,7 @@ Imports Newtonsoft.Json.Linq
 Imports OfficeOpenXml
 Imports OfficeOpenXml.ExcelErrorValue
 Imports OfficeOpenXml.Style
+Imports System.Globalization
 
 
 Partial Class controllers_configuracion_controller
@@ -4764,6 +4765,7 @@ Partial Class controllers_configuracion_controller
                             ws.SetValue(excelRow, 7, "")
                         End If
 
+                        Dim ci As CultureInfo = CultureInfo.InvariantCulture
 
                         'Rellenar hoja excel con los datos 
                         ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString()))
@@ -4774,17 +4776,16 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
                         ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
                         ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        'ws.SetValue(excelRow, 7, dsFact.Tables(0).Rows(a)("fechaPago").ToString())
-                        'ws.SetValue(excelRow, 7, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaPago")).ToString())
-                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 16, Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio))
+                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 16, Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        Debug.WriteLine(Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
                         ws.SetValue(excelRow, 17, dsFact.Tables(0).Rows(a)("formaPago").ToString())
                         ws.SetValue(excelRow, 18, dsFact.Tables(0).Rows(a)("Moneda").ToString())
                         ws.SetValue(excelRow, 19, Convert.ToDouble(tipocambio))
