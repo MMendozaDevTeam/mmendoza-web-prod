@@ -1147,17 +1147,48 @@ Partial Class controllers_configuracion_controller
         End If
     End Sub
 
-    Private Sub bajarArchivo()
+    'Private Sub bajarArchivo()
+    '    If exec.userHasFunctionAccess(userName, "admin_archivos") Then
+    '        ds = exec.getBase64data(id_record)
+    '        If ds.Tables(0).Rows.Count > 0 Then
+    '            Dim base64data As String = ds.Tables(0).Rows(0)("base64data").ToString()
+    '            Dim filename As String = ds.Tables(0).Rows(0)("fileName").ToString()
+
+    '            Dim bytes As Byte() = Convert.FromBase64String(base64data)
+
+    '            Response.Clear()
+    '            Response.AddHeader("content-disposition", "attachment;  filename=" + filename)
+    '            Response.OutputStream.Write(bytes, 0, bytes.Length)
+    '            Response.Flush()
+    '            Response.End()
+    '        End If
+    '    Else
+    '        Response.StatusCode = 403
+    '    End If
+    'End Sub
+
+    Private Sub bajararchivo()
         If exec.userHasFunctionAccess(userName, "admin_archivos") Then
             ds = exec.getBase64data(id_record)
             If ds.Tables(0).Rows.Count > 0 Then
                 Dim base64data As String = ds.Tables(0).Rows(0)("base64data").ToString()
-                Dim filename As String = ds.Tables(0).Rows(0)("fileName").ToString()
+                Dim filename As String = ds.Tables(0).Rows(0)("filename").ToString()
 
                 Dim bytes As Byte() = Convert.FromBase64String(base64data)
 
                 Response.Clear()
-                Response.AddHeader("content-disposition", "attachment;  filename=" + filename)
+
+                ' determinar tipo de contenido por extensión
+                If filename.EndsWith(".xlsx") Then
+                    Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+                ElseIf filename.EndsWith(".csv") Then
+                    Response.ContentType = "text/csv"
+                Else
+                    Response.ContentType = "application/octet-stream"
+                End If
+
+                Response.AddHeader("content-disposition", "attachment; filename=" & filename)
                 Response.OutputStream.Write(bytes, 0, bytes.Length)
                 Response.Flush()
                 Response.End()
@@ -1166,6 +1197,7 @@ Partial Class controllers_configuracion_controller
             Response.StatusCode = 403
         End If
     End Sub
+
 
     Private Sub borrarArchivo()
         If exec.userHasFunctionAccess(userName, "admin_archivos") Then
@@ -4722,6 +4754,17 @@ Partial Class controllers_configuracion_controller
                                 tipocambio = "1"
                         End Select
 
+
+                        Dim fechaStr As String = dsFact.Tables(0).Rows(a)("fechaPago").ToString()
+                        Dim fechaConvertida As DateTime
+
+                        If DateTime.TryParse(fechaStr, fechaConvertida) Then
+                            ws.SetValue(excelRow, 7, fechaConvertida.ToString())
+                        Else
+                            ws.SetValue(excelRow, 7, "")
+                        End If
+
+
                         'Rellenar hoja excel con los datos 
                         ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString()))
                         ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
@@ -4731,7 +4774,8 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
                         ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
                         ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        ws.SetValue(excelRow, 7, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaPago")).ToString("dd-MM-yyyy"))
+                        'ws.SetValue(excelRow, 7, dsFact.Tables(0).Rows(a)("fechaPago").ToString())
+                        'ws.SetValue(excelRow, 7, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaPago")).ToString())
                         ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
                         ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
                         ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
@@ -4749,7 +4793,11 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("usoCFDI").ToString())
 
 
+
+
+
                         ws.Cells(excelRow, 8, excelRow, 16).Style.Numberformat.Format = "$#,##0.00"
+                        'ws.Cells(excelRow, 8, excelRow, 16).Style.Numberformat.Format = "$#,##0.###"
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
