@@ -3,20 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\Carlos\\Downloads\\wwwroot\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}",
-      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
-      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
       "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:javascriptfunctions\\a_clientes_xml.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|C:\\Users\\Carlos\\Downloads\\wwwroot\\a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
       "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:a_cliente_xml.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|c:\\users\\carlos\\downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
+      "RelativeMoniker": "D:0:0:{FD1E46E3-6B49-C79E-0D01-F08DDF9E5A1D}|C:\\Users\\Carlos\\Downloads\\wwwroot|solutionrelative:controllers\\configuracion_controller.aspx.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
     }
   ],
   "DocumentGroupContainers": [
@@ -26,17 +22,17 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "a_clientes_xml.js",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js",
               "RelativeDocumentMoniker": "javascriptfunctions\\a_clientes_xml.js",
               "ToolTip": "C:\\Users\\Carlos\\Downloads\\wwwroot\\javascriptfunctions\\a_clientes_xml.js",
               "RelativeToolTip": "javascriptfunctions\\a_clientes_xml.js",
-              "ViewState": "AgIAAHMAAAAAAAAAAAA+wGcCAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAACgCAAAAAAAAAAAAADACAAAqAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
               "WhenOpened": "2025-07-09T15:39:19.806Z",
               "IsPinned": true,
@@ -48,33 +44,20 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": ".gitignore",
-              "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\.gitignore",
-              "RelativeDocumentMoniker": ".gitignore",
-              "ToolTip": "C:\\Users\\Carlos\\Downloads\\wwwroot\\.gitignore",
-              "RelativeToolTip": ".gitignore",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
-              "WhenOpened": "2025-07-15T17:57:01.369Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "configuracion_controller.aspx.vb",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb",
               "RelativeDocumentMoniker": "controllers\\configuracion_controller.aspx.vb",
               "ToolTip": "C:\\Users\\Carlos\\Downloads\\wwwroot\\controllers\\configuracion_controller.aspx.vb",
               "RelativeToolTip": "controllers\\configuracion_controller.aspx.vb",
-              "ViewState": "AgIAAGYMAAAAAAAAAAAzwAQUAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAO0TAAAAAAAAAAAAAEQUAAA1AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
               "WhenOpened": "2025-07-15T17:14:31.581Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 1,
               "Title": "a_cliente_xml.aspx",
               "DocumentMoniker": "C:\\Users\\Carlos\\Downloads\\wwwroot\\a_cliente_xml.aspx",
               "RelativeDocumentMoniker": "a_cliente_xml.aspx",
