@@ -520,7 +520,7 @@ function generarComplementosDesglose() {
                                             compRel.Moneda || "",                      // Moneda
                                             compRel.TipoCambio || "",                  // TipoCambio
                                             compRel.Total || "",                       // Total
-                                            compRel.TipoDeComprobante || "",           // TipoDeComprobante
+                                            "Pago",                                    // TipoDeComprobante
                                             compRel.Exportacion || "",                 // Exportacion
                                             compRel.MetodoPago || "",                  // MetodoPago
                                             compRel.TotalImpuestosTrasladados || "",   // TotalImpuestosTrasladados
@@ -637,7 +637,18 @@ function downloadBase64Excel(base64Data, filename) {
         return;
     }
 
-    const cleanedBase64 = base64Data.replace(/^data:.*?;base64,/, '');
+    // Log raw data for debugging
+    console.log("Raw base64Data:", base64Data);
+
+    // Remove any non-Base64 content (e.g., error messages)
+    const cleanedBase64 = base64Data.replace(/^data:.*?;base64,/, '')
+        .replace(/[^A-Za-z0-9+/=]/g, '');
+
+    // Validate Base64 string length (must be multiple of 4)
+    if (cleanedBase64.length % 4 !== 0) {
+        console.error("Invalid Base64 string length.");
+        return;
+    }
 
     let byteCharacters;
     try {
@@ -648,15 +659,12 @@ function downloadBase64Excel(base64Data, filename) {
     }
 
     const byteArrays = [];
-
     for (let offset = 0; offset < byteCharacters.length; offset += 512) {
         const slice = byteCharacters.slice(offset, offset + 512);
         const byteNumbers = new Array(slice.length);
-
         for (let i = 0; i < slice.length; i++) {
             byteNumbers[i] = slice.charCodeAt(i);
         }
-
         const byteArray = new Uint8Array(byteNumbers);
         byteArrays.push(byteArray);
     }
@@ -669,9 +677,50 @@ function downloadBase64Excel(base64Data, filename) {
     link.href = URL.createObjectURL(blob);
     link.download = filename;
     link.click();
-
     URL.revokeObjectURL(link.href);
 }
+
+//function downloadBase64Excel(base64Data, filename) {
+//    if (typeof base64Data !== 'string' || base64Data.trim() === '') {
+//        console.error("Base64 data is invalid or empty.");
+//        return;
+//    }
+
+//    const cleanedBase64 = base64Data.replace(/^data:.*?;base64,/, '');
+
+//    let byteCharacters;
+//    try {
+//        byteCharacters = atob(cleanedBase64);
+//    } catch (error) {
+//        console.error("Failed to decode Base64:", error);
+//        return;
+//    }
+
+//    const byteArrays = [];
+
+//    for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+//        const slice = byteCharacters.slice(offset, offset + 512);
+//        const byteNumbers = new Array(slice.length);
+
+//        for (let i = 0; i < slice.length; i++) {
+//            byteNumbers[i] = slice.charCodeAt(i);
+//        }
+
+//        const byteArray = new Uint8Array(byteNumbers);
+//        byteArrays.push(byteArray);
+//    }
+
+//    const blob = new Blob(byteArrays, {
+//        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+//    });
+
+//    const link = document.createElement('a');
+//    link.href = URL.createObjectURL(blob);
+//    link.download = filename;
+//    link.click();
+
+//    URL.revokeObjectURL(link.href);
+//}
 
 
 
