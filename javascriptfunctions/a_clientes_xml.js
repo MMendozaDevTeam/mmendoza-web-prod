@@ -442,6 +442,8 @@ function generarComplementosDesglose() {
                                     const xmlDoc = new DOMParser().parseFromString(xmlString, "text/xml");
                                     const obj = xmlToJson(xmlDoc);
 
+                                    console.log(obj);
+
                                     const complemento = obj["cfdi:Comprobante"]["cfdi:Complemento"];
                                     const emisor = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"];
                                     const receptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"];
@@ -456,39 +458,40 @@ function generarComplementosDesglose() {
 
                                         const facturaData = await obtenerFacturaRelacionada(attr.IdDocumento, rfc);
 
+                                        //console.log("Response API",facturaData);
+
                                         let cfdiRelacionado = null;
 
                                         try {
-                                            if (facturaData && facturaData.xml) {
-                                                let decoded = atob(facturaData.xml);
+                                            if (facturaData) {
+                                                let decoded = atob(facturaData);
                                                 while (decoded.charAt(0) !== '<' && decoded.length > 0) {
                                                     decoded = decoded.substring(1);
                                                 }
                                                 cfdiRelacionado = new DOMParser().parseFromString(decoded, "text/xml");
+
+                                                //console.log("Doc Rela", cfdiRelacionado);
                                             }
                                         } catch (err) {
-                                            console.error("Error al decodificar facturaData.xml:", err, facturaData.xml);
+                                            console.error("Error al decodificar facturaData.xml:", err, facturaData);
                                         }
 
-
-                                        
-                                        //const cfdiRelacionado = facturaData ? new DOMParser().parseFromString(atob(facturaData.xml), "text/xml") : null;
                                         const cfdiJson = cfdiRelacionado ? xmlToJson(cfdiRelacionado) : {};
 
-                                        const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {};
-                                        const emisorRel = cfdiJson["cfdi:Comprobante"]?.["cfdi:Emisor"]?.["@attributes"] || {};
-                                        const receptorRel = cfdiJson["cfdi:Comprobante"]?.["cfdi:Receptor"]?.["@attributes"] || {};
+                                        //console.log("Documento Relacionado",cfdiJson);
+
+                                        const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {}; 
                                         const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
                                         const traslado = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
 
                                         const row = [
                                             doc.uuid,                                  // UUID Complemento
                                             doc.fechaEmision,                          // Fecha Complemento
-                                            doc.rfcEmisor,                             // RFC Emisor
-                                            doc.nombreEmisor || "",                    // Nombre Emisor
+                                            emisor.Rfc,                             // RFC Emisor
+                                            emisor.Nombre || "",                       // Nombre Emisor
                                             emisor.RegimenFiscal || "",                // Regimen Emisor
-                                            doc.rfcReceptor,                           // RFC Receptor
-                                            doc.nombreReceptor || "",                  // Nombre Receptor
+                                            receptor.Rfc,                           // RFC Receptor
+                                            receptor.Nombre || "",                  // Nombre Receptor
                                             receptor.RegimenFiscalReceptor || "",      // Regimen Receptor
                                             pagos?.["@attributes"].FechaPago || "",    // FechaPago
                                             pagos?.["@attributes"].FormaDePagoP || "", // FormaDePagoP
@@ -638,7 +641,7 @@ function downloadBase64Excel(base64Data, filename) {
     }
 
     // Log raw data for debugging
-    console.log("Raw base64Data:", base64Data);
+    //console.log("Raw base64Data:", base64Data);
 
     // Remove any non-Base64 content (e.g., error messages)
     const cleanedBase64 = base64Data.replace(/^data:.*?;base64,/, '')
