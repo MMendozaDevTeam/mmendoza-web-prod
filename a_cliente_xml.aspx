@@ -41,7 +41,12 @@
                         <button type="button" onclick="generarComplementos()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Pagos</button>
                     </div>
 
-                     <%--Generar complemento--%>
+                    <%--Generar complementos desglosados--%>
+                    <div class="form-group col-md-12 b-r">
+                        <button type="button" onclick="generarComplementosDesglose()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Pagos Desglose</button>
+                    </div>
+
+                     <%--Generar Egreso--%>
                      <div class="form-group col-md-12 b-r">
                          <button type="button" onclick="generarEgresos()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Notas Credito</button>
                      </div>
