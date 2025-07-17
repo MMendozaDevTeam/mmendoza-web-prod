@@ -5252,41 +5252,9 @@ Partial Class controllers_configuracion_controller
                         excelRow += 1
                     Next
 
-                    ' Add totals row
-                    ws.SetValue(excelRow, 13, "=SUM(M3:M" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 26, "=SUM(Z3:Z" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 27, "=SUM(AA3:AA" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 28, "=SUM(AB3:AB" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 34, "=SUM(AH3:AH" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 35, "=SUM(AI3:AI" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 38, "=SUM(AK3:AK" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 42, "=SUM(AO3:AO" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 43, "=SUM(AP3:AP" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 44, "=SUM(AQ3:AQ" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 48, "=SUM(AU3:AU" & (excelRow - 1) & ")")
-                    ws.SetValue(excelRow, 50, "=SUM(AW3:AW" & (excelRow - 1) & ")")
 
-                    ws.Cells(excelRow, 13).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 26).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 27).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 28).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 34).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 35).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 38).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 42).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 43).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 44).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 48).Style.Numberformat.Format = "$#,##0.00"
-                    ws.Cells(excelRow, 50).Style.Numberformat.Format = "$#,##0.00"
 
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Font.Bold = True
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Fill.PatternType = ExcelFillStyle.Solid
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Fill.BackgroundColor.SetColor(totalesAzul)
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Font.Color.SetColor(letrasBlancas)
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Top.Style = ExcelBorderStyle.Thin
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Left.Style = ExcelBorderStyle.Thin
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Right.Style = ExcelBorderStyle.Thin
-                    ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+
                 End If
 
                 dsFact.Tables.Clear()
