@@ -259,6 +259,8 @@ function generarComplementos() {
                                             //    total = parseFloat(totales.MontoTotalPagos) || 0;
                                             //}
 
+                                            console.log(obj);
+
                                             if (pago) {
                                                 fechaPago = pago.FechaPago || "";
                                                 formaPago = pago.FormaDePagoP || "";
@@ -454,8 +456,9 @@ function generarComplementosDesglose() {
                                     const relacionadosArray = Array.isArray(relacionados) ? relacionados : [relacionados];
 
                                     for (const factura of relacionadosArray) {
-                                        const attr = factura["@attributes"];
+                                        const attr = factura?.["@attributes"] ?? {};
 
+                                        console.log(attr.IdDocumento);
                                         const facturaData = await obtenerFacturaRelacionada(attr.IdDocumento, rfc);
 
                                         //console.log("Response API",facturaData);
@@ -482,7 +485,10 @@ function generarComplementosDesglose() {
 
                                         const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {}; 
                                         const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
+                                        const impuestosRet = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Retenciones"]?.["cfdi:Retencion"];
                                         const traslado = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
+                                        const retencion = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
+                                        const totalImpuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"] || {};
 
                                         const row = [
                                             doc.uuid,                                  // UUID Complemento
@@ -493,17 +499,17 @@ function generarComplementosDesglose() {
                                             receptor.Rfc,                           // RFC Receptor
                                             receptor.Nombre || "",                  // Nombre Receptor
                                             receptor.RegimenFiscalReceptor || "",      // Regimen Receptor
-                                            pagos?.["@attributes"].FechaPago || "",    // FechaPago
-                                            pagos?.["@attributes"].FormaDePagoP || "", // FormaDePagoP
-                                            pagos?.["@attributes"].MonedaP || "",      // MonedaP
-                                            pagos?.["@attributes"].TipoCambioP || "",  // TipoCambioP
-                                            pagos?.["@attributes"].Monto || "",        // Monto
-                                            pagos?.["@attributes"].NumOperacion || "", // NumOperacion
-                                            pagos?.["@attributes"].RfcEmisorCtaOrd || "",    // RfcEmisorCtaOrd
-                                            pagos?.["@attributes"].NomBancoOrdExt || "",     // NomBancoOrdExt
-                                            pagos?.["@attributes"].CtaOrdenante || "",       // CtaOrdenante
-                                            pagos?.["@attributes"].RfcEmisorCtaBen || "",    // RfcEmisorCtaBen
-                                            pagos?.["@attributes"].CtaBeneficiario || "",    // CtaBeneficiario
+                                            pagos?.["@attributes"]?.FechaPago || "",    // FechaPago
+                                            pagos?.["@attributes"]?.FormaDePagoP || "", // FormaDePagoP
+                                            pagos?.["@attributes"]?.MonedaP || "",      // MonedaP
+                                            pagos?.["@attributes"]?.TipoCambioP || "",  // TipoCambioP
+                                            pagos?.["@attributes"]?.Monto || "",        // Monto
+                                            pagos?.["@attributes"]?.NumOperacion || "", // NumOperacion
+                                            pagos?.["@attributes"]?.RfcEmisorCtaOrd || "",    // RfcEmisorCtaOrd
+                                            pagos?.["@attributes"]?.NomBancoOrdExt || "",     // NomBancoOrdExt
+                                            pagos?.["@attributes"]?.CtaOrdenante || "",       // CtaOrdenante
+                                            pagos?.["@attributes"]?.RfcEmisorCtaBen || "",    // RfcEmisorCtaBen
+                                            pagos?.["@attributes"]?.CtaBeneficiario || "",    // CtaBeneficiario
                                             attr.IdDocumento || "",                    // UUID Factura
                                             attr.Serie || "",                          // Serie
                                             attr.Folio || "",                          // Folio
@@ -514,7 +520,7 @@ function generarComplementosDesglose() {
                                             attr.ImpPagado || "",                      // ImpPagado
                                             attr.ImpSaldoInsoluto || "",               // ImpSaldoInsoluto
                                             attr.ObjetoImpDR || "",                    // ObjetoImpDR
-                                            attr.MetodoDePagoDR || "",                 // MetodoDePagoDR
+                                            compRel.MetodoPago || "",                     // MetodoDePagoDR
                                             compRel.Fecha || "",                       // Fecha Factura
                                             compRel.FormaPago || "",                   // FormaPago
                                             compRel.CondicionesDePago || "",           // CondicionesDePago
@@ -526,15 +532,15 @@ function generarComplementosDesglose() {
                                             "Pago",                                    // TipoDeComprobante
                                             compRel.Exportacion || "",                 // Exportacion
                                             compRel.MetodoPago || "",                  // MetodoPago
-                                            compRel.TotalImpuestosTrasladados || "",   // TotalImpuestosTrasladados
-                                            compRel.TotalImpuestosRetenidos || "",     // TotalImpuestosRetenidos
+                                            totalImpuestos.TotalImpuestosTrasladados || "",   // TotalImpuestosTrasladados
+                                            totalImpuestos.TotalImpuestosRetenidos || "",     // TotalImpuestosRetenidos
                                             traslado.Base || "",                       // Base
                                             traslado.Impuesto || "",                   // Impuesto Trasladado
                                             traslado.TipoFactor || "",                 // TipoFactor
                                             traslado.TasaOCuota || "",                 // TasaOCuota
                                             traslado.Importe || "",                    // Importe Trasladado
-                                            "",                                        // Impuesto Retenido
-                                            ""                                         // Importe Retenido
+                                            retencion.Impuesto || "",                    // Impuesto Retenido
+                                            retencion.Importe || "",                     // Importe Retenido
                                         ];
 
                                         myTable.push(row);
@@ -542,7 +548,7 @@ function generarComplementosDesglose() {
                                 }
 
 
-                                console.log("Parsed myTable:", myTable);
+                                //console.log("Parsed myTable:", myTable);
 
                                 $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
                                 $("#cfdisCount").css('display', 'flex');
@@ -563,7 +569,7 @@ function generarComplementosDesglose() {
                                     contentType: false,
                                     url: "/controllers/configuracion_controller.aspx",
                                     success: function (data) {
-                                        const filename = rfc + '_pagos.xlsx';
+                                        const filename = rfc + '_pagos_desglose.xlsx';
                                         downloadBase64Excel(data, filename);
                                     },
                                     error: function (data) {
