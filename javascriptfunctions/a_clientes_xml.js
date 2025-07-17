@@ -426,13 +426,10 @@ function generarComplementosDesglose() {
                     async: false,
                     success: async function (data) {
                         if (data.codigo === 200) {
-
                             const myUUIDs = data.data;
                             const myTable = [];
 
-                            
                             if (myUUIDs.length > 0) {
-
                                 for (const doc of myUUIDs) {
                                     if (doc.xml === "Pendiente" || doc.xml === "No disponible") continue;
 
@@ -444,116 +441,110 @@ function generarComplementosDesglose() {
                                     const xmlDoc = new DOMParser().parseFromString(xmlString, "text/xml");
                                     const obj = xmlToJson(xmlDoc);
 
-                                    console.log(obj);
-
                                     const complemento = obj["cfdi:Comprobante"]["cfdi:Complemento"];
                                     const emisor = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"];
                                     const receptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"];
-                                    const pagos = complemento?.["pago20:Pagos"]?.["pago20:Pago"];
-                                    const relacionados = pagos?.["pago20:DoctoRelacionado"];
                                     const totales = complemento?.["pago20:Pagos"]?.["pago20:Totales"]?.["@attributes"];
 
-                                    const relacionadosArray = Array.isArray(relacionados) ? relacionados : [relacionados];
+                                    const pagosRaw = complemento?.["pago20:Pagos"]?.["pago20:Pago"];
+                                    const pagosArray = Array.isArray(pagosRaw) ? pagosRaw : [pagosRaw];
 
-                                    for (const factura of relacionadosArray) {
-                                        const attr = factura?.["@attributes"] ?? {};
+                                    for (const pago of pagosArray) {
+                                        const doctosRaw = pago?.["pago20:DoctoRelacionado"];
+                                        const doctosArray = Array.isArray(doctosRaw) ? doctosRaw : (doctosRaw ? [doctosRaw] : []);
 
-                                        console.log(attr.IdDocumento);
-                                        const facturaData = await obtenerFacturaRelacionada(attr.IdDocumento, rfc);
+                                        for (const factura of doctosArray) {
+                                            const attr = factura?.["@attributes"] ?? {};
+                                            const pagoAttrs = pago?.["@attributes"] ?? {};
 
-                                        //console.log("Response API",facturaData);
+                                            const facturaData = await obtenerFacturaRelacionada(attr.IdDocumento, rfc);
 
-                                        let cfdiRelacionado = null;
-
-                                        try {
-                                            if (facturaData) {
-                                                let decoded = atob(facturaData);
-                                                while (decoded.charAt(0) !== '<' && decoded.length > 0) {
-                                                    decoded = decoded.substring(1);
+                                            let cfdiRelacionado = null;
+                                            try {
+                                                if (facturaData) {
+                                                    let decoded = atob(facturaData);
+                                                    while (decoded.charAt(0) !== '<' && decoded.length > 0) {
+                                                        decoded = decoded.substring(1);
+                                                    }
+                                                    cfdiRelacionado = new DOMParser().parseFromString(decoded, "text/xml");
                                                 }
-                                                cfdiRelacionado = new DOMParser().parseFromString(decoded, "text/xml");
-
-                                                //console.log("Doc Rela", cfdiRelacionado);
+                                            } catch (err) {
+                                                console.error("Error al decodificar facturaData.xml:", err, facturaData);
                                             }
-                                        } catch (err) {
-                                            console.error("Error al decodificar facturaData.xml:", err, facturaData);
+
+                                            const cfdiJson = cfdiRelacionado ? xmlToJson(cfdiRelacionado) : {};
+
+                                            console.log("Doc Relacionado", cfdiJson);
+
+                                            const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {};
+                                            const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
+                                            const impuestosRet = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Retenciones"]?.["cfdi:Retencion"];
+                                            const traslado = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
+                                            const retencion = Array.isArray(impuestosRet) ? impuestosRet[0]["@attributes"] : impuestosRet?.["@attributes"] || {};
+                                            const totalImpuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"] || {};
+
+                                            const row = [
+                                                doc.uuid,
+                                                doc.fechaEmision,
+                                                emisor.Rfc,
+                                                emisor.Nombre || "",
+                                                emisor.RegimenFiscal || "",
+                                                receptor.Rfc,
+                                                receptor.Nombre || "",
+                                                receptor.RegimenFiscalReceptor || "",
+                                                pagoAttrs.FechaPago || "",
+                                                pagoAttrs.FormaDePagoP || "",
+                                                pagoAttrs.MonedaP || "",
+                                                pagoAttrs.TipoCambioP || "",
+                                                pagoAttrs.Monto || "",
+                                                pagoAttrs.NumOperacion || "",
+                                                pagoAttrs.RfcEmisorCtaOrd || "",
+                                                pagoAttrs.NomBancoOrdExt || "",
+                                                pagoAttrs.CtaOrdenante || "",
+                                                pagoAttrs.RfcEmisorCtaBen || "",
+                                                pagoAttrs.CtaBeneficiario || "",
+                                                attr.IdDocumento || "",
+                                                attr.Serie || "",
+                                                attr.Folio || "",
+                                                attr.MonedaDR || "",
+                                                attr.EquivalenciaDR || "",
+                                                attr.NumParcialidad || "",
+                                                attr.ImpSaldoAnt || "",
+                                                attr.ImpPagado || "",
+                                                attr.ImpSaldoInsoluto || "",
+                                                attr.ObjetoImpDR || "",
+                                                compRel.MetodoPago || "",
+                                                compRel.Fecha || "",
+                                                compRel.FormaPago || "",
+                                                compRel.CondicionesDePago || "",
+                                                compRel.SubTotal || "",
+                                                compRel.Descuento || "",
+                                                compRel.Moneda || "",
+                                                compRel.TipoCambio || "",
+                                                compRel.Total || "",
+                                                "Pago",
+                                                compRel.Exportacion || "",
+                                                compRel.MetodoPago || "",
+                                                totalImpuestos.TotalImpuestosTrasladados || "",
+                                                totalImpuestos.TotalImpuestosRetenidos || "",
+                                                traslado.Base || "",
+                                                traslado.Impuesto || "",
+                                                traslado.TipoFactor || "",
+                                                traslado.TasaOCuota || "",
+                                                traslado.Importe || "",
+                                                retencion.Impuesto || "",
+                                                retencion.Importe || ""
+                                            ];
+
+                                            myTable.push(row);
                                         }
-
-                                        const cfdiJson = cfdiRelacionado ? xmlToJson(cfdiRelacionado) : {};
-
-                                        //console.log("Documento Relacionado",cfdiJson);
-
-                                        const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {}; 
-                                        const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
-                                        const impuestosRet = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Retenciones"]?.["cfdi:Retencion"];
-                                        const traslado = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
-                                        const retencion = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
-                                        const totalImpuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"] || {};
-
-                                        const row = [
-                                            doc.uuid,                                  // UUID Complemento
-                                            doc.fechaEmision,                          // Fecha Complemento
-                                            emisor.Rfc,                             // RFC Emisor
-                                            emisor.Nombre || "",                       // Nombre Emisor
-                                            emisor.RegimenFiscal || "",                // Regimen Emisor
-                                            receptor.Rfc,                           // RFC Receptor
-                                            receptor.Nombre || "",                  // Nombre Receptor
-                                            receptor.RegimenFiscalReceptor || "",      // Regimen Receptor
-                                            pagos?.["@attributes"]?.FechaPago || "",    // FechaPago
-                                            pagos?.["@attributes"]?.FormaDePagoP || "", // FormaDePagoP
-                                            pagos?.["@attributes"]?.MonedaP || "",      // MonedaP
-                                            pagos?.["@attributes"]?.TipoCambioP || "",  // TipoCambioP
-                                            pagos?.["@attributes"]?.Monto || "",        // Monto
-                                            pagos?.["@attributes"]?.NumOperacion || "", // NumOperacion
-                                            pagos?.["@attributes"]?.RfcEmisorCtaOrd || "",    // RfcEmisorCtaOrd
-                                            pagos?.["@attributes"]?.NomBancoOrdExt || "",     // NomBancoOrdExt
-                                            pagos?.["@attributes"]?.CtaOrdenante || "",       // CtaOrdenante
-                                            pagos?.["@attributes"]?.RfcEmisorCtaBen || "",    // RfcEmisorCtaBen
-                                            pagos?.["@attributes"]?.CtaBeneficiario || "",    // CtaBeneficiario
-                                            attr.IdDocumento || "",                    // UUID Factura
-                                            attr.Serie || "",                          // Serie
-                                            attr.Folio || "",                          // Folio
-                                            attr.MonedaDR || "",                       // MonedaDR
-                                            attr.EquivalenciaDR || "",                 // EquivalenciaDR
-                                            attr.NumParcialidad || "",                 // NumParcialidad
-                                            attr.ImpSaldoAnt || "",                    // ImpSaldoAnt
-                                            attr.ImpPagado || "",                      // ImpPagado
-                                            attr.ImpSaldoInsoluto || "",               // ImpSaldoInsoluto
-                                            attr.ObjetoImpDR || "",                    // ObjetoImpDR
-                                            compRel.MetodoPago || "",                     // MetodoDePagoDR
-                                            compRel.Fecha || "",                       // Fecha Factura
-                                            compRel.FormaPago || "",                   // FormaPago
-                                            compRel.CondicionesDePago || "",           // CondicionesDePago
-                                            compRel.SubTotal || "",                    // SubTotal
-                                            compRel.Descuento || "",                   // Descuento
-                                            compRel.Moneda || "",                      // Moneda
-                                            compRel.TipoCambio || "",                  // TipoCambio
-                                            compRel.Total || "",                       // Total
-                                            "Pago",                                    // TipoDeComprobante
-                                            compRel.Exportacion || "",                 // Exportacion
-                                            compRel.MetodoPago || "",                  // MetodoPago
-                                            totalImpuestos.TotalImpuestosTrasladados || "",   // TotalImpuestosTrasladados
-                                            totalImpuestos.TotalImpuestosRetenidos || "",     // TotalImpuestosRetenidos
-                                            traslado.Base || "",                       // Base
-                                            traslado.Impuesto || "",                   // Impuesto Trasladado
-                                            traslado.TipoFactor || "",                 // TipoFactor
-                                            traslado.TasaOCuota || "",                 // TasaOCuota
-                                            traslado.Importe || "",                    // Importe Trasladado
-                                            retencion.Impuesto || "",                    // Impuesto Retenido
-                                            retencion.Importe || "",                     // Importe Retenido
-                                        ];
-
-                                        myTable.push(row);
                                     }
                                 }
-
-
-                                //console.log("Parsed myTable:", myTable);
 
                                 $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
                                 $("#cfdisCount").css('display', 'flex');
 
-                                // Solicitud Generar excel
+                                // Solicitud para generar Excel
                                 var postData = new FormData();
                                 postData.append("method", "generarComplementosDesglose");
                                 postData.append("id_user", id_user);
@@ -588,6 +579,171 @@ function generarComplementosDesglose() {
                             alert("Error: " + data.mensaje + ", póngase en contacto con administrador del sistema");
                         }
                     },
+
+                    //success: async function (data) {
+                    //    if (data.codigo === 200) {
+
+                    //        const myUUIDs = data.data;
+                    //        const myTable = [];
+
+                            
+                    //        if (myUUIDs.length > 0) {
+
+                    //            for (const doc of myUUIDs) {
+                    //                if (doc.xml === "Pendiente" || doc.xml === "No disponible") continue;
+
+                    //                let xmlString = atob(doc.xml).replace(/AÃ±o/g, 'Anio');
+                    //                while (xmlString.charAt(0) !== '<' && xmlString.length > 0) {
+                    //                    xmlString = xmlString.substring(1);
+                    //                }
+
+                    //                const xmlDoc = new DOMParser().parseFromString(xmlString, "text/xml");
+                    //                const obj = xmlToJson(xmlDoc);
+
+                    //                console.log(obj);
+
+                    //                const complemento = obj["cfdi:Comprobante"]["cfdi:Complemento"];
+                    //                const emisor = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"];
+                    //                const receptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"];
+                    //                const pagos = complemento?.["pago20:Pagos"]?.["pago20:Pago"];
+                    //                const relacionados = pagos?.["pago20:DoctoRelacionado"];
+                    //                const totales = complemento?.["pago20:Pagos"]?.["pago20:Totales"]?.["@attributes"];
+
+                    //                const relacionadosArray = Array.isArray(relacionados) ? relacionados : [relacionados];
+
+                    //                for (const factura of relacionadosArray) {
+                    //                    const attr = factura?.["@attributes"] ?? {};
+
+                    //                    console.log(attr.IdDocumento);
+                    //                    const facturaData = await obtenerFacturaRelacionada(attr.IdDocumento, rfc);
+
+                    //                    //console.log("Response API",facturaData);
+
+                    //                    let cfdiRelacionado = null;
+
+                    //                    try {
+                    //                        if (facturaData) {
+                    //                            let decoded = atob(facturaData);
+                    //                            while (decoded.charAt(0) !== '<' && decoded.length > 0) {
+                    //                                decoded = decoded.substring(1);
+                    //                            }
+                    //                            cfdiRelacionado = new DOMParser().parseFromString(decoded, "text/xml");
+
+                    //                            //console.log("Doc Rela", cfdiRelacionado);
+                    //                        }
+                    //                    } catch (err) {
+                    //                        console.error("Error al decodificar facturaData.xml:", err, facturaData);
+                    //                    }
+
+                    //                    const cfdiJson = cfdiRelacionado ? xmlToJson(cfdiRelacionado) : {};
+
+                    //                    //console.log("Documento Relacionado",cfdiJson);
+
+                    //                    const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {}; 
+                    //                    const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
+                    //                    const impuestosRet = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Retenciones"]?.["cfdi:Retencion"];
+                    //                    const traslado = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
+                    //                    const retencion = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
+                    //                    const totalImpuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"] || {};
+
+                    //                    const row = [
+                    //                        doc.uuid,                                  // UUID Complemento
+                    //                        doc.fechaEmision,                          // Fecha Complemento
+                    //                        emisor.Rfc,                             // RFC Emisor
+                    //                        emisor.Nombre || "",                       // Nombre Emisor
+                    //                        emisor.RegimenFiscal || "",                // Regimen Emisor
+                    //                        receptor.Rfc,                           // RFC Receptor
+                    //                        receptor.Nombre || "",                  // Nombre Receptor
+                    //                        receptor.RegimenFiscalReceptor || "",      // Regimen Receptor
+                    //                        pagos?.["@attributes"]?.FechaPago || "",    // FechaPago
+                    //                        pagos?.["@attributes"]?.FormaDePagoP || "", // FormaDePagoP
+                    //                        pagos?.["@attributes"]?.MonedaP || "",      // MonedaP
+                    //                        pagos?.["@attributes"]?.TipoCambioP || "",  // TipoCambioP
+                    //                        pagos?.["@attributes"]?.Monto || "",        // Monto
+                    //                        pagos?.["@attributes"]?.NumOperacion || "", // NumOperacion
+                    //                        pagos?.["@attributes"]?.RfcEmisorCtaOrd || "",    // RfcEmisorCtaOrd
+                    //                        pagos?.["@attributes"]?.NomBancoOrdExt || "",     // NomBancoOrdExt
+                    //                        pagos?.["@attributes"]?.CtaOrdenante || "",       // CtaOrdenante
+                    //                        pagos?.["@attributes"]?.RfcEmisorCtaBen || "",    // RfcEmisorCtaBen
+                    //                        pagos?.["@attributes"]?.CtaBeneficiario || "",    // CtaBeneficiario
+                    //                        attr.IdDocumento || "",                    // UUID Factura
+                    //                        attr.Serie || "",                          // Serie
+                    //                        attr.Folio || "",                          // Folio
+                    //                        attr.MonedaDR || "",                       // MonedaDR
+                    //                        attr.EquivalenciaDR || "",                 // EquivalenciaDR
+                    //                        attr.NumParcialidad || "",                 // NumParcialidad
+                    //                        attr.ImpSaldoAnt || "",                    // ImpSaldoAnt
+                    //                        attr.ImpPagado || "",                      // ImpPagado
+                    //                        attr.ImpSaldoInsoluto || "",               // ImpSaldoInsoluto
+                    //                        attr.ObjetoImpDR || "",                    // ObjetoImpDR
+                    //                        compRel.MetodoPago || "",                     // MetodoDePagoDR
+                    //                        compRel.Fecha || "",                       // Fecha Factura
+                    //                        compRel.FormaPago || "",                   // FormaPago
+                    //                        compRel.CondicionesDePago || "",           // CondicionesDePago
+                    //                        compRel.SubTotal || "",                    // SubTotal
+                    //                        compRel.Descuento || "",                   // Descuento
+                    //                        compRel.Moneda || "",                      // Moneda
+                    //                        compRel.TipoCambio || "",                  // TipoCambio
+                    //                        compRel.Total || "",                       // Total
+                    //                        "Pago",                                    // TipoDeComprobante
+                    //                        compRel.Exportacion || "",                 // Exportacion
+                    //                        compRel.MetodoPago || "",                  // MetodoPago
+                    //                        totalImpuestos.TotalImpuestosTrasladados || "",   // TotalImpuestosTrasladados
+                    //                        totalImpuestos.TotalImpuestosRetenidos || "",     // TotalImpuestosRetenidos
+                    //                        traslado.Base || "",                       // Base
+                    //                        traslado.Impuesto || "",                   // Impuesto Trasladado
+                    //                        traslado.TipoFactor || "",                 // TipoFactor
+                    //                        traslado.TasaOCuota || "",                 // TasaOCuota
+                    //                        traslado.Importe || "",                    // Importe Trasladado
+                    //                        retencion.Impuesto || "",                    // Impuesto Retenido
+                    //                        retencion.Importe || "",                     // Importe Retenido
+                    //                    ];
+
+                    //                    myTable.push(row);
+                    //                }
+                    //            }
+
+
+                    //            //console.log("Parsed myTable:", myTable);
+
+                    //            $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
+                    //            $("#cfdisCount").css('display', 'flex');
+
+                    //            // Solicitud Generar excel
+                    //            var postData = new FormData();
+                    //            postData.append("method", "generarComplementosDesglose");
+                    //            postData.append("id_user", id_user);
+                    //            postData.append("facturasData", JSON.stringify(myTable));
+                    //            postData.append("userName", userName);
+                    //            postData.append("token", token);
+
+                    //            $.ajax({
+                    //                type: "POST",
+                    //                data: postData,
+                    //                cache: false,
+                    //                processData: false,
+                    //                contentType: false,
+                    //                url: "/controllers/configuracion_controller.aspx",
+                    //                success: function (data) {
+                    //                    const filename = rfc + '_pagos_desglose.xlsx';
+                    //                    downloadBase64Excel(data, filename);
+                    //                },
+                    //                error: function (data) {
+                    //                    if (data.status === 401) {
+                    //                        logout();
+                    //                    }
+                    //                    if (data.status === 403) {
+                    //                        showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full');
+                    //                    }
+                    //                }
+                    //            });
+                    //        } else {
+                    //            alert("No se encontraron registros de la fecha seleccionada");
+                    //        }
+                    //    } else {
+                    //        alert("Error: " + data.mensaje + ", póngase en contacto con administrador del sistema");
+                    //    }
+                    //},
                     error: function (jqXHR, textStatus, errorThrown) {
                         console.error("Error fetching CFDI data:", textStatus, errorThrown);
                     }
