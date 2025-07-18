@@ -474,12 +474,28 @@ function generarComplementosDesglose() {
 
                                             const cfdiJson = cfdiRelacionado ? xmlToJson(cfdiRelacionado) : {};
 
-                                            console.log("Doc Relacionado", cfdiJson);
+                                            //console.log("Doc Relacionado", cfdiJson);
 
                                             const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {};
-                                            const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
+                                            //const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
+
+                                            const trasladosRaw = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"] || [];
+                                            const trasladosArray = Array.isArray(trasladosRaw) ? trasladosRaw : [trasladosRaw];
+
+                                            // Filtra por IVA (Impuesto 002)
+                                            const trasladoIVA16 = trasladosArray.find(t =>
+                                                t["@attributes"]?.Impuesto === "002" &&
+                                                t["@attributes"]?.TasaOCuota === "0.160000"
+                                            )?.["@attributes"] || {};
+
+                                            const trasladoIVA08 = trasladosArray.find(t =>
+                                                t["@attributes"]?.Impuesto === "002" &&
+                                                t["@attributes"]?.TasaOCuota === "0.080000"
+                                            )?.["@attributes"] || {};
+
+
                                             const impuestosRet = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Retenciones"]?.["cfdi:Retencion"];
-                                            const traslado = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
+                                            //const traslado = Array.isArray(impuestos) ? impuestos[0]["@attributes"] : impuestos?.["@attributes"] || {};
                                             const retencion = Array.isArray(impuestosRet) ? impuestosRet[0]["@attributes"] : impuestosRet?.["@attributes"] || {};
                                             const totalImpuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"] || {};
 
@@ -527,18 +543,35 @@ function generarComplementosDesglose() {
                                                 compRel.MetodoPago || "",
                                                 totalImpuestos.TotalImpuestosTrasladados || "",
                                                 totalImpuestos.TotalImpuestosRetenidos || "",
-                                                traslado.Base || "",
-                                                traslado.Impuesto || "",
-                                                traslado.TipoFactor || "",
-                                                traslado.TasaOCuota || "",
-                                                traslado.Importe || "",
+
+                                                //traslado.Base || "",
+                                                trasladoIVA16.Base || "",
+                                                //traslado.Impuesto || "",
+                                                trasladoIVA16.Impuesto || "",
+                                                //traslado.TipoFactor || "",
+                                                trasladoIVA16.TipoFactor || "",
+                                                //traslado.TasaOCuota || "",
+                                                trasladoIVA16.TasaOCuota || "",
+                                                //traslado.Importe || "",
+                                                trasladoIVA16.Importe || "",
+
                                                 retencion.Impuesto || "",
-                                                retencion.Importe || ""
+                                                retencion.Importe || "",
+                                               
+                                                trasladoIVA08.Base || "",
+                                                trasladoIVA08.Impuesto || "",
+                                                trasladoIVA08.TipoFactor || "",
+                                                trasladoIVA08.TasaOCuota || "",
+                                                trasladoIVA08.Importe || "",
+
                                             ];
 
                                             myTable.push(row);
                                         }
+
+                                        
                                     }
+                                    console.log(myTable);
                                 }
 
                                 $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
