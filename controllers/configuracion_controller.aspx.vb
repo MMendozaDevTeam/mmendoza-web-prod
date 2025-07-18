@@ -4898,9 +4898,19 @@ Partial Class controllers_configuracion_controller
         myTable.Columns.Add("importeTrasladado")
         myTable.Columns.Add("impuestoRetenido")
         myTable.Columns.Add("importeRetenido")
+        myTable.Columns.Add("base8")
+        myTable.Columns.Add("impuestoTrasladado8")
+        myTable.Columns.Add("tipoFactor8")
+        myTable.Columns.Add("tasaOCuota8")
+        myTable.Columns.Add("importeTrasladado8")
+        myTable.Columns.Add("baseExento")
+        myTable.Columns.Add("impuestoTrasladadoExento")
+        myTable.Columns.Add("tipoFactorExento")
+
 
         Dim myTableTemp As DataTable = myTable.Clone()
         Dim dsFact As DataSet = New DataSet()
+
 
         ' Populate myTable
         For Each factRow In factObject
@@ -4958,7 +4968,15 @@ Partial Class controllers_configuracion_controller
             factRow(46).ToString(), ' TasaOCuota
             factRow(47).ToString(), ' Importe Trasladado
             factRow(48).ToString(), ' Impuesto Retenido
-            factRow(49).ToString()  ' Importe Retenido
+            factRow(49).ToString(),  ' Importe Retenido
+            factRow(50).ToString(), ' base8
+            factRow(51).ToString(), ' impuestoTrasladado8
+            factRow(52).ToString(), ' tipoFactor8
+            factRow(53).ToString(), ' tasaOCuota8
+            factRow(54).ToString(),  ' importeTrasladado8
+            factRow(55).ToString(), ' baseExento
+            factRow(56).ToString(), ' impuestoTrasladadoExento
+            factRow(57).ToString()  ' tipoFactorExento
         )
         Next
 
@@ -5028,10 +5046,10 @@ Partial Class controllers_configuracion_controller
                 Dim excelRow = 1
 
                 ws.SetValue(excelRow, 1, myCliente & " | " & myWorkSheets(i) & " " & Year(myTable.Rows(0)("fechaEmision")).ToString())
-                ws.Cells("A1:AX1").Merge = True
-                ws.Cells("A1:AX1").Style.Font.Size = 12
-                ws.Cells("A1:AX1").Style.Font.Bold = True
-                ws.Cells("A1:AX1").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                ws.Cells("A1:BF1").Merge = True
+                ws.Cells("A1:BF1").Style.Font.Size = 12
+                ws.Cells("A1:BF1").Style.Font.Bold = True
+                ws.Cells("A1:BF1").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
                 excelRow += 1
 
                 ' Set headers
@@ -5078,32 +5096,44 @@ Partial Class controllers_configuracion_controller
                 ws.SetValue(excelRow, 41, "Método Pago")
                 ws.SetValue(excelRow, 42, "Total Imp Trasladados")
                 ws.SetValue(excelRow, 43, "Total Imp Retenidos")
-                ws.SetValue(excelRow, 44, "Base")
-                ws.SetValue(excelRow, 45, "Impuesto Trasladado")
-                ws.SetValue(excelRow, 46, "Tipo Factor")
-                ws.SetValue(excelRow, 47, "Tasa o Cuota")
-                ws.SetValue(excelRow, 48, "Importe Trasladado")
+                ws.SetValue(excelRow, 44, "Base 16%")
+                ws.SetValue(excelRow, 45, "Impuesto Trasladado 16%")
+                ws.SetValue(excelRow, 46, "Tipo Factor 16%")
+                ws.SetValue(excelRow, 47, "Tasa o Cuota 16%")
+                ws.SetValue(excelRow, 48, "Importe Trasladado 16%")
                 ws.SetValue(excelRow, 49, "Impuesto Retenido")
                 ws.SetValue(excelRow, 50, "Importe Retenido")
+                ws.SetValue(excelRow, 51, "Base 8%")
+                ws.SetValue(excelRow, 52, "Impuesto Trasladado 8%")
+                ws.SetValue(excelRow, 53, "Tipo Factor 8%")
+                ws.SetValue(excelRow, 54, "Tasa o Cuota 8%")
+                ws.SetValue(excelRow, 55, "Importe Trasladado 8%")
+                ws.SetValue(excelRow, 56, "Base Exento")
+                ws.SetValue(excelRow, 57, "Impuesto Exento")
+                ws.SetValue(excelRow, 58, "Tipo Exento")
 
                 excelRow += 1
 
                 ' Set column widths
                 ws.Row(2).Height = 30
-                For col = 1 To 50
+                'For col = 1 To 50
+                '    ws.Column(col).Width = If(col = 2 Or col = 20, 39, If(col = 4 Or col = 7, 20, 15))
+                'Next
+
+                For col = 1 To 58
                     ws.Column(col).Width = If(col = 2 Or col = 20, 39, If(col = 4 Or col = 7, 20, 15))
                 Next
 
-                ws.Cells("A2:AX2").Style.Font.Bold = True
-                ws.Cells("A2:AX2").Style.WrapText = True
-                ws.Cells("A2:AX2").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                ws.Cells("A2:AX2").Style.Border.Top.Style = ExcelBorderStyle.Thin
-                ws.Cells("A2:AX2").Style.Border.Left.Style = ExcelBorderStyle.Thin
-                ws.Cells("A2:AX2").Style.Border.Right.Style = ExcelBorderStyle.Thin
-                ws.Cells("A2:AX2").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
-                ws.Cells("A2:AX2").Style.Fill.PatternType = ExcelFillStyle.Solid
-                ws.Cells("A2:AX2").Style.Fill.BackgroundColor.SetColor(headerAzul)
-                ws.Cells("A2:AX2").Style.Font.Color.SetColor(letrasBlancas)
+                ws.Cells("A2:BF2").Style.Font.Bold = True
+                ws.Cells("A2:BF2").Style.WrapText = True
+                ws.Cells("A2:BF2").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                ws.Cells("A2:BF2").Style.Border.Top.Style = ExcelBorderStyle.Thin
+                ws.Cells("A2:BF2").Style.Border.Left.Style = ExcelBorderStyle.Thin
+                ws.Cells("A2:BF2").Style.Border.Right.Style = ExcelBorderStyle.Thin
+                ws.Cells("A2:BF2").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                ws.Cells("A2:BF2").Style.Fill.PatternType = ExcelFillStyle.Solid
+                ws.Cells("A2:BF2").Style.Fill.BackgroundColor.SetColor(headerAzul)
+                ws.Cells("A2:BF2").Style.Font.Color.SetColor(letrasBlancas)
 
                 If dsFact.Tables(0).Rows.Count > 0 Then
                     For a = 0 To dsFact.Tables(0).Rows.Count - 1
@@ -5202,6 +5232,9 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 49, dsFact.Tables(0).Rows(a)("impuestoRetenido").ToString())
                         'ws.SetValue(excelRow, 50, Convert.ToDouble(dsFact.Tables(0).Rows(a)("importeRetenido").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
 
+
+
+
                         Dim numericFields = New Dictionary(Of Integer, String) From {
                             {12, "tipoCambioP"}, {13, "monto"}, {24, "equivalenciaDR"}, {25, "numParcialidad"},
                             {26, "impSaldoAnt"}, {27, "impPagado"}, {28, "impSaldoInsoluto"}, {34, "subTotal"},
@@ -5209,6 +5242,17 @@ Partial Class controllers_configuracion_controller
                             {43, "totalImpuestosRetenidos"}, {44, "base"}, {47, "tasaOCuota"}, {48, "importeTrasladado"},
                             {50, "importeRetenido"}
                         }
+
+                        ws.SetValue(excelRow, 51, dsFact.Tables(0).Rows(a)("base8").ToString())
+                        ws.SetValue(excelRow, 52, dsFact.Tables(0).Rows(a)("impuestoTrasladado8").ToString())
+                        ws.SetValue(excelRow, 53, dsFact.Tables(0).Rows(a)("tipoFactor8").ToString())
+                        ws.SetValue(excelRow, 54, dsFact.Tables(0).Rows(a)("tasaOCuota8").ToString())
+                        ws.SetValue(excelRow, 55, dsFact.Tables(0).Rows(a)("importeTrasladado8").ToString())
+                        ws.SetValue(excelRow, 56, dsFact.Tables(0).Rows(a)("baseExento").ToString())
+                        ws.SetValue(excelRow, 57, dsFact.Tables(0).Rows(a)("impuestoTrasladadoExento").ToString())
+                        ws.SetValue(excelRow, 58, dsFact.Tables(0).Rows(a)("tipoFactorExento").ToString())
+
+
 
                         For Each field In numericFields
                             Dim valueStr As String = dsFact.Tables(0).Rows(a)(field.Value).ToString()
@@ -5244,10 +5288,21 @@ Partial Class controllers_configuracion_controller
                         ws.Cells(excelRow, 48).Style.Numberformat.Format = "$#,##0.00"
                         ws.Cells(excelRow, 50).Style.Numberformat.Format = "$#,##0.00"
 
-                        ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Top.Style = ExcelBorderStyle.Thin
-                        ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Left.Style = ExcelBorderStyle.Thin
-                        ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Right.Style = ExcelBorderStyle.Thin
-                        ws.Cells(excelRow, 1, excelRow, 50).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                        ws.Cells(excelRow, 51).Style.Numberformat.Format = "$#,##0.00"
+                        ws.Cells(excelRow, 52).Style.Numberformat.Format = "General"
+                        ws.Cells(excelRow, 53).Style.Numberformat.Format = "General"
+                        ws.Cells(excelRow, 54).Style.Numberformat.Format = "0.00##"
+                        ws.Cells(excelRow, 55).Style.Numberformat.Format = "$#,##0.00"
+
+                        ws.Cells(excelRow, 56).Style.Numberformat.Format = "$#,##0.00"
+                        ws.Cells(excelRow, 57).Style.Numberformat.Format = "@"
+                        ws.Cells(excelRow, 58).Style.Numberformat.Format = "@"
+
+
+                        ws.Cells(excelRow, 1, excelRow, 58).Style.Border.Top.Style = ExcelBorderStyle.Thin
+                        ws.Cells(excelRow, 1, excelRow, 58).Style.Border.Left.Style = ExcelBorderStyle.Thin
+                        ws.Cells(excelRow, 1, excelRow, 58).Style.Border.Right.Style = ExcelBorderStyle.Thin
+                        ws.Cells(excelRow, 1, excelRow, 58).Style.Border.Bottom.Style = ExcelBorderStyle.Thin
 
                         excelRow += 1
                     Next

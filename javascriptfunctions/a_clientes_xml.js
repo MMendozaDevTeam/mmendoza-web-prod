@@ -479,19 +479,41 @@ function generarComplementosDesglose() {
                                             const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {};
                                             //const impuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"];
 
+                                            //const trasladosRaw = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"] || [];
+                                            //const trasladosArray = Array.isArray(trasladosRaw) ? trasladosRaw : [trasladosRaw];
+
+                                            //// Filtra por IVA (Impuesto 002)
+                                            //const trasladoIVA16 = trasladosArray.find(t =>
+                                            //    t["@attributes"]?.Impuesto === "002" &&
+                                            //    t["@attributes"]?.TasaOCuota === "0.160000"
+                                            //)?.["@attributes"] || {};
+
+                                            //const trasladoIVA08 = trasladosArray.find(t =>
+                                            //    t["@attributes"]?.Impuesto === "002" &&
+                                            //    t["@attributes"]?.TasaOCuota === "0.080000"
+                                            //)?.["@attributes"] || {};
+
                                             const trasladosRaw = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"] || [];
                                             const trasladosArray = Array.isArray(trasladosRaw) ? trasladosRaw : [trasladosRaw];
 
-                                            // Filtra por IVA (Impuesto 002)
-                                            const trasladoIVA16 = trasladosArray.find(t =>
-                                                t["@attributes"]?.Impuesto === "002" &&
-                                                t["@attributes"]?.TasaOCuota === "0.160000"
-                                            )?.["@attributes"] || {};
+                                            // Inicializa objetos vacíos
+                                            let trasladoIVA16 = {};
+                                            let trasladoIVA08 = {};
+                                            let trasladoIVAExento = {};
 
-                                            const trasladoIVA08 = trasladosArray.find(t =>
-                                                t["@attributes"]?.Impuesto === "002" &&
-                                                t["@attributes"]?.TasaOCuota === "0.080000"
-                                            )?.["@attributes"] || {};
+                                            // Itera por cada traslado y separa por tipo de tasa
+                                            trasladosArray.forEach(t => {
+                                                const attr = t["@attributes"] || {};
+                                                const impuesto = attr.Impuesto;
+                                                const tasa = attr.TasaOCuota;
+                                                const tipoFactor = attr.TipoFactor;
+
+                                                if (impuesto === "002") {
+                                                    if (tasa === "0.160000") trasladoIVA16 = attr;
+                                                    else if (tasa === "0.080000") trasladoIVA08 = attr;
+                                                    else if (tipoFactor === "Exento") trasladoIVAExento = attr;
+                                                }
+                                            });
 
 
                                             const impuestosRet = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Retenciones"]?.["cfdi:Retencion"];
@@ -563,6 +585,10 @@ function generarComplementosDesglose() {
                                                 trasladoIVA08.TipoFactor || "",
                                                 trasladoIVA08.TasaOCuota || "",
                                                 trasladoIVA08.Importe || "",
+
+                                                trasladoIVAExento.Base || "",
+                                                trasladoIVAExento.Impuesto || "",
+                                                trasladoIVAExento.TipoFactor || ""
 
                                             ];
 
