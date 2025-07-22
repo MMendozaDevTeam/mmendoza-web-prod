@@ -3538,6 +3538,9 @@ Partial Class controllers_configuracion_controller
                                 tipocambio = "1"
                         End Select
 
+                        'Llenado Excel
+                        Dim ci As CultureInfo = CultureInfo.InvariantCulture
+
                         ws.SetValue(excelRow, 1, Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString()))
                         ws.Cells(excelRow, 1).Style.Numberformat.Format = "dd-mm-yyyy"
                         ws.SetValue(excelRow, 2, dsFact.Tables(0).Rows(a)("uuid").ToString())
@@ -3547,15 +3550,17 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
                         ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
                         ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString()) * Convert.ToDouble(tipocambio))
-                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString()) * Convert.ToDouble(tipocambio))
+
+                        ws.SetValue(excelRow, 7, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+
                         ws.SetValue(excelRow, 16, dsFact.Tables(0).Rows(a)("Moneda").ToString())
                         ws.SetValue(excelRow, 17, Convert.ToDouble(tipocambio))
                         ws.SetValue(excelRow, 18, dsFact.Tables(0).Rows(a)("clasificacion").ToString())
@@ -3564,9 +3569,9 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 21, dsFact.Tables(0).Rows(a)("metodoPago").ToString())
                         ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("UsoCFDI").ToString())
 
+                        'Estilos Celdas
                         ws.Cells(excelRow, 7, excelRow, 15).Style.Numberformat.Format = "$#,##0.00"
                         ws.Cells(excelRow, 17, excelRow, 17).Style.Numberformat.Format = "$#,##0.00"
-
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Top.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Left.Style = ExcelBorderStyle.Thin
                         ws.Cells(excelRow, 1, excelRow, 22).Style.Border.Right.Style = ExcelBorderStyle.Thin
@@ -3576,28 +3581,30 @@ Partial Class controllers_configuracion_controller
                             ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.PatternType = ExcelFillStyle.Solid
                             ws.Cells(excelRow, 1, excelRow, 22).Style.Fill.BackgroundColor.SetColor(subrayadoAmarillo)
                         End If
-                        sumAnualRetISR = Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualRetIVA = Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualSubtotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualIVA8 = Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualIVA16 = Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualTrasladosTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualDescuento = Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString() * Convert.ToDouble(tipocambio))
-                        sumAnualRetTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString() * Convert.ToDouble(tipocambio))
+
+                        'Sumarizacion 
+                        sumAnualRetISR = Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualRetIVA = Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualSubtotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualIVA8 = Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualIVA16 = Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualTrasladosTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualDescuento = Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        sumAnualRetTotal = Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
                         If (sumAnualRetTotal <> 0) Then
                             datasetAnualRetenciones.Tables(0).Rows.Add(rowRFC, "INGRESO", sumAnualRetISR, sumAnualRetIVA, sumAnualRetTotal, getMes(i + 1), sumAnualSubtotal, sumAnualIVA8, sumAnualIVA16, sumAnualTrasladosTotal, sumAnualDescuento, sumAnualTotal, dsFact.Tables(0).Rows(a)("RegimenFiscal").ToString(), dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
                         End If
                         excelRow += 1
-                        subtotalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString() * Convert.ToDouble(tipocambio))
-                        iva8All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString() * Convert.ToDouble(tipocambio))
-                        iva16All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString() * Convert.ToDouble(tipocambio))
-                        totTraslAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString() * Convert.ToDouble(tipocambio))
-                        retISRAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString() * Convert.ToDouble(tipocambio))
-                        retIVAAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString() * Convert.ToDouble(tipocambio))
-                        totReteAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString() * Convert.ToDouble(tipocambio))
-                        totDescAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString() * Convert.ToDouble(tipocambio))
-                        totalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString() * Convert.ToDouble(tipocambio))
+                        subtotalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        iva8All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        iva16All += Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        totTraslAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        retISRAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        retIVAAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        totReteAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        totDescAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
+                        totalAll += Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString(), ci) * Convert.ToDouble(tipocambio, ci)
 
                     Next
 
