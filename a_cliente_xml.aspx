@@ -32,7 +32,7 @@
                             <input id="pue" type="checkbox">
                             <label for="pue"> Solo PUE </label>
                         </div>
-                        <%--<button type="button" onclick="generarDiot()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Diot</button>--%>    
+                         <button type="button" onclick="generarDiot()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Diot</button>    
                         <%--<button type="button" onclick="generaPagos()" class="pull-left btn btn-success waves-effect waves-light m-r-10">Generar Pagos</button>--%>
                     </div>
 

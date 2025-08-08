@@ -19,85 +19,6 @@ $(document).ready(function () {
     //cargarselectXML()
 });
 
-function generarDiot() {
-    var fecha_desde = $("#tbx_fecha_desde").val()
-    var fecha_hasta = $("#tbx_fecha_hasta").val()
-
-
-    if (fecha_desde === "" || fecha_hasta === "") {
-        $("#divXMLActivos").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
-    } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
-        $("#divXMLActivos").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
-    } else {
-        var postData = new FormData();
-        postData.append("method", "getClientDataByIDK")
-        postData.append("id_user", id_user)
-        postData.append("userName", userName)
-        postData.append("token", token)
-
-        $.ajax({
-            type: "POST",
-            data: postData,
-            processData: false,
-            contentType: false,
-            url: "/controllers/configuracion_controller.aspx",
-            beforeSend: function () {
-                showLoading();
-            },
-            success: function (data) {
-                //console.log(data)
-                var myObj = JSON.parse(data)
-                //console.log(obj.Table)
-                var rfc = myObj.Table[0].rfc
-                //console.log(rfc)
-                var myParm = {};
-                myParm.fechaIni = fecha_desde
-                myParm.fechaFin = fecha_hasta
-                myParm.rfc = rfc
-                $.ajax({
-                    url: "https://api.mmendoza.duckdns.org/diot",
-                    type: "POST",
-                    contentType: "application/json",
-                    data: JSON.stringify(myParm),
-                    success: function (response, status, xhr) {
-                        const contentDisposition = xhr.getResponseHeader("Content-Disposition");
-                        const fileName =
-                            contentDisposition &&
-                                contentDisposition.match(/filename="(.+)"/)
-                                ? contentDisposition.match(/filename="(.+)"/)[1]
-                                : myParm.rfc + "_DIOT.txt";
-                        const blob = new Blob([response]);
-                        const link = document.createElement("a");
-                        link.href = URL.createObjectURL(blob);
-                        link.download = fileName;
-                        link.click();
-                    },
-                    error: function (xhr, status, error) {
-                        console.error("Error:", error);
-                        alert("Failed to send data or download the file.");
-                    },
-                    xhrFields: {
-                        responseType: "blob", // Expect the response as a Blob
-                    },
-                });
-            },
-            complete: function () {
-                hideLoading();
-            },
-            error: function (data) {
-                if (data.status === 401) {
-                    logout();
-                }
-                if (data.status === 403) {
-                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
-                }
-            }
-        });
-    }
-
-}
-
-
 function generaPagos() {
     $.ajax({
         url: 'https://api.mmendoza.duckdns.org/rfc/pagos',
@@ -1679,6 +1600,272 @@ function xmlToJson(xml) {
     return obj;
 };
 
+function generarDiot() {
+
+    $("#myLink").css('display', 'none')
+    $("#myLink").attr('href', '');
+
+    var fecha_desde = $("#tbx_fecha_desde").val()
+    var fecha_hasta = $("#tbx_fecha_hasta").val()
+
+    if (fecha_desde === "" || fecha_hasta === "") {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
+    } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
+    } else {
+        var postData = new FormData();
+        postData.append("method", "getClientDataByIDK")
+        postData.append("id_user", id_user)
+        postData.append("userName", userName)
+        postData.append("token", token)
+
+        $.ajax({
+            type: "POST",
+            data: postData,
+            processData: false,
+            contentType: false,
+            url: "/controllers/configuracion_controller.aspx",
+            beforeSend: function () {
+                showLoading();
+            },
+            success: function (data) {
+                //console.log(data)
+                var myObj = JSON.parse(data)
+                //console.log(obj.Table)
+                var rfc = myObj.Table[0].rfc
+                //console.log(rfc)
+
+                var myParm = {};
+                myParm.apikey = myObj.Table[0].myKey;
+                myParm.fechaIni = fecha_desde
+                myParm.fechaFin = fecha_hasta
+                myParm.rfc = rfc
+                myParm.tipoDeComprobante = "I"
+                myParm.estatus = "vigente"
+                myParm.tipo = "recibidas"
+
+                $.ajax({
+                    type: "POST",
+                    url: "https://sistema.bovedafacturalo.com/ws/obtenerCFDISPorFecha",
+                    cache: false,
+                    data: myParm,
+                    async: false,
+                    success: function (data) {
+                        //console.log(data)
+                        if (data.codigo === 200) {
+                            //console.log(data)
+                            var myDecodedString
+                            myUUIDs = data.data
+
+                            if (myUUIDs.length > 0) {
+
+                                let myTable = [];
+                                //Variables para los casos de IVA 8%, 16%, 0% y Exento
+                                let base16 = {};   // 16
+                                let iva0PorRfc = {};   // 0
+                                let base8 = {}; // 8
+                                let exentoRfc = {};    // Exento
+
+                                //Rellena myTable para todos los registros
+                                for (var i = 0; i < myUUIDs.length; i++) {
+
+                                    let iva8 = 0
+                                    let iva16 = 0
+                                    //TODO: Agregar validaciones para incluir Descuento en la DIOT
+                                    let descuento = 0
+
+                                    if (myUUIDs[i].xml != "Pendiente" && myUUIDs[i].xml != "No disponible") {
+
+                                        // Decoficacion y parseo del XML
+                                        myDecodedString = atob(data.data[i].xml)
+                                        if (myDecodedString.substring(0, 1) != "<") myDecodedString = myDecodedString.substring(1)
+                                        if (myDecodedString.substring(0, 1) != "<") myDecodedString = myDecodedString.substring(1)
+                                        if (myDecodedString.substring(0, 1) != "<") myDecodedString = myDecodedString.substring(1)
+
+                                        myDecodedString = myDecodedString.replace('AÃ±o', 'Anio')
+                                        var xmlDoc = new DOMParser().parseFromString(myDecodedString, "text/xml")
+                                        var jsonString = JSON.stringify(xmlToJson(xmlDoc))
+                                        var obj = JSON.parse(jsonString)
+
+                                        console.log(obj);
+
+
+                                        descuento = obj["cfdi:Comprobante"]["@attributes"]?.Descuento || 0
+                                        //Crea Nodos 
+                                        let nodoImpuestos = obj["cfdi:Comprobante"]?.["cfdi:Impuestos"] || null
+                                        let nodoTraslados = nodoImpuestos?.["cfdi:Traslados"] || null
+
+
+                                        //Inicializa objetos si no existen por cada RFC
+                                        if (typeof (obj["cfdi:Comprobante"]["cfdi:Complemento"]) !== "undefined") {
+                                            const rfcEmisor = myUUIDs[i].rfcEmisor;
+
+                                            if (!base16[rfcEmisor]) base16[rfcEmisor] = 0;
+                                            if (!iva0PorRfc[rfcEmisor]) iva0PorRfc[rfcEmisor] = 0;
+                                            if (!exentoRfc[rfcEmisor]) exentoRfc[rfcEmisor] = 0;
+                                            if (!base8[rfcEmisor]) base8[rfcEmisor] = 0;
+                                        }
+
+                                        // Impuestos Trasladados (Base e IVA)
+                                        if (nodoImpuestos) {
+                                            const rfcEmisor = myUUIDs[i].rfcEmisor;
+
+                                            if (nodoTraslados && nodoTraslados["cfdi:Traslado"]) {
+                                                let traslados = nodoTraslados["cfdi:Traslado"];
+
+                                                // Normalizar si es objeto 
+                                                if (!Array.isArray(traslados)) {
+                                                    traslados = [traslados];
+                                                }
+
+                                                traslados.forEach(t => {
+                                                    const attrs = t["@attributes"] || {};
+                                                    const base = parseFloat(attrs.Base || 0);
+                                                    const importe = parseFloat(attrs.Importe || 0);
+                                                    const tasa = attrs.TasaOCuota;
+                                                    const tipo = attrs.TipoFactor;
+
+                                                    // Clasificación por tasa (agrupando base por RFC)
+                                                    if (tasa === "0.000000") {
+                                                        iva0PorRfc[rfcEmisor] += base;
+                                                    }
+
+                                                    if (tasa === "0.160000" || tasa === "0.16") {
+                                                        base16[rfcEmisor] += base;
+                                                        iva16 += importe;  // Total IVA 16%
+                                                    }
+
+                                                    if (tasa === "0.080000" || tasa === "0.08") {
+                                                        base8[rfcEmisor] += base;
+                                                        iva8 += importe;   // Total IVA 8%
+                                                    }
+
+                                                    if (tipo === "Exento") {
+                                                        exentoRfc[rfcEmisor] += base;
+                                                    }
+                                                });
+                                            }
+                                        }
+
+
+                                        var myRow = [
+                                            myUUIDs[i].uuid,
+                                            myUUIDs[i].fechaEmision,
+                                            myUUIDs[i].rfcEmisor,
+                                            myUUIDs[i].rfcReceptor,
+                                            iva8,
+                                            iva16,
+                                            myUUIDs[i].subtotal,
+                                            myUUIDs[i].total,
+                                            descuento,
+                                        ]
+
+                                        myTable.push(myRow)
+                                    }
+                                }
+
+                                if (myTable.length > 0) {
+
+                                    // Agrupar y sumarizar por RFC
+                                    let resumenPorRfc = {};
+
+                                    myTable.forEach(row => {
+                                        let rfc = row[2] || '';
+                                        let iva8 = parseFloat(row[4]) || 0;
+                                        let iva16 = parseFloat(row[5]) || 0;
+                                        let subtotal = parseFloat(row[6]) || 0;
+
+                                        // Determinar tipo de tercero según el RFC
+                                        let tipoTercero = '04'; // Por defecto: Proveedor Nacional
+
+                                        if (rfc === 'XEXX010101000') {
+                                            tipoTercero = '05'; // Proveedor Extranjero
+                                        } else if (rfc === 'XAXX010101000') {
+                                            tipoTercero = '15'; // Proveedor Global
+                                        }
+
+                                        //Inicializar si no existe
+                                        if (!resumenPorRfc[rfc]) {
+                                            resumenPorRfc[rfc] = { iva16: 0, subtotal: 0, iva8: 0, tipoTercero: tipoTercero };
+                                        }
+
+                                        //Llenar campos sumarizados
+                                        resumenPorRfc[rfc].iva8 += iva8;
+                                        resumenPorRfc[rfc].iva16 += iva16;
+                                        resumenPorRfc[rfc].subtotal += subtotal;
+                                    });
+
+                                    //  Generar el contenido del archivo
+                                    let txtContent = '';
+                                    let receptorRfc = rfc; // RFC del cliente que se está procesando
+
+                                    Object.keys(resumenPorRfc).forEach(rfc => {
+                                        //CAMPOS REDONDEADOS PARA DIOT
+                                        let iva16 = Math.round(resumenPorRfc[rfc].iva16);
+                                        let iva8 = Math.round(resumenPorRfc[rfc].iva8);
+                                        let tipoTercero = resumenPorRfc[rfc].tipoTercero;
+                                        let baseIva16 = base16[rfc] ? Math.round(base16[rfc]) : 0;
+                                        let baseExentoRFC = exentoRfc[rfc] ? Math.round(exentoRfc[rfc]) : 0;
+                                        let baseIva0 = iva0PorRfc[rfc] ? Math.round(iva0PorRfc[rfc]) : 0;
+                                        let baseIva8 = base8[rfc] ? Math.round(base8[rfc]) : 0;
+
+                                        //Determinar Composicion Dominante  (Falta verificacion)
+                                        let totalOperaciones = iva16 + iva8 + baseIva0 + baseIva8;
+                                        // Validación de composición dominante
+                                        let porcentajeExentasYOiva0 = (baseIva0 + baseIva8) / totalOperaciones;
+                                        // Mostrar subtotal solo si más del 30% de las operaciones son con IVA acreditable
+                                        let mostrarSubtotal = porcentajeExentasYOiva0 < 0.7;
+
+                                        if (
+                                            rfc !== receptorRfc && (iva8 > 0 || iva16 > 0 || baseExentoRFC > 0 || baseIva0 > 0 || baseIva8 || baseIva16)
+                                        ) {
+                                            //             |  |      ||||| Base 8%   #8                      ||||    Base 16%                          #12                   ||||||   IVA 8%   #18        ||||   IVA 16%      #22      ||||||||||||||||||||||||||||     EXENTO                              |   IVA 0%                      ||| 
+                                            txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva8 > 0 ? baseIva8 : ''}||||${mostrarSubtotal && baseIva16 > 0 ? baseIva16 : ''}||||||${iva8 > 0 ? iva8 : ''}||||${iva16 > 0 ? iva16 : ''}||||||||||||||||||||||||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||01\n`;
+
+                                        }
+
+                                    });
+
+                                    // Crear el archivo y el enlace de descarga
+                                    const blob = new Blob([txtContent], { type: 'text/plain' });
+                                    const url = URL.createObjectURL(blob);
+
+                                    $("#myLink").css('display', 'block');
+                                    $("#myLink").attr('download', rfc + '_DIOT.txt');
+                                    $("#myLink").text('Descargar DIOT TXT');
+                                    $("#myLink").attr('href', url);
+                                }
+
+
+
+                            } else {
+                                alert("No se encontraron registros de la fecha seleccionada")
+                            }
+
+                        } else {
+                            alert("Error: " + data.mensaje + ", pongase en contacto con administrador del sistema")
+                        }
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+
+                    }
+                });
+            },
+            complete: function () {
+                hideLoading();
+            },
+            error: function (data) {
+                if (data.status === 401) {
+                    logout();
+                }
+                if (data.status === 403) {
+                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                }
+            }
+        });
+    }
+
+}
 function ingreso() {
 
     var periodo = document.getElementById("selectXML").value;
