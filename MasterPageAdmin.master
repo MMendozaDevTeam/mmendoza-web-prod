@@ -192,6 +192,12 @@
                         </ul>
                     </li>
 
+                    <li><a href="#" class="waves-effect"><i class="mdi mdi-cash-multiple fa-fw" data-icon="v"></i><span class="hide-menu">Herramientas MMendoza<span class="fa arrow"></span></span></a>
+                        <ul class="nav nav-second-level">
+                            <li><a href="http://18.222.141.205/"><i class="mdi mdi-clock-alert fa-fw"></i><span class="hide-menu">Acceder</span></a> </li>
+                        </ul>
+                    </li>
+
                      <%--<li><a href="a_serviciosfinancieros.aspx"><i class="mdi mdi-account-multiple fa-fw"></i><span class="hide-menu">Servicios financieros</span></a> </li>--%>
 
                     <%--<li><a href="#" class="waves-effect"><i class="mdi mdi-format-line-weight fa-fw" data-icon="v"></i><span class="hide-menu">Notificaciones <span class="fa arrow"></span></span></a>
