@@ -338,6 +338,7 @@ function generarComplementosDesglose() {
                 myParm.fechaFin = fecha_hasta;
                 myParm.rfc = rfc;
                 myParm.tipoDeComprobante = "P";
+                myParm.estatus = "Vigente";
 
                 $.ajax({
                     type: "POST",
@@ -365,7 +366,6 @@ function generarComplementosDesglose() {
                                     const complemento = obj["cfdi:Comprobante"]["cfdi:Complemento"];
                                     const emisor = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"];
                                     const receptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"];
-                                    const totales = complemento?.["pago20:Pagos"]?.["pago20:Totales"]?.["@attributes"];
 
                                     const pagosRaw = complemento?.["pago20:Pagos"]?.["pago20:Pago"];
                                     const pagosArray = Array.isArray(pagosRaw) ? pagosRaw : [pagosRaw];
@@ -374,10 +374,45 @@ function generarComplementosDesglose() {
                                         const doctosRaw = pago?.["pago20:DoctoRelacionado"];
                                         const doctosArray = Array.isArray(doctosRaw) ? doctosRaw : (doctosRaw ? [doctosRaw] : []);
 
+                                        // ===== Impuestos desde el pago =====
+                                        const impuestosPago = pago?.["pago20:ImpuestosP"] || {};
+                                        const trasladosPagoRaw = impuestosPago?.["pago20:TrasladosP"]?.["pago20:TrasladoP"] || [];
+                                        const trasladosPagoArray = Array.isArray(trasladosPagoRaw) ? trasladosPagoRaw : [trasladosPagoRaw];
+
+                                        let trasladoIVA16 = {};
+                                        let trasladoIVA08 = {};
+                                        let trasladoIVAExento = {};
+
+                                        trasladosPagoArray.forEach(t => {
+                                            const attr = t["@attributes"] || {};
+                                            const impuesto = attr.ImpuestoP;
+                                            const tasa = attr.TasaOCuotaP;
+                                            const tipoFactor = attr.TipoFactorP;
+
+                                            if (impuesto === "002") {
+                                                if (tasa === "0.160000") trasladoIVA16 = attr;
+                                                else if (tasa === "0.080000") trasladoIVA08 = attr;
+                                                else if (tipoFactor === "Exento") trasladoIVAExento = attr;
+                                            }
+                                        });
+
+                                        const retencionPagoRaw = impuestosPago?.["pago20:RetencionesP"]?.["pago20:RetencionP"];
+                                        const retencion = Array.isArray(retencionPagoRaw) ? retencionPagoRaw[0]["@attributes"] : (retencionPagoRaw?.["@attributes"] || {});
+                                        //const totalImpuestos = impuestosPago?.["@attributes"] || {};
+                                        const pagoAttrs = pago?.["@attributes"] ?? {};
+
+                                        let totalRetencionesCalc = 0;
+                                        const retencionesArray = Array.isArray(retencionPagoRaw) ? retencionPagoRaw : (retencionPagoRaw ? [retencionPagoRaw] : []);
+                                        retencionesArray.forEach(r => {
+                                            totalRetencionesCalc += parseFloat(r["@attributes"]?.ImporteP || 0);
+                                        });
+
+
+                                        // ===== Procesar cada documento relacionado =====
                                         for (const factura of doctosArray) {
                                             const attr = factura?.["@attributes"] ?? {};
-                                            const pagoAttrs = pago?.["@attributes"] ?? {};
 
+                                            // Consulta del documento relacionado (para los demás datos)
                                             const facturaData = await obtenerFacturaRelacionada(attr.IdDocumento, rfc);
 
                                             let cfdiRelacionado = null;
@@ -394,36 +429,13 @@ function generarComplementosDesglose() {
                                             }
 
                                             const cfdiJson = cfdiRelacionado ? xmlToJson(cfdiRelacionado) : {};
-
-                                            //console.log("Doc Relacionado", cfdiJson);
-
                                             const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {};
-                                            
-                                            const trasladosRaw = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Traslados"]?.["cfdi:Traslado"] || [];
-                                            const trasladosArray = Array.isArray(trasladosRaw) ? trasladosRaw : [trasladosRaw];
 
-                                            let trasladoIVA16 = {};
-                                            let trasladoIVA08 = {};
-                                            let trasladoIVAExento = {};
+                                            let totalImpuestosTraslados =
+                                                (parseFloat(trasladoIVA16.BaseP || 0) || 0) +
+                                                (parseFloat(trasladoIVA08.BaseP || 0) || 0);
 
-                                            // Itera por cada traslado y separa por tipo de tasa
-                                            trasladosArray.forEach(t => {
-                                                const attr = t["@attributes"] || {};
-                                                const impuesto = attr.Impuesto;
-                                                const tasa = attr.TasaOCuota;
-                                                const tipoFactor = attr.TipoFactor;
-
-                                                if (impuesto === "002") {
-                                                    if (tasa === "0.160000") trasladoIVA16 = attr;
-                                                    else if (tasa === "0.080000") trasladoIVA08 = attr;
-                                                    else if (tipoFactor === "Exento") trasladoIVAExento = attr;
-                                                }
-                                            });
-
-
-                                            const impuestosRet = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["cfdi:Retenciones"]?.["cfdi:Retencion"];
-                                            const retencion = Array.isArray(impuestosRet) ? impuestosRet[0]["@attributes"] : impuestosRet?.["@attributes"] || {};
-                                            const totalImpuestos = cfdiJson["cfdi:Comprobante"]?.["cfdi:Impuestos"]?.["@attributes"] || {};
+                                            console.log(totalImpuestosTraslados);
 
                                             const row = [
                                                 doc.uuid,
@@ -467,40 +479,37 @@ function generarComplementosDesglose() {
                                                 "Pago",
                                                 compRel.Exportacion || "",
                                                 compRel.MetodoPago || "",
-                                                totalImpuestos.TotalImpuestosTrasladados || "",
-                                                totalImpuestos.TotalImpuestosRetenidos || "",
 
-                                                
-                                                trasladoIVA16.Base || "",
-                                                trasladoIVA16.Impuesto || "",
-                                                trasladoIVA16.TipoFactor || "",
-                                                trasladoIVA16.TasaOCuota || "",
-                                                trasladoIVA16.Importe || "",
-                                                retencion.Impuesto || "",
-                                                retencion.Importe || "",
-                                                trasladoIVA08.Base || "",
-                                                trasladoIVA08.Impuesto || "",
-                                                trasladoIVA08.TipoFactor || "",
-                                                trasladoIVA08.TasaOCuota || "",
-                                                trasladoIVA08.Importe || "",
-                                                trasladoIVAExento.Base || "",
-                                                trasladoIVAExento.Impuesto || "",
-                                                trasladoIVAExento.TipoFactor || ""
+                                                // ===== Impuestos desde el pago =====
+                                                totalImpuestosTraslados || 0,    
+                                                totalRetencionesCalc.toFixed(2) || 0,                     
 
+                                                trasladoIVA16.BaseP || "",
+                                                trasladoIVA16.ImpuestoP || "",
+                                                trasladoIVA16.TipoFactorP || "",
+                                                trasladoIVA16.TasaOCuotaP || "",
+                                                trasladoIVA16.ImporteP || "",
+                                                retencion.ImpuestoP || "",
+                                                retencion.ImporteP || "",
+                                                trasladoIVA08.BaseP || "",
+                                                trasladoIVA08.ImpuestoP || "",
+                                                trasladoIVA08.TipoFactorP || "",
+                                                trasladoIVA08.TasaOCuotaP || "",
+                                                trasladoIVA08.ImporteP || "",
+                                                trasladoIVAExento.BaseP || "",
+                                                trasladoIVAExento.ImpuestoP || "",
+                                                trasladoIVAExento.TipoFactorP || ""
                                             ];
 
                                             myTable.push(row);
                                         }
-
-                                        
                                     }
-                                    console.log(myTable);
+                                    //console.log(myTable);
                                 }
 
                                 $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
                                 $("#cfdisCount").css('display', 'flex');
 
-                                // Solicitud para generar Excel
                                 var postData = new FormData();
                                 postData.append("method", "generarComplementosDesglose");
                                 postData.append("id_user", id_user);
@@ -535,6 +544,7 @@ function generarComplementosDesglose() {
                             alert("Error: " + data.mensaje + ", póngase en contacto con administrador del sistema");
                         }
                     },
+
                     error: function (jqXHR, textStatus, errorThrown) {
                         console.error("Error fetching CFDI data:", textStatus, errorThrown);
                     }
