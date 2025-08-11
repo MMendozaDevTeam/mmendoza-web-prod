@@ -1809,7 +1809,7 @@ function generarDiot() {
                                     let txtContent = '';
                                     let receptorRfc = rfc; // RFC del cliente que se está procesando
 
-                                    Object.keys(resumenPorRfc).forEach(rfc => {
+                                    Object.keys(resumenPorRfc).forEach(rfc => {                                     
                                         //CAMPOS REDONDEADOS PARA DIOT
                                         let iva16 = Math.round(resumenPorRfc[rfc].iva16);
                                         let iva8 = Math.round(resumenPorRfc[rfc].iva8);
@@ -1818,6 +1818,10 @@ function generarDiot() {
                                         let baseExentoRFC = exentoRfc[rfc] ? Math.round(exentoRfc[rfc]) : 0;
                                         let baseIva0 = iva0PorRfc[rfc] ? Math.round(iva0PorRfc[rfc]) : 0;
                                         let baseIva8 = base8[rfc] ? Math.round(base8[rfc]) : 0;
+
+                                        //Verificacion iva no exceda la cantidad calculada por el SAT                                               
+                                        iva16 = Math.round(baseIva16 * 0.16) < iva16 ? iva16 - 1 : iva16;
+                                        iva8 = Math.round(baseIva8 * 0.08) < iva8 ? iva8 - 1 : iva8;
 
                                         //Determinar Composicion Dominante  (Falta verificacion)
                                         let totalOperaciones = iva16 + iva8 + baseIva0 + baseIva8;
