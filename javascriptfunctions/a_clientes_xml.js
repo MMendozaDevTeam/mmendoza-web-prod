@@ -1834,7 +1834,7 @@ function generarDiot() {
                                             rfc !== receptorRfc && (iva8 > 0 || iva16 > 0 || baseExentoRFC > 0 || baseIva0 > 0 || baseIva8 || baseIva16)
                                         ) {
                                             //             |  |      ||||| Base 8%   #8                      ||||    Base 16%                          #12                   ||||||   IVA 8%   #18        ||||   IVA 16%      #22      ||||||||||||||||||||||||||||     EXENTO                              |   IVA 0%                      ||| 
-                                            txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva8 > 0 ? baseIva8 : ''}||||${mostrarSubtotal && baseIva16 > 0 ? baseIva16 : ''}||||||${iva8 > 0 ? iva8 : ''}||||${iva16 > 0 ? iva16 : ''}||||||||||||||||||||||||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||01\n`;
+                                            txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva8 > 0 ? baseIva8 : ''}||||${baseIva16 > 0 ? baseIva16 : ''}||||||${iva8 > 0 ? iva8 : ''}||||${iva16 > 0 ? iva16 : ''}||||||||||||||||||||||||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||01\n`;
 
                                         }
 
