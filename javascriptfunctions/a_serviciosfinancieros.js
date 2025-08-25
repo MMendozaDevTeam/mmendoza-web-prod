@@ -43,7 +43,8 @@ function getClienteGeralInfo() {
         beforeSend: function () {
             showLoading();
         },
-        success: function (data) {           
+        success: function (data) {       
+            console.log("TESTING: ",data);
             var datos = JSON.parse(data);
             datos = datos.Table;
 

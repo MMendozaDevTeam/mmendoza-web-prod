@@ -89,25 +89,7 @@ function generarComplementos() {
                             if (myUUIDs.length > 0) {
                                 var myTable = [];
 
-                                for (var i = 0; i < myUUIDs.length; i++) {
-                                    var clasificacion = myUUIDs[i].rfcEmisor === rfc ? "Ingreso" : "Gasto";
-                                    var TipodeComprobante = "Pago";
-                                    var TotalImpuestosTrasladados = 0;
-                                    var TotalImpuestosRetenidos = 0;
-                                    var iva8 = 0;
-                                    var iva16 = 0;
-                                    var retIVA = 0;
-                                    var retISR = 0;
-                                    var descuento = 0;
-                                    var RegimenFiscal = "";
-                                    var RegimenFiscalReceptor = "";
-                                    var Moneda = "";
-                                    var UsoCFDI = "";
-                                    var fechaPago = "";
-                                    var subtotal = 0;
-                                    var total = 0;
-                                    var formaPago = "";
-
+                                for (var i = 0; i < myUUIDs.length; i++) {                                                                                                                                                                                                                                                                                       
                                     if (myUUIDs[i].xml !== "Pendiente" && myUUIDs[i].xml !== "No disponible") {
                                         var myDecodedString = atob(myUUIDs[i].xml);
                                         myDecodedString = myDecodedString.replace(/AÃ±o/g, 'Anio');
@@ -122,71 +104,36 @@ function generarComplementos() {
 
                                         //console.log(obj);
 
-                                        // Regimen Fiscal Emisor
-                                        if (obj["cfdi:Comprobante"]["cfdi:Emisor"]?.["@attributes"]?.RegimenFiscal) {
-                                            RegimenFiscal = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"].RegimenFiscal;
-                                        }
+                                        // --- PAGOS MÚLTIPLES ---
+                                        var pagosRaw = obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]?.["pago20:Pago"];
+                                        var pagosArray = Array.isArray(pagosRaw) ? pagosRaw : (pagosRaw ? [pagosRaw] : []);
 
-                                        // Regimen Fiscal Receptor and UsoCFDI
-                                        if (obj["cfdi:Comprobante"]["cfdi:Receptor"]?.["@attributes"]) {
-                                            RegimenFiscalReceptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].RegimenFiscalReceptor || "";
-                                            UsoCFDI = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"].UsoCFDI || "";
-                                        }
-
-                                        // Moneda (from pago20:Pago for payment CFDI)
-                                        Moneda = obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]?.["pago20:Pago"]?.["@attributes"]?.MonedaP ||
-                                            obj["cfdi:Comprobante"]["@attributes"].Moneda || "XXX";
-
-                                        // Descuento
-                                        descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
-
-                                        //Impuestos
-                                        if (obj["cfdi:Comprobante"]["cfdi:Complemento"]?.["pago20:Pagos"]) {
+                                        pagosArray.forEach(function (pagoObj) {
+                                            var pago = pagoObj["@attributes"] || {};
+                                            var fechaPago = pago.FechaPago || "";
+                                            var formaPago = pago.FormaDePagoP || "";
+                                            var Moneda = pago.MonedaP || (obj["cfdi:Comprobante"]["@attributes"].Moneda || "XXX");
+                                            var descuento = obj["cfdi:Comprobante"]["@attributes"].Descuento || "0";
                                             var totales = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Totales"]?.["@attributes"];
-                                            var pago = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["@attributes"];
-                                            var impuestosP = obj["cfdi:Comprobante"]["cfdi:Complemento"]["pago20:Pagos"]["pago20:Pago"]?.["pago20:ImpuestosP"]?.["pago20:RetencionesP"]?.["pago20:RetencionP"];
+                                            var impuestosP = pagoObj["pago20:ImpuestosP"]?.["pago20:RetencionesP"]?.["pago20:RetencionP"];
 
-                                            // Traslados
+                                            var iva8 = 0, iva16 = 0, retIVA = 0, retISR = 0, TotalImpuestosTrasladados = 0, TotalImpuestosRetenidos = 0, subtotal = 0, total = 0;
+
                                             if (totales) {
                                                 iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
                                                 iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
-
                                                 TotalImpuestosTrasladados = iva8 + iva16;
-
                                                 subtotal = (parseFloat(totales.TotalTrasladosBaseIVA8) || 0) +
                                                     (parseFloat(totales.TotalTrasladosBaseIVA16) || 0) +
                                                     (parseFloat(totales.TotalTrasladosBaseIVA0) || 0) +
                                                     (parseFloat(totales.TotalTrasladosBaseIVAExento) || 0);
-
                                                 total = parseFloat(totales.MontoTotalPagos) || 0;
-
-                                                // Manejar caso especial: solo IVA Exento
                                                 if (TotalImpuestosTrasladados === 0 &&
                                                     (parseFloat(totales.TotalTrasladosBaseIVAExento) || 0) > 0) {
                                                     subtotal = total;
                                                 }
                                             }
 
-                                            ////Traslados
-                                            //if (totales) {
-                                            //    iva8 = parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0;
-                                            //    iva16 = parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0;
-
-                                            //    TotalImpuestosTrasladados = (parseFloat(totales.TotalTrasladosImpuestoIVA8) || 0) +
-                                            //        (parseFloat(totales.TotalTrasladosImpuestoIVA16) || 0);
-                                            //    subtotal = (parseFloat(totales.TotalTrasladosBaseIVA8) || 0) +
-                                            //        (parseFloat(totales.TotalTrasladosBaseIVA16) || 0) +
-                                            //        (parseFloat(totales.TotalTrasladosBaseIVA0) || 0);
-                                            //    total = parseFloat(totales.MontoTotalPagos) || 0;
-                                            //}
-
-                                            console.log(obj);
-
-                                            if (pago) {
-                                                fechaPago = pago.FechaPago || "";
-                                                formaPago = pago.FormaDePagoP || "";
-                                            }
-                                            //Retenciones
                                             if (impuestosP) {
                                                 impuestosP = Array.isArray(impuestosP) ? impuestosP : [impuestosP];
                                                 impuestosP.forEach(retencion => {
@@ -198,37 +145,43 @@ function generarComplementos() {
                                                 });
                                                 TotalImpuestosRetenidos = retISR + retIVA;
                                             }
-                                        }
 
-                                        var myRow = [
-                                            myUUIDs[i].uuid,
-                                            myUUIDs[i].fechaEmision,
-                                            myUUIDs[i].rfcEmisor,
-                                            RegimenFiscal,
-                                            myUUIDs[i].rfcReceptor,
-                                            RegimenFiscalReceptor,
-                                            iva8.toString(),
-                                            iva16.toString(),
-                                            TotalImpuestosTrasladados.toString(),
-                                            retISR.toString(),
-                                            retIVA.toString(),
-                                            TotalImpuestosRetenidos.toString(),
-                                            subtotal.toString(),
-                                            total.toString(),
-                                            Moneda,
-                                            clasificacion,
-                                            descuento.toString(),
-                                            TipodeComprobante,
-                                            formaPago,
-                                            myUUIDs[i].metodoPago || "",
-                                            UsoCFDI,
-                                            fechaPago
-                                        ];
-                                        myTable.push(myRow);
+                                            var RegimenFiscal = obj["cfdi:Comprobante"]["cfdi:Emisor"]?.["@attributes"]?.RegimenFiscal || "";
+                                            var RegimenFiscalReceptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]?.["@attributes"]?.RegimenFiscalReceptor || "";
+                                            var UsoCFDI = obj["cfdi:Comprobante"]["cfdi:Receptor"]?.["@attributes"]?.UsoCFDI || "";
+                                            var clasificacion = myUUIDs[i].rfcEmisor === rfc ? "Ingreso" : "Gasto";
+                                            var TipodeComprobante = "Pago";
+
+                                            var myRow = [
+                                                myUUIDs[i].uuid,
+                                                myUUIDs[i].fechaEmision,
+                                                myUUIDs[i].rfcEmisor,
+                                                RegimenFiscal,
+                                                myUUIDs[i].rfcReceptor,
+                                                RegimenFiscalReceptor,
+                                                iva8.toString(),
+                                                iva16.toString(),
+                                                TotalImpuestosTrasladados.toString(),
+                                                retISR.toString(),
+                                                retIVA.toString(),
+                                                TotalImpuestosRetenidos.toString(),
+                                                subtotal.toString(),
+                                                total.toString(),
+                                                Moneda,
+                                                clasificacion,
+                                                descuento.toString(),
+                                                TipodeComprobante,
+                                                formaPago,
+                                                myUUIDs[i].metodoPago || "",
+                                                UsoCFDI,
+                                                fechaPago
+                                            ];
+                                            myTable.push(myRow);
+                                        });                                        
                                     }
                                 }
 
-                                console.log("Parsed myTable:", myTable);
+                                //console.log("Parsed myTable:", myTable);
 
                                 $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
                                 $("#cfdisCount").css('display', 'flex');
