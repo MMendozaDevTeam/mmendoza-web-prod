@@ -1651,9 +1651,13 @@ function generarDiot() {
                                         var obj = JSON.parse(jsonString)
 
                                         //console.log(obj);
+                                        //if (myUUIDs[i].rfcEmisor === 'GOFM790201273') {
+                                        //    console.log(obj);
+                                        //}
 
 
                                         descuento = obj["cfdi:Comprobante"]["@attributes"]?.Descuento || 0
+                                        version = obj["cfdi:Comprobante"]["@attributes"]?.Version || obj["cfdi:Comprobante"]["@attributes"]?.version || 0
                                         //Crea Nodos 
                                         let nodoImpuestos = obj["cfdi:Comprobante"]?.["cfdi:Impuestos"] || null
                                         let nodoTraslados = nodoImpuestos?.["cfdi:Traslados"] || null
@@ -1669,8 +1673,52 @@ function generarDiot() {
                                             if (!base8[rfcEmisor]) base8[rfcEmisor] = 0;
                                         }
 
+                                        if (version == '3.3') {
+                                        // Extrae bases desde los conceptos (VERSION 3.3 CFDI)
+                                            if (obj["cfdi:Comprobante"]["cfdi:Conceptos"] && obj["cfdi:Comprobante"]["cfdi:Conceptos"]["cfdi:Concepto"]) {
+                                                let conceptos = obj["cfdi:Comprobante"]["cfdi:Conceptos"]["cfdi:Concepto"];
+                                                if (!Array.isArray(conceptos)) conceptos = [conceptos];
+
+                                                const rfcEmisor = myUUIDs[i].rfcEmisor;
+
+                                                conceptos.forEach(concepto => {
+                                                    let impuestos = concepto["cfdi:Impuestos"];
+                                                    if (impuestos && impuestos["cfdi:Traslados"] && impuestos["cfdi:Traslados"]["cfdi:Traslado"]) {
+                                                        let traslados = impuestos["cfdi:Traslados"]["cfdi:Traslado"];
+                                                        if (!Array.isArray(traslados)) traslados = [traslados];
+                                                       
+                                                        traslados.forEach(traslado => {
+
+                                                            
+
+                                                            const attrs = traslado["@attributes"] || {};                                                            
+                                                            const importe = parseFloat(attrs.Importe || 0);
+                                                            const tasa = attrs.TasaOCuota;
+                                                            const tipo = attrs.TipoFactor;
+                                                            const base = parseFloat(attrs.Base || 0);
+                                                                                                                      
+                                                            if (tasa === "0.000000") {                                                                                                                                                                                              
+                                                                iva0PorRfc[rfcEmisor] += base;
+                                                            }
+                                                            if (tasa === "0.080000" || tasa === "0.08") {                                                                                                                                                                                               
+                                                                base8[rfcEmisor] += base;
+                                                                iva8 += importe;
+                                                            }
+                                                            if (tasa === "0.160000" || tasa === "0.16") {                                                                                                                                                                                              
+                                                                base16[rfcEmisor] += base;
+                                                                iva16 += importe;
+                                                            }
+                                                            if (tipo === "Exento") {                                                                
+                                                                exentoRfc[rfcEmisor] += base;
+                                                            }
+                                                        });
+                                                    }
+                                                });
+                                            }
+                                        }
+
                                         // Impuestos Trasladados (Base e IVA)
-                                        if (nodoImpuestos) {
+                                        if (nodoImpuestos && version == '4.0') {
                                             const rfcEmisor = myUUIDs[i].rfcEmisor;
 
                                             if (nodoTraslados && nodoTraslados["cfdi:Traslado"]) {
@@ -1687,22 +1735,9 @@ function generarDiot() {
                                                     const importe = parseFloat(attrs.Importe || 0);
                                                     const tasa = attrs.TasaOCuota;
                                                     const tipo = attrs.TipoFactor;
+                                                                                                                                                           
 
-                                                    // Debuging
-                                                    let objTest = {
-                                                        rfc: rfcEmisor,
-                                                        base: base,
-                                                        importe: importe,
-                                                        tasa: tasa, 
-                                                        tipo: tipo
-                                                    }
-
-                                                    if (rfcEmisor == 'DIS110104967' || rfcEmisor == 'GES040210E7A' || rfcEmisor == 'AIN0112122R2') {
-                                                        console.log(objTest);
-                                                    }
-                                                    
-
-                                                    // Clasificación por tasa (agrupando base por RFC)
+                                                    // Clasificación por tasa (agrupando base por RFC)                                                    
                                                     if (tasa === "0.000000") {
                                                         iva0PorRfc[rfcEmisor] += base;
                                                     }
@@ -1797,18 +1832,7 @@ function generarDiot() {
                                         // Validación de composición dominante
                                         let porcentajeExentasYOiva0 = (baseIva0 + baseIva8) / totalOperaciones;
                                         // Mostrar subtotal solo si más del 30% de las operaciones son con IVA acreditable
-                                        let mostrarSubtotal = porcentajeExentasYOiva0 < 0.7;
-
-                                        //if (rfc == 'DIS110104967' || rfc == 'GES040210E7A' || rfc == 'AIN0112122R2'){
-                                        //    console.log(rfc);
-                                        //    console.log("IVA 16: ",iva16)
-                                        //    console.log("IVA 8: ",iva8)
-                                        //    console.log("BASE 16: ",baseIva16)
-                                        //    console.log("BASE EXENTO: ",baseExentoRFC)
-                                        //    console.log("BASE 0: ",baseIva0)
-                                        //    console.log("BASE 8: ",baseIva8)
-                                        //}
-                                        
+                                        let mostrarSubtotal = porcentajeExentasYOiva0 < 0.7;                                                                            
 
                                         if (
                                             rfc !== receptorRfc && (iva8 > 0 || iva16 > 0 || baseExentoRFC > 0 || baseIva0 > 0 || baseIva8 || baseIva16)
