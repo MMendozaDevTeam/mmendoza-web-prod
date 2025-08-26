@@ -5,8 +5,13 @@ $(document).ready(function () {
     getClienteGeralInfo();
 
     tipo = localStorage.getItem('tipo');
-    iniciov = localStorage.getItem('inicio').split("-");
-    finv = localStorage.getItem('fin').split("-");
+    //iniciov = localStorage.getItem('inicio').split("-");
+    //finv = localStorage.getItem('fin').split("-");
+
+    iniciov = '01-07-2025'
+    finv = '31-07-2025'
+    iniciov.split("-");
+    finv.split("-");
 
     inicio = iniciov[0] + '-' + iniciov[1] + '-' + iniciov[2];
     fin = finv[0] + '-' + finv[1] + '-' + finv[2];
@@ -186,7 +191,7 @@ function mostrar_grafica_detalles() {
                 mostrar_grafica(egreso, inversion);
 
                 var x = document.getElementById("botongrafica");
-                x.style.display = "block";
+                
 
 
             }

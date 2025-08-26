@@ -1650,7 +1650,7 @@ function generarDiot() {
                                         var jsonString = JSON.stringify(xmlToJson(xmlDoc))
                                         var obj = JSON.parse(jsonString)
 
-                                        console.log(obj);
+                                        //console.log(obj);
 
 
                                         descuento = obj["cfdi:Comprobante"]["@attributes"]?.Descuento || 0
@@ -1687,6 +1687,20 @@ function generarDiot() {
                                                     const importe = parseFloat(attrs.Importe || 0);
                                                     const tasa = attrs.TasaOCuota;
                                                     const tipo = attrs.TipoFactor;
+
+                                                    // Debuging
+                                                    let objTest = {
+                                                        rfc: rfcEmisor,
+                                                        base: base,
+                                                        importe: importe,
+                                                        tasa: tasa, 
+                                                        tipo: tipo
+                                                    }
+
+                                                    if (rfcEmisor == 'DIS110104967' || rfcEmisor == 'GES040210E7A' || rfcEmisor == 'AIN0112122R2') {
+                                                        console.log(objTest);
+                                                    }
+                                                    
 
                                                     // Clasificación por tasa (agrupando base por RFC)
                                                     if (tasa === "0.000000") {
@@ -1726,6 +1740,8 @@ function generarDiot() {
                                         myTable.push(myRow)
                                     }
                                 }
+
+                                //console.log(myTable);
 
                                 if (myTable.length > 0) {
 
@@ -1783,9 +1799,21 @@ function generarDiot() {
                                         // Mostrar subtotal solo si más del 30% de las operaciones son con IVA acreditable
                                         let mostrarSubtotal = porcentajeExentasYOiva0 < 0.7;
 
+                                        //if (rfc == 'DIS110104967' || rfc == 'GES040210E7A' || rfc == 'AIN0112122R2'){
+                                        //    console.log(rfc);
+                                        //    console.log("IVA 16: ",iva16)
+                                        //    console.log("IVA 8: ",iva8)
+                                        //    console.log("BASE 16: ",baseIva16)
+                                        //    console.log("BASE EXENTO: ",baseExentoRFC)
+                                        //    console.log("BASE 0: ",baseIva0)
+                                        //    console.log("BASE 8: ",baseIva8)
+                                        //}
+                                        
+
                                         if (
                                             rfc !== receptorRfc && (iva8 > 0 || iva16 > 0 || baseExentoRFC > 0 || baseIva0 > 0 || baseIva8 || baseIva16)
                                         ) {
+                                            
                                             //             |  |      ||||| Base 8%   #8                      ||||    Base 16%                          #12                   ||||||   IVA 8%   #18        ||||   IVA 16%      #22      ||||||||||||||||||||||||||||     EXENTO                              |   IVA 0%                      ||| 
                                             txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva8 > 0 ? baseIva8 : ''}||||${baseIva16 > 0 ? baseIva16 : ''}||||||${iva8 > 0 ? iva8 : ''}||||${iva16 > 0 ? iva16 : ''}||||||||||||||||||||||||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||01\n`;
 

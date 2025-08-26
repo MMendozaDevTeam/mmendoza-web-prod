@@ -817,6 +817,7 @@ Public Class global_exec
         query += " Group by "
         query += " Month(fact.fecha)"
         query += " ,year(fact.fecha) "
+        query += " ,fact.Movimiento "  'VERIFICAR
 
 
         query += " Select "
@@ -840,6 +841,8 @@ Public Class global_exec
         query += " Group by "
         query += " Month(fact.fecha)"
         query += " ,year(fact.fecha)"
+        query += " ,fact.Movimiento "  'VERIFICAR
+
 
         query += " Select "
         query += " fact.uuid"
@@ -962,6 +965,8 @@ Public Class global_exec
         query += " Group by "
         query += " Month(fact.fecha)"
         query += " ,year(fact.fecha) "
+        query += " ,fact.Movimiento "  'VERIFICAR
+
 
 
         query += " Select "
@@ -984,6 +989,7 @@ Public Class global_exec
         query += " Group by "
         query += " Month(fact.fecha)"
         query += " ,year(fact.fecha)"
+        query += " ,fact.Movimiento "  'VERIFICAR
 
         query += " Select "
         query += " fact.uuid"
@@ -998,7 +1004,7 @@ Public Class global_exec
         query += " ,CONVERT(decimal(18,2),fact.totalretenidos) as totalretenidos"
         query += " ,CONVERT(decimal(18,2),fact.subtotal) as subtotal"
         query += " ,CONVERT(decimal(18,2),fact.total) as total"
-        query += " fact.Moneda"
+        query += " ,fact.Moneda"
         query += " ,CONVERT(decimal(18,2),fact.descuento) as Descuento"
         query += " ,fact.Movimiento as Clasificacion"
         query += " ,fact.TipoComprobante as [Tipo de comprobante]"
@@ -1034,6 +1040,7 @@ Public Class global_exec
         query += " and month(fact.fecha) =  " + mes
         query += " and year(fact.fecha) =  " + anio
         query += " and fact.[Status]='VIGENTE'"
+        query += "; "
 
         'INGRESO MANUAL
         query += " Select  CONVERT(decimal(18,2),i.ingreso) as ingreso from tb_clientes_xml_ingreso i"
