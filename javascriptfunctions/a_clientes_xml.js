@@ -1832,15 +1832,17 @@ function generarDiot() {
                                         // Validación de composición dominante
                                         let porcentajeExentasYOiva0 = (baseIva0 + baseIva8) / totalOperaciones;
                                         // Mostrar subtotal solo si más del 30% de las operaciones son con IVA acreditable
-                                        let mostrarSubtotal = porcentajeExentasYOiva0 < 0.7;                                                                            
-
+                                        let mostrarSubtotal = porcentajeExentasYOiva0 < 0.7;    
+                      
                                         if (
                                             rfc !== receptorRfc && (iva8 > 0 || iva16 > 0 || baseExentoRFC > 0 || baseIva0 > 0 || baseIva8 || baseIva16)
                                         ) {
-                                            
-                                            //             |  |      ||||| Base 8%   #8                      ||||    Base 16%                          #12                   ||||||   IVA 8%   #18        ||||   IVA 16%      #22      ||||||||||||||||||||||||||||     EXENTO                              |   IVA 0%                      ||| 
-                                            txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva8 > 0 ? baseIva8 : ''}||||${baseIva16 > 0 ? baseIva16 : ''}||||||${iva8 > 0 ? iva8 : ''}||||${iva16 > 0 ? iva16 : ''}||||||||||||||||||||||||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||01\n`;
-
+                                            if (receptorRfc === 'REGL5807163L6' && fecha_hasta <= '2024-12-31') {
+                                                txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva16 > 0 ? baseIva16 : ''}||||${baseIva8 > 0 ? baseIva8 : ''}|||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||\n`;
+                                            } else {
+                                                //             |  |      ||||| Base 8%   #8                      ||||    Base 16%                          #12                   ||||||   IVA 8%   #18        ||||   IVA 16%      #22      ||||||||||||||||||||||||||||     EXENTO                              |   IVA 0%                      ||| 
+                                                txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva8 > 0 ? baseIva8 : ''}||||${baseIva16 > 0 ? baseIva16 : ''}||||||${iva8 > 0 ? iva8 : ''}||||${iva16 > 0 ? iva16 : ''}||||||||||||||||||||||||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||01\n`;
+                                            }                                                                                       
                                         }
 
                                     });

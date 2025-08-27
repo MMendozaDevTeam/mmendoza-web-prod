@@ -101,6 +101,7 @@ Public Class sqlConn
     End Sub
 
     Private Sub OnError(ByVal ex As Exception, ByVal myQuery As String)
+        File.AppendAllText("C:\temp\sql_error_log.txt", DateTime.Now.ToString() & " - " & ex.Message & vbCrLf & myQuery & vbCrLf)
         'Dim email As New email_mngr()
 
         'Dim mybody As String = "<h1>Error de SQL</h1>"
