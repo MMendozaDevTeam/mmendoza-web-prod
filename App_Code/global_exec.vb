@@ -1101,8 +1101,22 @@ Public Class global_exec
 
     End Function
     Public Function serviciosfinancieros_general(rfc As String, inicio As String, fin As String, tipo As String) As DataSet
-        Dim fromDate As Date = Convert.ToDateTime(inicio)
-        Dim ToDate As Date = Convert.ToDateTime(fin)
+        'Dim fromDate As Date = Convert.ToDateTime(inicio)
+        'Dim ToDate As Date = Convert.ToDateTime(fin)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
 
         query = " Declare @facturas as  TABLE  "
         query += "( "
@@ -1150,8 +1164,8 @@ Public Class global_exec
             query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
             query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
             query += " where  c.rfc= '" + rfc + "' "
-            query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-            query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+            query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+            query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
             query += " and fact.[Status]='VIGENTE'"
 
             query += " Union all "
@@ -1179,8 +1193,8 @@ Public Class global_exec
         query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where c.rfc= '" + rfc + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
         query += " Declare @ingreso as  money "
@@ -1190,8 +1204,8 @@ Public Class global_exec
         query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where  c.rfc= '" + rfc + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
 
@@ -1235,8 +1249,21 @@ Public Class global_exec
 
     End Function
     Public Function serviciosfinancieros_generalGrafica(rfc As String, inicio As String, fin As String, tipo As String) As DataSet
-        Dim fromDate As Date = Convert.ToDateTime(inicio)
-        Dim ToDate As Date = Convert.ToDateTime(fin)
+        'Dim fromDate As Date = Convert.ToDateTime(inicio)
+        'Dim ToDate As Date = Convert.ToDateTime(fin)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
 
         query = " Declare @facturas as  TABLE  "
         query += "( "
@@ -1282,8 +1309,8 @@ Public Class global_exec
         query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where  c.rfc= '" + rfc + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
         query += " Union all "
@@ -1309,8 +1336,8 @@ Public Class global_exec
         query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where c.rfc= '" + rfc + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
         query += " Declare @ingreso as  money "
@@ -1320,8 +1347,8 @@ Public Class global_exec
         query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where  c.rfc= '" + rfc + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
 
@@ -1378,8 +1405,22 @@ Public Class global_exec
     End Function
 
     Public Function serviciosfinancieros_detallesTabla(rfc As String, inicio As String, fin As String, clave As String, tipo As String) As DataSet
-        Dim fromDate As Date = Convert.ToDateTime(inicio)
-        Dim ToDate As Date = Convert.ToDateTime(fin)
+        'Dim fromDate As Date = Convert.ToDateTime(inicio)
+        'Dim ToDate As Date = Convert.ToDateTime(fin)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
 
         query = " Declare @facturas As  TABLE  "
         query += "( "
@@ -1433,8 +1474,8 @@ Public Class global_exec
             query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
             query += " where  c.rfc= '" + rfc + "'"
             query += " and con.claveProductoServicio='" + clave + "'"
-            query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-            query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+            query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+            query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
             query += " and fact.[Status]='VIGENTE'"
 
             query += " Union all "
@@ -1466,8 +1507,8 @@ Public Class global_exec
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where c.rfc= '" + rfc + "'"
         query += " and con.claveProductoServicio='" + clave + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
         query += " select  "
@@ -1502,8 +1543,22 @@ Public Class global_exec
     End Function
 
     Public Function serviciosfinancieros_detallesGrafica(rfc As String, inicio As String, fin As String, clave As String, tipo As String) As DataSet
-        Dim fromDate As Date = Convert.ToDateTime(inicio)
-        Dim ToDate As Date = Convert.ToDateTime(fin)
+        'Dim fromDate As Date = Convert.ToDateTime(inicio)
+        'Dim ToDate As Date = Convert.ToDateTime(fin)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
 
         query = " Declare @facturas as  TABLE  "
         query += "( "
@@ -1555,8 +1610,8 @@ Public Class global_exec
             query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
             query += " where  c.rfc= '" + rfc + "'"
             query += " and con.claveProductoServicio='" + clave + "'"
-            query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-            query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+            query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+            query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
             query += " and fact.[Status]='VIGENTE'"
 
             query += " Union all "
@@ -1587,8 +1642,8 @@ Public Class global_exec
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where  c.rfc= '" + rfc + "'"
         query += " and con.claveProductoServicio='" + clave + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
         query += " select  "
@@ -1604,8 +1659,22 @@ Public Class global_exec
     End Function
 
     Public Function serviciosfinancieros_GraficaPorcentajeIngreso(rfc As String, inicio As String, fin As String, clave As String, tipo As String) As DataSet
-        Dim fromDate As Date = Convert.ToDateTime(inicio)
-        Dim ToDate As Date = Convert.ToDateTime(fin)
+        'Dim fromDate As Date = Convert.ToDateTime(inicio)
+        'Dim ToDate As Date = Convert.ToDateTime(fin)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
 
         query = " Declare @facturas as  TABLE  "
         query += "( "
@@ -1657,8 +1726,8 @@ Public Class global_exec
             query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
             query += " where  c.rfc= '" + rfc + "'"
             query += " and con.claveProductoServicio='" + clave + "'"
-            query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-            query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+            query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+            query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
             query += " and fact.[Status]='VIGENTE'"
 
             query += " Union all "
@@ -1689,8 +1758,8 @@ Public Class global_exec
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where  c.rfc= '" + rfc + "'"
         query += " and con.claveProductoServicio='" + clave + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
         query += " select  "
@@ -1706,8 +1775,8 @@ Public Class global_exec
         query += "           inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
         query += "           inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += "           where  c.rfc= '" + rfc + "'"
-        query += "           and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += "           and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += "           and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += "           and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += "           and fact.[Status]='VIGENTE'"
         query += " 		  group by cast(year(fact.fecha) as varchar) + '/' + cast ( month(fact.fecha) as varchar) "
         query += " ) t "
@@ -1723,8 +1792,22 @@ Public Class global_exec
     End Function
 
     Public Function serviciosfinancieros_detallesGraficaEmisor(rfc As String, inicio As String, fin As String, clave As String, tipo As String) As DataSet
-        Dim fromDate As Date = Convert.ToDateTime(inicio)
-        Dim ToDate As Date = Convert.ToDateTime(fin)
+        'Dim fromDate As Date = Convert.ToDateTime(inicio)
+        'Dim ToDate As Date = Convert.ToDateTime(fin)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
 
         query = " Declare @facturas as  TABLE  "
         query += "( "
@@ -1776,8 +1859,8 @@ Public Class global_exec
             query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
             query += " where  c.rfc= '" + rfc + "'"
             query += " and con.claveProductoServicio='" + clave + "'"
-            query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-            query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+            query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+            query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
             query += " and fact.[Status]='VIGENTE'"
             query += " Union all "
 
@@ -1809,8 +1892,8 @@ Public Class global_exec
         query += " inner Join facturalo_conceptos con On con.uuid = fact.uuid and con.rfc_cliente = fact.rfc_cliente"
         query += " where  c.rfc= '" + rfc + "'"
         query += " and con.claveProductoServicio='" + clave + "'"
-        query += " and cast(fact.fecha as date) >= cast('" + fromDate + "' as date)"
-        query += " and cast(fact.fecha as date) <= cast('" + ToDate + "' as date)  "
+        query += " and cast(fact.fecha as date) >= cast('" + fromDateSql + "' as date)"
+        query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
         query += " select  "
