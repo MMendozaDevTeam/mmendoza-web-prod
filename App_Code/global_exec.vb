@@ -1213,6 +1213,12 @@ Public Class global_exec
         query += " and cast(fact.fecha as date) <= cast('" + toDateSql + "' as date)  "
         query += " and fact.[Status]='VIGENTE'"
 
+        If tipo = "Egreso" Then
+            query += " And fact.[movimiento] = 'Egreso'"
+        Else
+            query += " And fact.[movimiento] = 'Ingreso'"
+        End If
+
 
         query += " Declare @resumen as  TABLE   "
         query += " ( "
