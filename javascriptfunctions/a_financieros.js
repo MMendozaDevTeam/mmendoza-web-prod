@@ -18,6 +18,8 @@ $(document).ready(function () {
 
     checkPageAccess("clientes")
     id_user = obtenerValorParametro('id');
+    rfc = getClienteGeralInfo();
+    
 
     var today = new Date().toISOString().split('T')[0];
     $("#tbx_from").attr("max", today);
@@ -31,8 +33,8 @@ $(document).ready(function () {
     var firstDayStr = firstDay.toISOString().split('T')[0];
     fromDate = firstDayStr
 
-    console.log(fromDate)
-    console.log(toDate)
+    //console.log(fromDate)
+    //console.log(toDate)
     getDashboardMainData()
 });
 
@@ -62,13 +64,14 @@ function getDashboardMainData() {
             showLoading();
         },
         success: function (data) {
-            console.log(data)
+            //console.log(data)
             renderHeaders(data.Table)
             renderGraficaResumenFinanciero(data.Table1)
             renderGraficaIngresos(data.Table2)
             renderGraficaGastos(data.Table3)
             rederGraficaEmpresasGastos(data.Table4)
             rederGraficaEmpresasIngresos(data.Table5)
+            cargarListaDeClientes();
             
         },
         complete: function () {
@@ -373,4 +376,95 @@ function rederGraficaEmpresasIngresos(data) {
         }]
     });
 
+}
+
+function cargarListaDeClientes() {
+
+    let tipo = document.getElementById("tipo").value// Selector tipo (ingreso/egreso))
+    var fechainicio = $('#tbx_from').val(); 
+    var fechafin = $('#tbx_to').val(); 
+             
+    var postData = new FormData();
+    postData.append("method", "serviciosfinancieros_generalCliente")
+    postData.append("rfc", rfc)
+    postData.append("inicio", fechainicio)
+    postData.append("fin", fechafin)    
+    postData.append("tipo", tipo )
+
+    $.ajax({
+        type: "POST",
+        data: postData,
+        processData: false,
+        contentType: false,
+        url: "/controllers/configuracion_controller.aspx",
+        beforeSend: function () {
+            showLoading();
+        },
+        success: function (data) {            
+
+            $("#divClientesActivos").html(data);
+
+            $('#tabla_resumen').DataTable({
+                dom: 'Bfrtip',
+                buttons: [
+                    'copy', 'csv', 'excel', 'pdf', 'print'
+                ],
+                order: [[2, "desc"]]
+            });
+            $('.buttons-copy, .buttons-csv, .buttons-print, .buttons-pdf, .buttons-excel').addClass('btn btn-primary m-r-10');
+
+        },
+        complete: function () {
+            hideLoading();
+        },
+        error: function (data) {
+            if (data.status === 401) {
+                logout();
+            }
+            if (data.status === 403) {
+                showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+            }
+        }
+    });
+
+
+    
+}
+
+
+function getClienteGeralInfo() {
+    var postData = new FormData();
+    postData.append("method", "getClienteGeralInfo")
+    postData.append("id_user", id_user)
+    postData.append("userName", userName)
+    postData.append("token", token)
+
+    $.ajax({
+        type: "POST",
+        data: postData,
+        processData: false,
+        contentType: false,
+        url: "/controllers/configuracion_controller.aspx",
+        beforeSend: function () {
+            //showLoading();
+        },
+        success: function (data) {            
+            var datos = JSON.parse(data);
+            datos = datos.Table;
+            rfc = datos[0].rfc
+
+            return rfc
+        },
+        complete: function () {
+            //hideLoading();
+        },
+        error: function (data) {
+            if (data.status === 401) {
+                logout();
+            }
+            if (data.status === 403) {
+                showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+            }
+        }
+    });
 }

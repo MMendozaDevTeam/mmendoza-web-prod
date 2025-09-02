@@ -77,12 +77,11 @@
           margin: 0;
         }
 
-
-    </style>
+</style>
 
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
-    <div class="row bg-title">
+    <div class="row bg-title" style="margin-bottom: 5px;">
     <div class="col-md-12 custom-title-container">
       <h4 class="page-title">Servicios Financieros</h4>
       <div class="control-group custom-controls">
@@ -93,7 +92,7 @@
       </div>
     </div>
   </div>
-    <div class="panel block1" style="padding: 5px">
+    <div class="panel block1" style="padding: 5px; margin-bottom: 5px">
         <div class="row">
             <div class="col-sm-6 col-md-4">
                 <div class="small-box bg-success">
@@ -128,6 +127,32 @@
             </div>            
         </div>
     </div>
+
+
+     <div class="row">
+        <label class="col-sm-1 col-form-label" style="text-align: right; margin-top:4px">Clasificación:</label>
+        <div class="col-sm-11" style="text-align: left;">
+            <select name="tipo" id="tipo" class="form-control">
+                <option value="ingreso">Ingreso</option>
+                <option value="egreso" selected>Egreso</option>
+            </select>
+        </div>
+    </div>
+
+     <div class="row" style="margin-top:5px;">
+     <div class="col-md-12">
+         <div >
+             <div id="divGrafica"></div>
+             <%--<a class="btn btn-primary btn-sm" style="width: 100%;" onclick="actualizar_grafica();"><span class="bold" style="color: white !important; display: none;" id="botongrafica">Actualizar tabla</span></a>--%>
+         </div>
+         <div class="panel block1" style="padding: 20px;">
+             <div class="panel-heading" style="padding: 0px" >Resumen</div>
+             <div id="divClientesActivos" class="table-responsive">
+             </div>
+         </div>
+     </div>
+ </div>
+
     <div class="panel block1" style="padding: 5px;">
         <div id="graficaVentas" style="height: 400px;width: 100%">
         </div>

@@ -110,7 +110,7 @@ function cargarListaDeClientes() {
         contentType: false,
         url: "/controllers/configuracion_controller.aspx",
         beforeSend: function () {
-            //showLoading();
+            showLoading();
         },
         success: function (data) {
             $("#divClientesActivos").html(data);
@@ -126,7 +126,7 @@ function cargarListaDeClientes() {
 
         },
         complete: function () {
-            //hideLoading();
+            hideLoading();
         },
         error: function (data) {
             if (data.status === 401) {
