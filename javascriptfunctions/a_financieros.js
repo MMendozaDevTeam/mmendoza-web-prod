@@ -391,6 +391,7 @@ function cargarListaDeClientes() {
     postData.append("fin", fechafin)    
     postData.append("tipo", tipo)
     postData.append("vista", "admin")
+    postData.append("id_user", id_user)
 
     $.ajax({
         type: "POST",

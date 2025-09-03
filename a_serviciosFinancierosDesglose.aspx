@@ -87,6 +87,6 @@
         </div>
     </div>
 
-    <script src="javascriptfunctions/c_serviciosfinancierosdetalles.js?ver=250620222"></script>
+    <script src="javascriptfunctions/a_serviciosFinancierosDesglose.js?ver=03092025"></script>
 </asp:Content>
 

@@ -1401,7 +1401,7 @@ Public Class html_constructor
         Return htmlDiv
     End Function
 
-    Public Function renderserviciosfinancieros_generalTableCliente(ds As DataSet, rfc As String, vista As String) As String
+    Public Function renderserviciosfinancieros_generalTableCliente(ds As DataSet, rfc As String, vista As String, id_user As String) As String
         Dim htmlDiv As String = ""
 
         htmlDiv += "<table id='tabla_resumen' class='display nowrap table table-hover table-striped' cellspacing='0' width='100%'>"
@@ -1443,7 +1443,7 @@ Public Class html_constructor
             htmlDiv += "        <td>"
 
             If vista = "admin" Then
-                htmlDiv += "<a href='a_serviciosFinancierosDesglose.aspx?c=" + ds.Tables(0).Rows(j)("clave").ToString() + "' class='btn btn-info btn-rounded'>Consultar</a>"
+                htmlDiv += "<a href='a_serviciosFinancierosDesglose.aspx?c=" + ds.Tables(0).Rows(j)("clave").ToString() + "&id=" + id_user + "' class='btn btn-info btn-rounded'>Consultar</a>"
             Else
                 htmlDiv += "<a href='c_serviciosfinancierosdetalles.aspx?c=" + ds.Tables(0).Rows(j)("clave").ToString() + "' class='btn btn-info btn-rounded'>Consultar</a>"
             End If

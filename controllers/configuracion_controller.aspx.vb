@@ -5863,7 +5863,7 @@ Partial Class controllers_configuracion_controller
         If ds.Tables(0).Rows.Count > 0 Then
             Response.ContentEncoding = Encoding.UTF8
             Response.ContentType = "text/html; charset=UTF-8"
-            Response.Write(html.renderserviciosfinancieros_generalTableCliente(ds, rfc, vista))
+            Response.Write(html.renderserviciosfinancieros_generalTableCliente(ds, rfc, vista, id_user))
         Else
             Response.Write(html.errorLabel("No existen información del cliente en este momento"))
         End If
