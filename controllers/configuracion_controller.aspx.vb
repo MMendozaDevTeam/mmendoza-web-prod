@@ -80,6 +80,7 @@ Partial Class controllers_configuracion_controller
     Dim clasificacion As String
     Dim archivo1 As String
     Dim archivo2 As String
+    Dim vista As String
 
     Dim periodo As String
     Dim ingreso As String
@@ -5862,7 +5863,7 @@ Partial Class controllers_configuracion_controller
         If ds.Tables(0).Rows.Count > 0 Then
             Response.ContentEncoding = Encoding.UTF8
             Response.ContentType = "text/html; charset=UTF-8"
-            Response.Write(html.renderserviciosfinancieros_generalTableCliente(ds, rfc))
+            Response.Write(html.renderserviciosfinancieros_generalTableCliente(ds, rfc, vista))
         Else
             Response.Write(html.errorLabel("No existen información del cliente en este momento"))
         End If
@@ -5951,6 +5952,7 @@ Partial Class controllers_configuracion_controller
         hfc = HttpContext.Current.Request.Files
         fechaArchivo = Request("fechaArchivo")
         clasificacion = Request("clasificacion")
+        vista = Request("vista")
 
         periodo = Request("periodo")
         ingreso = Request("ingreso")

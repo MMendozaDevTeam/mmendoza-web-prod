@@ -389,7 +389,8 @@ function cargarListaDeClientes() {
     postData.append("rfc", rfc)
     postData.append("inicio", fechainicio)
     postData.append("fin", fechafin)    
-    postData.append("tipo", tipo )
+    postData.append("tipo", tipo)
+    postData.append("vista", "admin")
 
     $.ajax({
         type: "POST",
@@ -400,7 +401,7 @@ function cargarListaDeClientes() {
         beforeSend: function () {
             showLoading();
         },
-        success: function (data) {            
+        success: function (data) {                        
 
             $("#divClientesActivos").html(data);
 
