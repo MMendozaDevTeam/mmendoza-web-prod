@@ -7,6 +7,7 @@ var tipo = '';
 
 let id_cliente = '';
 let rfc = '';
+let datos_cliente = '';
 
 var dataObj = new Object;
 var periodo = new Array;
@@ -14,36 +15,75 @@ var inversion = new Array;
 var RazonSocialEmisor = new Array;
 var porcentaje = new Array;
 
+//$(document).ready(function () {
+//    console.log("Servicios financieros desglose");
+//    //Categoria
+//    c = obtenerValorParametro('c');
+//    //Id Cliente
+//    id_cliente = obtenerValorParametro('id');
+//    rfc = getClienteGeralInfo();
+//    console.log("RFC: ", rfc);
+
+
+//    id_user = userName;
+//    cl = localStorage.getItem('des');
+
+//    //Pasar estos por la URL tambien
+//    inicio = localStorage.getItem('inicio');
+//    fin = localStorage.getItem('fin');
+//    tipo = localStorage.getItem('tipo');
+
+//    inicio = "01-08-2025";
+//    fin = "31-08-2025";
+//    tipo = "egreso";
+    
+
+    
+
+//    $("#divRFC").html(id_user);
+//    $("#divcliente").html(cl);
+//    $("#divclave").html(c);
+//    $("#divinicio").html(inicio);
+//    $("#divfin").html(fin);
+//    $("#divClasificacion").html(tipo);
+
+
+//    //if ($("#divClasificacion").html() == 'egreso') {
+//    //    mostrar_grafica_porcentaje();
+//    //}
+
+//    consulta();
+//    //mostrar_grafica_detalles();
+//    //mostrar_grafica_detallesEmisor();
+
+//});
+
 $(document).ready(function () {
-    //Categoria
-    c = obtenerValorParametro('c');
-    //Id Cliente
-    id_cliente = obtenerValorParametro('id');
-    rfc = getClienteGeralInfo();
+    (async () => {
+        
+        c = obtenerValorParametro('c');
+        id_cliente = obtenerValorParametro('id');
 
+        datos_cliente = await getClienteGeralInfo();
 
-    id_user = userName;
-    cl = localStorage.getItem('des');
-    inicio = localStorage.getItem('inicio');
-    fin = localStorage.getItem('fin');
-    tipo = localStorage.getItem('tipo');
+        rfc = datos_cliente[0].rfc;
+        nombre_cliente = datos_cliente[0].name;
 
-    $("#divRFC").html(id_user);
-    $("#divcliente").html(cl);
-    $("#divclave").html(c);
-    $("#divinicio").html(inicio);
-    $("#divfin").html(fin);
-    $("#divClasificacion").html(tipo);
+        id_user = userName;
+        cl = localStorage.getItem('des');
+        inicio = "2025-08-01";
+        fin = "2025-08-31";
+        tipo = "egreso";
 
+        $("#divRFC").html(nombre_cliente);
+        $("#divcliente").html(rfc);
+        $("#divclave").html(c);
+        $("#divinicio").html(inicio);
+        $("#divfin").html(fin);
+        $("#divClasificacion").html(tipo);
 
-    //if ($("#divClasificacion").html() == 'egreso') {
-    //    mostrar_grafica_porcentaje();
-    //}
-
-    //consulta();
-    //mostrar_grafica_detalles();
-    //mostrar_grafica_detallesEmisor();
-
+        consulta();
+    })();
 });
 
 
@@ -51,7 +91,7 @@ function consulta() {
 
     var postData = new FormData();
     postData.append("method", "serviciosfinancieros_detallesTabla")
-    postData.append("rfc", id_user)
+    postData.append("rfc", rfc)
     postData.append("inicio", inicio)
     postData.append("fin", fin)
     postData.append("clave", c)
@@ -67,7 +107,7 @@ function consulta() {
         beforeSend: function () {
             //showLoading();
         },
-        success: function (data) {
+        success: function (data) {            
             $("#divClientesActivos").html(data);
 
             $('#tabla_resumen').DataTable({
@@ -413,41 +453,29 @@ function validate_fechaMayorQue(fechaInicial, fechaFinal) {
 //-----------------------------------------------------------------------------------------
 
 
+async function getClienteGeralInfo() {
+    return new Promise(function (resolve, reject) {
+        var postData = new FormData();
+        postData.append("method", "getClienteGeralInfo");
+        postData.append("id_user", id_cliente);
+        postData.append("userName", userName);
+        postData.append("token", token);
 
-function getClienteGeralInfo() {
-    var postData = new FormData();
-    postData.append("method", "getClienteGeralInfo")
-    postData.append("id_user", id_user)
-    postData.append("userName", userName)
-    postData.append("token", token)
-
-    $.ajax({
-        type: "POST",
-        data: postData,
-        processData: false,
-        contentType: false,
-        url: "/controllers/configuracion_controller.aspx",
-        beforeSend: function () {
-            //showLoading();
-        },
-        success: function (data) {
-            var datos = JSON.parse(data);
-            datos = datos.Table;
-            rfc = datos[0].rfc
-
-            return rfc
-        },
-        complete: function () {
-            //hideLoading();
-        },
-        error: function (data) {
-            if (data.status === 401) {
-                logout();
+        $.ajax({
+            type: "POST",
+            data: postData,
+            processData: false,
+            contentType: false,
+            url: "/controllers/configuracion_controller.aspx",
+            success: function (data) {
+                var datos = JSON.parse(data);
+                datos = datos.Table;
+                resolve(datos);
+                //resolve(datos[0].rfc);
+            },
+            error: function (data) {
+                reject(data);
             }
-            if (data.status === 403) {
-                showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
-            }
-        }
+        });
     });
 }
-

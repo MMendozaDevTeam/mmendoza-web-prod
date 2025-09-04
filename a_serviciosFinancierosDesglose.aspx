@@ -1,6 +1,7 @@
-<%@ Page Title="" Language="VB" MasterPageFile="~/MasterPageAdmin.master" AutoEventWireup="false" CodeFile="a_serviciosFinancierosDesglose.aspx.vb" Inherits="a_serviciosFinancierosDesglose" %>
+<%@ Page Title="" Language="VB" MasterPageFile="~/MasterPageAdmin.master" AutoEventWireup="false" CodeFile="a_serviciosFinancierosDesglose.aspx.vb" Inherits="a_serviciosFinancierosDesglose" ResponseEncoding="utf-8"%>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+     <meta charset="UTF-8" />
      <script type="text/javascript" src="js/highcharts/code/highcharts.js"></script>
     <script type="text/javascript" src="js/highcharts/code/modules/data.js"></script>
     <script type="text/javascript" src="js/highcharts/code/modules/series-label.js"></script>
@@ -71,7 +72,7 @@
         <div class="col-md-12">
 
             <div class="panel block1" style="padding: 20px;">
-                <div style="padding: 15px; margin: 5px; ">
+               <%-- <div style="padding: 15px; margin: 5px; ">
                     <div id="divGrafica"></div>
                 </div>
                 <div style="padding: 15px; margin: 5px; ">
@@ -79,7 +80,7 @@
                 </div>
                 <div style="padding: 15px; margin: 5px; ">
                     <div id="divGraficaEmisor"></div>
-                </div>
+                </div>--%>
                 <div class="panel-heading"style="padding: 20px;">Resumen</div>
                 <div id="divClientesActivos" class="table-responsive">
                 </div>
