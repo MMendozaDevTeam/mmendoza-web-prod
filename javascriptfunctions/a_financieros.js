@@ -409,7 +409,29 @@ function cargarListaDeClientes() {
             $('#tabla_resumen').DataTable({
                 dom: 'Bfrtip',
                 buttons: [
-                    'copy', 'csv', 'excel', 'pdf', 'print'
+                    {
+                        extend: 'copy',
+                        text: 'Copiar'
+                    },
+                    {
+                        extend: 'csv',
+                        text: 'CSV',
+                        filename: 'Reporte_Claves'
+                    },
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        filename: 'Reporte_Claves'
+                    },
+                    {
+                        extend: 'pdf',
+                        text: 'PDF',
+                        filename: 'Reporte_Claves'
+                    },
+                    {
+                        extend: 'print',
+                        text: 'Imprimir'
+                    }
                 ],
                 order: [[2, "desc"]]
             });

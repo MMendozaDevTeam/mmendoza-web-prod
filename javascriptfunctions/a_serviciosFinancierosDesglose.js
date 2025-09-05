@@ -3,11 +3,11 @@ var inicio = '';
 var fin = '';
 var c = '';
 var cl = '';
-var tipo = '';
 
 let id_cliente = '';
 let rfc = '';
 let datos_cliente = '';
+let tipo = '';  
 
 var dataObj = new Object;
 var periodo = new Array;
@@ -63,6 +63,9 @@ $(document).ready(function () {
         
         c = obtenerValorParametro('c');
         id_cliente = obtenerValorParametro('id');
+        tipo = obtenerValorParametro('tipo');
+        inicio = obtenerValorParametro('inicio');
+        fin = obtenerValorParametro('fin');
 
         datos_cliente = await getClienteGeralInfo();
 
@@ -70,10 +73,7 @@ $(document).ready(function () {
         nombre_cliente = datos_cliente[0].name;
 
         id_user = userName;
-        cl = localStorage.getItem('des');
-        inicio = "2025-08-01";
-        fin = "2025-08-31";
-        tipo = "egreso";
+        cl = localStorage.getItem('des');   
 
         $("#divRFC").html(nombre_cliente);
         $("#divcliente").html(rfc);
@@ -113,7 +113,29 @@ function consulta() {
             $('#tabla_resumen').DataTable({
                 dom: 'Bfrtip',
                 buttons: [
-                    'copy', 'csv', 'excel', 'pdf', 'print'
+                    {
+                        extend: 'copy',
+                        text: 'Copiar'
+                    },
+                    {
+                        extend: 'csv',
+                        text: 'CSV',
+                        filename: 'Reporte_Facturas'
+                    },
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        filename: 'Reporte_Facturas'
+                    },
+                    {
+                        extend: 'pdf',
+                        text: 'PDF',
+                        filename: 'Reporte_Facturas'
+                    },
+                    {
+                        extend: 'print',
+                        text: 'Imprimir'
+                    }
                 ],
                 order: [[2, "desc"]]
             });

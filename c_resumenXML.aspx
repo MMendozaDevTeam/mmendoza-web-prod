@@ -28,12 +28,12 @@
                     <div class="col-md-4"><div id="morris-donut-chart" style="height: 150px; padding-top: 15px;"></div></div>
                     <div class="col-md-4">
 
-                        <div class="form-group">
+                        <%--<div class="form-group">
                         <label class="col-md-12">Ingreso</label>
                         <div class="col-md-12">
                             <input id="tbx_ingreso" type="number" class="form-control" value="" onchange="ingreso()">
                         </div>
-                    </div>
+                    </div>--%>
 
                     </div>
                 </div>
