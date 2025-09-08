@@ -45,6 +45,9 @@ function cargarReporteXML() {
         processData: false,
         contentType: false,
         url: "/controllers/configuracion_controller.aspx",
+        beforeSend: function () {
+            showLoading();
+        },
         success: function (data) {
             $("#divXMLActivos").html(data);
 
@@ -69,8 +72,6 @@ function cargarReporteXML() {
             var input_i_retISR = parseFloat(document.getElementById('input_i_retISR').value) || 0;
             var input_i_retIVA = parseFloat(document.getElementById('input_i_retIVA').value) || 0;
             var input_i_Subtotal = parseFloat(document.getElementById('input_i_Subtotal').value) || 0;
-            // ...
-
 
             //document.getElementById('tbx_ingreso').value = document.getElementById('Ingreso_bancario').value;
 
@@ -151,6 +152,9 @@ function cargarReporteXML() {
                 colors: ['#58FA58', '#f33155']
             });
 
+        }
+        ,complete: function () {
+            hideLoading();
         }
     });
 }
