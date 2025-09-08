@@ -945,6 +945,7 @@ Public Class global_exec
         mes = vectorconsulta(0)
         anio = vectorconsulta(1)
 
+        'Totales Ingreso
         query = " Select "
         query += " Month(fact.fecha) As Mes"
         query += " ,year(fact.fecha) as [Año]"
@@ -962,13 +963,13 @@ Public Class global_exec
         query += " and month(fact.fecha) =  " + mes
         query += " and year(fact.fecha) =  " + anio
         query += " and fact.[Status]='VIGENTE'"
+        query += "and fact.Movimiento = 'Egreso'"
         query += " Group by "
         query += " Month(fact.fecha)"
         query += " ,year(fact.fecha) "
-        query += " ,fact.Movimiento "  'VERIFICAR
+        query += " ,fact.Movimiento "
 
-
-
+        'Totales Egreso
         query += " Select "
         query += " Month(fact.fecha) As Mes"
         query += " ,year(fact.fecha) as [Año]"
@@ -986,11 +987,13 @@ Public Class global_exec
         query += " and month(fact.fecha) =  " + mes
         query += " and year(fact.fecha) =  " + anio
         query += " and fact.[Status]='VIGENTE'"
+        query += "and fact.Movimiento = 'Ingreso'"
         query += " Group by "
         query += " Month(fact.fecha)"
         query += " ,year(fact.fecha)"
-        query += " ,fact.Movimiento "  'VERIFICAR
+        query += " ,fact.Movimiento "
 
+        ' CFDIs 
         query += " Select "
         query += " fact.uuid"
         query += " ,fact.fecha"
@@ -1014,33 +1017,6 @@ Public Class global_exec
         query += " and month(fact.fecha) =  " + mes
         query += " and year(fact.fecha) =  " + anio
         query += " and fact.[Status]='VIGENTE'"
-
-        query += " Union all"
-
-        query += " Select "
-        query += " fact.uuid"
-        query += " ,fact.fecha"
-        query += " ,fact.RFC_emisor as emisor"
-        query += " ,fact.RFC_receptor as receptor"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) as iva8"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) as iva16"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladado) as totaltrasladados"
-        query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoISR) as retISR"
-        query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoIVA) as retIVA"
-        query += " ,CONVERT(decimal(18,2),fact.totalretenidos) as totalretenidos"
-        query += " ,CONVERT(decimal(18,2),fact.subtotal) as subtotal"
-        query += " ,CONVERT(decimal(18,2),fact.total) as total"
-        query += " ,fact.Moneda"
-        query += " ,CONVERT(decimal(18,2),fact.descuento) as Descuento"
-        query += " ,fact.Movimiento as Clasificacion"
-        query += " ,fact.TipoComprobante as [Tipo de comprobante]"
-        query += " From tb_clientes c"
-        query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
-        query += " where  c.rfc= '" + userName + "'"
-        query += " and month(fact.fecha) =  " + mes
-        query += " and year(fact.fecha) =  " + anio
-        query += " and fact.[Status]='VIGENTE'"
-        query += "; "
 
         'INGRESO MANUAL
         query += " Select  CONVERT(decimal(18,2),i.ingreso) as ingreso from tb_clientes_xml_ingreso i"
@@ -1051,6 +1027,7 @@ Public Class global_exec
         db.ExecuteQuery(query)
         Return db.dataSet
     End Function
+
 
     Public Function SelectXML_cliente(userName As String) As DataSet
 
