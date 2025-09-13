@@ -1806,6 +1806,7 @@ Partial Class controllers_configuracion_controller
 
     Private Sub cargarReporteXML_cliente()
         ds = exec.cargarReporteXML_cliente(userName, periodo)
+
         If ds.Tables(2).Rows.Count > 0 Then
             Response.Write(html.renderXMLTable(ds))
         Else

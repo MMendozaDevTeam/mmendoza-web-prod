@@ -937,120 +937,320 @@ Public Class global_exec
 
     Public Function cargarReporteXML_cliente(userName As String, periodo As String) As DataSet
 
+        ' Separar periodo en mes y año
+        Dim vectorconsulta() As String = periodo.Split("-")
+        Dim mes As String = vectorconsulta(0)
+        Dim anio As String = vectorconsulta(1)
 
-        Dim vectorconsulta() As String
-        vectorconsulta = periodo.Split("-")
+        Dim query As String = ""
 
-        Dim mes, anio As String
-        mes = vectorconsulta(0)
-        anio = vectorconsulta(1)
+        ' 1) Tabla temporal 
+        query += "IF OBJECT_ID('tempdb..#CFDI') IS NOT NULL DROP TABLE #CFDI; "
+        query += "SELECT "
+        query += "    fact.uuid,"
+        query += "    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,"
+        query += "    fact.RFC_emisor,"
+        query += "    fact.RFC_receptor,"
+        query += "    CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) AS iva8,"
+        query += "    CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) AS iva16,"
+        query += "    CONVERT(decimal(18,2),fact.TotalTrasladado) AS totaltrasladados,"
+        query += "    CONVERT(decimal(18,2),fact.TotalRetenidoISR) AS retISR,"
+        query += "    CONVERT(decimal(18,2),fact.TotalRetenidoIVA) AS retIVA,"
+        query += "    CONVERT(decimal(18,2),fact.totalretenidos) AS totalretenidos,"
+        query += "    CONVERT(decimal(18,2),fact.subtotal) AS subtotal,"
+        query += "    CONVERT(decimal(18,2),fact.total) AS total,"
+        query += "    fact.Moneda,"
+        query += "    CONVERT(decimal(18,2),fact.descuento) AS Descuento,"
+        query += "    fact.Movimiento,"
+        query += "    fact.TipoComprobante,"
+        query += "    c.rfc"
+        query += " INTO #CFDI"
+        query += " FROM tb_clientes c"
+        query += " INNER JOIN facturalo_cfdis fact ON fact.rfc_cliente = c.rfc"
+        query += " WHERE fact.[Status] = 'VIGENTE' AND c.rfc = '" & userName & "';"
 
-        query = " Select "
-        query += " Month(fact.fecha) As Mes"
-        query += " ,year(fact.fecha) as [Año]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladadoIVA)) as [iva]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoISR)) as [retISR]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoIVA)) as [retIVA]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladado)) as [Trasladados]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.totalretenidos)) as [Retenidos]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.subtotal))  as [Subtotal]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.total)) as [Total]"
-        query += " ,fact.Movimiento as Clasificacion"
-        query += " From tb_clientes c"
-        query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
-        query += " where  c.rfc= '" + userName + "'"
-        query += " and month(fact.fecha) =  " + mes
-        query += " and year(fact.fecha) =  " + anio
-        query += " and fact.[Status]='VIGENTE'"
-        query += " Group by "
-        query += " Month(fact.fecha)"
-        query += " ,year(fact.fecha) "
-        query += " ,fact.Movimiento "  'VERIFICAR
+        ' 2) Totales EGRESO
+        query += " SELECT "
+        query += "    MONTH(fecha_local) AS Mes,"
+        query += "    YEAR(fecha_local) AS [Año],"
+        query += "    CONVERT(decimal(18,2),SUM(iva8)) AS iva8,"
+        query += "    CONVERT(decimal(18,2),SUM(iva16)) AS iva16,"
+        query += "    CONVERT(decimal(18,2),SUM(iva8 + iva16)) AS iva,"
+        query += "    CONVERT(decimal(18,2),SUM(totaltrasladados)) AS TotalTrasladados,"
+        query += "    CONVERT(decimal(18,2),SUM(retISR)) AS retISR,"
+        query += "    CONVERT(decimal(18,2),SUM(retIVA)) AS retIVA,"
+        query += "    CONVERT(decimal(18,2),SUM(totalretenidos)) AS TotalRetenidos,"
+        query += "    CONVERT(decimal(18,2),SUM(subtotal)) AS Subtotal,"
+        query += "    CONVERT(decimal(18,2),SUM(total)) AS Total,"
+        query += "    Movimiento AS Clasificacion"
+        query += " FROM #CFDI"
+        query += " WHERE MONTH(fecha_local) = " & mes
+        query += "   AND YEAR(fecha_local) = " & anio
+        query += "   AND Movimiento = 'Egreso'"
+        query += " GROUP BY MONTH(fecha_local), YEAR(fecha_local), Movimiento;"
 
+        ' 3) Totales INGRESO 
+        query += " SELECT "
+        query += "    MONTH(fecha_local) AS Mes,"
+        query += "    YEAR(fecha_local) AS [Año],"
+        query += "    CONVERT(decimal(18,2),SUM(iva8)) AS iva8,"
+        query += "    CONVERT(decimal(18,2),SUM(iva16)) AS iva16,"
+        query += "    CONVERT(decimal(18,2),SUM(iva8 + iva16)) AS iva,"
+        query += "    CONVERT(decimal(18,2),SUM(totaltrasladados)) AS TotalTrasladados,"
+        query += "    CONVERT(decimal(18,2),SUM(retISR)) AS retISR,"
+        query += "    CONVERT(decimal(18,2),SUM(retIVA)) AS retIVA,"
+        query += "    CONVERT(decimal(18,2),SUM(totalretenidos)) AS TotalRetenidos,"
+        query += "    CONVERT(decimal(18,2),SUM(subtotal)) AS Subtotal,"
+        query += "    CONVERT(decimal(18,2),SUM(total)) AS Total,"
+        query += "    Movimiento AS Clasificacion"
+        query += " FROM #CFDI"
+        query += " WHERE MONTH(fecha_local) = " & mes
+        query += "   AND YEAR(fecha_local) = " & anio
+        query += "   AND Movimiento = 'Ingreso'"
+        query += " GROUP BY MONTH(fecha_local), YEAR(fecha_local), Movimiento;"
 
+        ' 4) CFDIs detallados
+        query += " SELECT "
+        query += "    uuid,"
+        query += "    fecha_local AS fecha,"
+        query += "    RFC_emisor AS emisor,"
+        query += "    RFC_receptor AS receptor,"
+        query += "    iva8,"
+        query += "    iva16,"
+        query += "    totaltrasladados,"
+        query += "    retISR,"
+        query += "    retIVA,"
+        query += "    totalretenidos,"
+        query += "    subtotal,"
+        query += "    total,"
+        query += "    Moneda,"
+        query += "    Descuento,"
+        query += "    Movimiento AS Clasificacion,"
+        query += "    TipoComprobante AS [Tipo de comprobante]"
+        query += " FROM #CFDI"
+        query += " WHERE MONTH(fecha_local) = " & mes
+        query += "   AND YEAR(fecha_local) = " & anio
+        query += " ORDER BY fecha_local ASC;"
 
-        query += " Select "
-        query += " Month(fact.fecha) As Mes"
-        query += " ,year(fact.fecha) as [Año]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladadoIVA)) as [iva]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoISR)) as [retISR]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoIVA)) as [retIVA]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladado)) as [Trasladados]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.totalretenidos)) as [Retenidos]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.subtotal))  as [Subtotal]"
-        query += " ,CONVERT(decimal(18,2),sum(fact.total)) as [Total]"
-        query += " ,fact.Movimiento as Clasificacion"
-        query += " From tb_clientes c"
-        query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
-        query += " where  c.rfc= '" + userName + "'"
-        query += " and month(fact.fecha) =  " + mes
-        query += " and year(fact.fecha) =  " + anio
-        query += " and fact.[Status]='VIGENTE'"
-        query += " Group by "
-        query += " Month(fact.fecha)"
-        query += " ,year(fact.fecha)"
-        query += " ,fact.Movimiento "  'VERIFICAR
+        ' 5) Ingresos manuales 'No implementado
+        query += " SELECT "
+        query += "    CONVERT(decimal(18,2),i.ingreso) AS ingreso"
+        query += " FROM tb_clientes_xml_ingreso i"
+        query += " INNER JOIN tb_clientes c ON c.id = i.id_cliente"
+        query += " WHERE c.rfc = '" & userName & "'"
+        query += "   AND i.mes = " & mes
+        query += "   AND i.anio = " & anio & ";"
 
-        query += " Select "
-        query += " fact.uuid"
-        query += " ,fact.fecha"
-        query += " ,fact.RFC_emisor as emisor"
-        query += " ,fact.RFC_receptor as receptor"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) as iva8"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) as iva16"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladado) as totaltrasladados"
-        query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoISR) as retISR"
-        query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoIVA) as retIVA"
-        query += " ,CONVERT(decimal(18,2),fact.totalretenidos) as totalretenidos"
-        query += " ,CONVERT(decimal(18,2),fact.subtotal) as subtotal"
-        query += " ,CONVERT(decimal(18,2),fact.total) as total"
-        query += " ,fact.Moneda"
-        query += " ,CONVERT(decimal(18,2),fact.descuento) as Descuento"
-        query += " ,fact.Movimiento as Clasificacion"
-        query += " ,fact.TipoComprobante as [Tipo de comprobante]"
-        query += " From tb_clientes c"
-        query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
-        query += " where  c.rfc= '" + userName + "'"
-        query += " and month(fact.fecha) =  " + mes
-        query += " and year(fact.fecha) =  " + anio
-        query += " and fact.[Status]='VIGENTE'"
-
-        query += " Union all"
-
-        query += " Select "
-        query += " fact.uuid"
-        query += " ,fact.fecha"
-        query += " ,fact.RFC_emisor as emisor"
-        query += " ,fact.RFC_receptor as receptor"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) as iva8"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) as iva16"
-        query += " ,CONVERT(decimal(18,2),fact.TotalTrasladado) as totaltrasladados"
-        query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoISR) as retISR"
-        query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoIVA) as retIVA"
-        query += " ,CONVERT(decimal(18,2),fact.totalretenidos) as totalretenidos"
-        query += " ,CONVERT(decimal(18,2),fact.subtotal) as subtotal"
-        query += " ,CONVERT(decimal(18,2),fact.total) as total"
-        query += " ,fact.Moneda"
-        query += " ,CONVERT(decimal(18,2),fact.descuento) as Descuento"
-        query += " ,fact.Movimiento as Clasificacion"
-        query += " ,fact.TipoComprobante as [Tipo de comprobante]"
-        query += " From tb_clientes c"
-        query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
-        query += " where  c.rfc= '" + userName + "'"
-        query += " and month(fact.fecha) =  " + mes
-        query += " and year(fact.fecha) =  " + anio
-        query += " and fact.[Status]='VIGENTE'"
-        query += "; "
-
-        'INGRESO MANUAL
-        query += " Select  CONVERT(decimal(18,2),i.ingreso) as ingreso from tb_clientes_xml_ingreso i"
-        query += " inner Join tb_clientes c on  c.id = i.id_cliente "
-        query += " where c.rfc = '" + userName + "'  and i.mes= " + mes + "  and i.anio= " + anio
-
-
+        ' Ejecutar consulta
         db.ExecuteQuery(query)
         Return db.dataSet
+
     End Function
+
+
+    'Public Function cargarReporteXML_cliente(userName As String, periodo As String) As DataSet
+
+    '    ' Separar periodo en mes y año
+    '    Dim vectorconsulta() As String = periodo.Split("-")
+    '    Dim mes As String = vectorconsulta(0)
+    '    Dim anio As String = vectorconsulta(1)
+
+    '    Dim query As String = ""
+
+    '    ' 1) Creamos tabla temporal con fechas convertidas a hora local
+    '    query += "IF OBJECT_ID('tempdb..#CFDI') IS NOT NULL DROP TABLE #CFDI; "
+    '    query += "SELECT "
+    '    query += "    fact.uuid,"
+    '    query += "    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,"
+    '    query += "    fact.RFC_emisor,"
+    '    query += "    fact.RFC_receptor,"
+    '    query += "    CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) AS iva8,"
+    '    query += "    CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) AS iva16,"
+    '    query += "    CONVERT(decimal(18,2),fact.TotalTrasladado) AS totaltrasladados,"
+    '    query += "    CONVERT(decimal(18,2),fact.TotalRetenidoISR) AS retISR,"
+    '    query += "    CONVERT(decimal(18,2),fact.TotalRetenidoIVA) AS retIVA,"
+    '    query += "    CONVERT(decimal(18,2),fact.totalretenidos) AS totalretenidos,"
+    '    query += "    CONVERT(decimal(18,2),fact.subtotal) AS subtotal,"
+    '    query += "    CONVERT(decimal(18,2),fact.total) AS total,"
+    '    query += "    fact.Moneda,"
+    '    query += "    CONVERT(decimal(18,2),fact.descuento) AS Descuento,"
+    '    query += "    fact.Movimiento,"
+    '    query += "    fact.TipoComprobante,"
+    '    query += "    c.rfc"
+    '    query += " INTO #CFDI"
+    '    query += " FROM tb_clientes c"
+    '    query += " INNER JOIN facturalo_cfdis fact ON fact.rfc_cliente = c.rfc"
+    '    query += " WHERE fact.[Status] = 'VIGENTE' AND c.rfc = '" & userName & "';"
+
+    '    ' 2) Totales EGRESO
+    '    query += " SELECT "
+    '    query += "    MONTH(fecha_local) AS Mes,"
+    '    query += "    YEAR(fecha_local) AS [Año],"
+    '    query += "    CONVERT(decimal(18,2),SUM(totaltrasladados - iva8 - iva16)) AS iva,"
+    '    query += "    CONVERT(decimal(18,2),SUM(retISR)) AS retISR,"
+    '    query += "    CONVERT(decimal(18,2),SUM(retIVA)) AS retIVA,"
+    '    query += "    CONVERT(decimal(18,2),SUM(totaltrasladados)) AS Trasladados,"
+    '    query += "    CONVERT(decimal(18,2),SUM(totalretenidos)) AS Retenidos,"
+    '    query += "    CONVERT(decimal(18,2),SUM(subtotal)) AS Subtotal,"
+    '    query += "    CONVERT(decimal(18,2),SUM(total)) AS Total,"
+    '    query += "    Movimiento AS Clasificacion"
+    '    query += " FROM #CFDI"
+    '    query += " WHERE MONTH(fecha_local) = " & mes
+    '    query += "   AND YEAR(fecha_local) = " & anio
+    '    query += "   AND Movimiento = 'Egreso'"
+    '    query += " GROUP BY MONTH(fecha_local), YEAR(fecha_local), Movimiento;"
+
+    '    ' 3) Totales INGRESO
+    '    query += " SELECT "
+    '    query += "    MONTH(fecha_local) AS Mes,"
+    '    query += "    YEAR(fecha_local) AS [Año],"
+    '    query += "    CONVERT(decimal(18,2),SUM(totaltrasladados - iva8 - iva16)) AS iva,"
+    '    query += "    CONVERT(decimal(18,2),SUM(retISR)) AS retISR,"
+    '    query += "    CONVERT(decimal(18,2),SUM(retIVA)) AS retIVA,"
+    '    query += "    CONVERT(decimal(18,2),SUM(totaltrasladados)) AS Trasladados,"
+    '    query += "    CONVERT(decimal(18,2),SUM(totalretenidos)) AS Retenidos,"
+    '    query += "    CONVERT(decimal(18,2),SUM(subtotal)) AS Subtotal,"
+    '    query += "    CONVERT(decimal(18,2),SUM(total)) AS Total,"
+    '    query += "    Movimiento AS Clasificacion"
+    '    query += " FROM #CFDI"
+    '    query += " WHERE MONTH(fecha_local) = " & mes
+    '    query += "   AND YEAR(fecha_local) = " & anio
+    '    query += "   AND Movimiento = 'Ingreso'"
+    '    query += " GROUP BY MONTH(fecha_local), YEAR(fecha_local), Movimiento;"
+
+    '    ' 4) CFDIs detallados
+    '    query += " SELECT "
+    '    query += "    uuid,"
+    '    query += "    fecha_local AS fecha,"
+    '    query += "    RFC_emisor AS emisor,"
+    '    query += "    RFC_receptor AS receptor,"
+    '    query += "    iva8,"
+    '    query += "    iva16,"
+    '    query += "    totaltrasladados,"
+    '    query += "    retISR,"
+    '    query += "    retIVA,"
+    '    query += "    totalretenidos,"
+    '    query += "    subtotal,"
+    '    query += "    total,"
+    '    query += "    Moneda,"
+    '    query += "    Descuento,"
+    '    query += "    Movimiento AS Clasificacion,"
+    '    query += "    TipoComprobante AS [Tipo de comprobante]"
+    '    query += " FROM #CFDI"
+    '    query += " WHERE MONTH(fecha_local) = " & mes
+    '    query += "   AND YEAR(fecha_local) = " & anio
+    '    query += " ORDER BY fecha_local ASC;"
+
+    '    ' 5) Ingresos manuales
+    '    query += " SELECT "
+    '    query += "    CONVERT(decimal(18,2),i.ingreso) AS ingreso"
+    '    query += " FROM tb_clientes_xml_ingreso i"
+    '    query += " INNER JOIN tb_clientes c ON c.id = i.id_cliente"
+    '    query += " WHERE c.rfc = '" & userName & "'"
+    '    query += "   AND i.mes = " & mes
+    '    query += "   AND i.anio = " & anio & ";"
+
+    '    ' Ejecutar consulta
+    '    db.ExecuteQuery(query)
+    '    Return db.dataSet
+
+    'End Function
+
+
+
+    'Public Function cargarReporteXML_cliente(userName As String, periodo As String) As DataSet
+
+
+    '    Dim vectorconsulta() As String
+    '    vectorconsulta = periodo.Split("-")
+
+    '    Dim mes, anio As String
+    '    mes = vectorconsulta(0)
+    '    anio = vectorconsulta(1)
+
+    '    'Totales Ingreso
+    '    query = " Select "
+    '    query += " Month(fact.fecha) As Mes"
+    '    query += " ,year(fact.fecha) as [Año]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladadoIVA)) as [iva]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoISR)) as [retISR]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoIVA)) as [retIVA]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladado)) as [Trasladados]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.totalretenidos)) as [Retenidos]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.subtotal))  as [Subtotal]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.total)) as [Total]"
+    '    query += " ,fact.Movimiento as Clasificacion"
+    '    query += " From tb_clientes c"
+    '    query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
+    '    query += " where  c.rfc= '" + userName + "'"
+    '    query += " and month(fact.fecha) =  " + mes
+    '    query += " and year(fact.fecha) =  " + anio
+    '    query += " and fact.[Status]='VIGENTE'"
+    '    query += "and fact.Movimiento = 'Egreso'"
+    '    query += " Group by "
+    '    query += " Month(fact.fecha)"
+    '    query += " ,year(fact.fecha) "
+    '    query += " ,fact.Movimiento "
+
+    '    'Totales Egreso
+    '    query += " Select "
+    '    query += " Month(fact.fecha) As Mes"
+    '    query += " ,year(fact.fecha) as [Año]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladadoIVA)) as [iva]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoISR)) as [retISR]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalRetenidoIVA)) as [retIVA]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.TotalTrasladado)) as [Trasladados]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.totalretenidos)) as [Retenidos]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.subtotal))  as [Subtotal]"
+    '    query += " ,CONVERT(decimal(18,2),sum(fact.total)) as [Total]"
+    '    query += " ,fact.Movimiento as Clasificacion"
+    '    query += " From tb_clientes c"
+    '    query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
+    '    query += " where  c.rfc= '" + userName + "'"
+    '    query += " and month(fact.fecha) =  " + mes
+    '    query += " and year(fact.fecha) =  " + anio
+    '    query += " and fact.[Status]='VIGENTE'"
+    '    query += "and fact.Movimiento = 'Ingreso'"
+    '    query += " Group by "
+    '    query += " Month(fact.fecha)"
+    '    query += " ,year(fact.fecha)"
+    '    query += " ,fact.Movimiento "
+
+    '    ' CFDIs 
+    '    query += " Select "
+    '    query += " fact.uuid"
+    '    query += " ,fact.fecha"
+    '    query += " ,fact.RFC_emisor as emisor"
+    '    query += " ,fact.RFC_receptor as receptor"
+    '    query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) as iva8"
+    '    query += " ,CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) as iva16"
+    '    query += " ,CONVERT(decimal(18,2),fact.TotalTrasladado) as totaltrasladados"
+    '    query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoISR) as retISR"
+    '    query += " ,CONVERT(decimal(18,2),fact.TotalRetenidoIVA) as retIVA"
+    '    query += " ,CONVERT(decimal(18,2),fact.totalretenidos) as totalretenidos"
+    '    query += " ,CONVERT(decimal(18,2),fact.subtotal) as subtotal"
+    '    query += " ,CONVERT(decimal(18,2),fact.total) as total"
+    '    query += " ,fact.Moneda"
+    '    query += " ,CONVERT(decimal(18,2),fact.descuento) as Descuento"
+    '    query += " ,fact.Movimiento as Clasificacion"
+    '    query += " ,fact.TipoComprobante as [Tipo de comprobante]"
+    '    query += " From tb_clientes c"
+    '    query += " inner Join facturalo_cfdis fact On fact.rfc_cliente = c.rfc"
+    '    query += " where  c.rfc= '" + userName + "'"
+    '    query += " and month(fact.fecha) =  " + mes
+    '    query += " and year(fact.fecha) =  " + anio
+    '    query += " and fact.[Status]='VIGENTE'"
+
+    '    'INGRESO MANUAL
+    '    query += " Select  CONVERT(decimal(18,2),i.ingreso) as ingreso from tb_clientes_xml_ingreso i"
+    '    query += " inner Join tb_clientes c on  c.id = i.id_cliente "
+    '    query += " where c.rfc = '" + userName + "'  and i.mes= " + mes + "  and i.anio= " + anio
+
+
+    '    db.ExecuteQuery(query)
+    '    Return db.dataSet
+    'End Function
+
 
     Public Function SelectXML_cliente(userName As String) As DataSet
 

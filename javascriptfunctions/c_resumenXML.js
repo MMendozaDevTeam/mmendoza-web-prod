@@ -45,6 +45,9 @@ function cargarReporteXML() {
         processData: false,
         contentType: false,
         url: "/controllers/configuracion_controller.aspx",
+        beforeSend: function () {
+            showLoading();
+        },
         success: function (data) {
             $("#divXMLActivos").html(data);
 
@@ -56,26 +59,9 @@ function cargarReporteXML() {
             });
             $('.buttons-copy, .buttons-csv, .buttons-print, .buttons-pdf, .buttons-excel').addClass('btn btn-primary m-r-10');
 
-            //var ingreso = document.getElementById('Ingreso').value;           
-            //var egreso = document.getElementById('Egreso').value;
-
-            //var input_e_iva = document.getElementById('input_e_iva').value;
-            //var input_e_retISR = document.getElementById('input_e_retISR').value;
-            //var input_e_retIVA = document.getElementById('input_e_retIVA').value;
-            //var input_e_Subtotal = document.getElementById('input_e_Subtotal').value;
-
-            //var input_i_iva = document.getElementById('input_i_iva').value;
-            //var input_i_retISR = document.getElementById('input_i_retISR').value;
-            //var input_i_retIVA = document.getElementById('input_i_retIVA').value;
-            //var input_i_Subtotal = document.getElementById('input_i_Subtotal').value;
-
-
-
-            // ...
-            var ingreso = parseFloat(document.getElementById('Ingreso').value) || 0;
-            console.log(ingreso);
-            var egreso = parseFloat(document.getElementById('Egreso').value) || 0;
-            console.log(egreso);
+         
+            var ingreso = parseFloat(document.getElementById('Ingreso').value) || 0;            
+            var egreso = parseFloat(document.getElementById('Egreso').value) || 0;          
 
             var input_e_iva = parseFloat(document.getElementById('input_e_iva').value) || 0;
             var input_e_retISR = parseFloat(document.getElementById('input_e_retISR').value) || 0;
@@ -86,8 +72,6 @@ function cargarReporteXML() {
             var input_i_retISR = parseFloat(document.getElementById('input_i_retISR').value) || 0;
             var input_i_retIVA = parseFloat(document.getElementById('input_i_retIVA').value) || 0;
             var input_i_Subtotal = parseFloat(document.getElementById('input_i_Subtotal').value) || 0;
-            // ...
-
 
             //document.getElementById('tbx_ingreso').value = document.getElementById('Ingreso_bancario').value;
 
@@ -168,6 +152,9 @@ function cargarReporteXML() {
                 colors: ['#58FA58', '#f33155']
             });
 
+        }
+        ,complete: function () {
+            hideLoading();
         }
     });
 }
