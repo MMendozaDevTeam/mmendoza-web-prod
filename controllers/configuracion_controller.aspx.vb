@@ -192,6 +192,8 @@ Partial Class controllers_configuracion_controller
                         getClientDataByIDK()
                     Case "generarCuadros"
                         generarCuadros()
+                    Case "generarCuadrosBaseDatos"
+                        generarCuadrosBaseDatos()
                     Case "generarComplementos"
                         generarComplementos()
                     Case "generarComplementosDesglose"
@@ -3176,6 +3178,93 @@ Partial Class controllers_configuracion_controller
 
     'End Function
 
+    Private Async Function generarCuadrosBaseDatos() As Task
+        ds = exec.generarCuadro(rfc, inicio, fin)
+
+        If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
+            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Return
+        End If
+
+        Dim ja As New JArray()
+
+        For Each row As DataRow In ds.Tables(0).Rows
+            Dim arr As New JArray()
+
+            ' 0: UUID -> string
+            arr.Add(row(0).ToString())
+
+            ' 1: Fecha -> string con formato
+            arr.Add(DirectCast(row(1), DateTime).ToString("yyyy-MM-dd HH:mm:ss"))
+
+            ' 2: RFC -> string
+            arr.Add(row(2).ToString())
+
+            ' 3: Regimen -> string
+            arr.Add(row(3).ToString())
+
+            ' 4: Emisor -> string
+            arr.Add(row(4).ToString())
+
+            ' 5: Receptor -> string
+            arr.Add(row(5).ToString())
+
+            ' 6: int
+            arr.Add(Convert.ToInt32(row(6)))
+
+            ' 7: decimal
+            arr.Add(Convert.ToDecimal(row(7)))
+
+            ' 8: decimal
+            arr.Add(Convert.ToDecimal(row(8)))
+
+            ' 9: int
+            arr.Add(Convert.ToInt32(row(9)))
+
+            ' 10: int
+            arr.Add(Convert.ToInt32(row(10)))
+
+            ' 11: int
+            arr.Add(Convert.ToInt32(row(11)))
+
+            ' 12: decimal como string
+            arr.Add(row(12).ToString())
+
+            ' 13: decimal como string
+            arr.Add(row(13).ToString())
+
+            ' 14: Moneda -> string
+            arr.Add(row(14).ToString())
+
+            ' 15: Tipo comprobante -> string
+            arr.Add(row(15).ToString())
+
+            ' 16: int
+            arr.Add(Convert.ToInt32(row(16)))
+
+            ' 17: Uso CFDI -> string
+            arr.Add(row(17).ToString())
+
+            ' 18: Método de pago -> string
+            arr.Add(row(18).ToString())
+
+            ' 19: Forma de pago -> string
+            arr.Add(row(19).ToString())
+
+            ' 20: Uso de CFDI -> string
+            arr.Add(row(20).ToString())
+
+            ja.Add(arr)
+        Next
+
+        facturasData = ja.ToString(Newtonsoft.Json.Formatting.None)
+
+        Debug.WriteLine("Datos obtenidos de la base de datos, generando cuadros...")
+
+        Await generarCuadros()
+    End Function
+
+
     Private Async Function generarCuadros() As Task
         Dim ci As CultureInfo = CultureInfo.InvariantCulture
 
@@ -3183,6 +3272,9 @@ Partial Class controllers_configuracion_controller
         Dim myCliente As String = ds.Tables(0).Rows(0)("name").ToString().ToUpper()
 
         Dim myObj = facturasData
+
+        Debug.WriteLine("Facturas Data: " & myObj)
+
         Dim dsFacts As DataSet = New DataSet
         'dsFacts.Tables.Add(JsonConvert.DeserializeObject(Of DataTable)(myObj))
         Dim factObject = JValue.Parse(myObj)
@@ -3295,10 +3387,59 @@ Partial Class controllers_configuracion_controller
         Dim datasetAnualRetenciones As DataSet = New DataSet
 
         For Each factRow In factObject
+            ' Validation: ensure incoming row has expected structure and types
+            Try
+                If Not (TypeOf factRow Is JArray) Then
+                    Debug.WriteLine("[ERROR] Expected factRow to be an array but was: " & factRow.Type.ToString())
+                Else
+                    Dim ja As JArray = CType(factRow, JArray)
+                    If ja.Count < 21 Then
+                        Debug.WriteLine("[ERROR] factRow has fewer than 21 elements: " & ja.Count)
+                    Else
+                        ' index 1 should be a date/time
+                        Dim rawDate As String = ja(1).ToString()
+                        Dim parsedDate As DateTime
+                        If Not DateTime.TryParse(rawDate, ci, DateTimeStyles.None, parsedDate) Then
+                            Debug.WriteLine("[ERROR] Unable to parse date at index 1: '" & rawDate & "' | Row sample UUID: " & ja(0).ToString())
+                        End If
+
+                        ' numeric indexes expected: 6..13 and 16 (iva, subtotal, total, descuentos...)
+                        Dim numericIdx() As Integer = {6, 7, 8, 9, 10, 11, 12, 13, 16}
+                        For Each idx As Integer In numericIdx
+                            Dim rawNum As String = ja(idx).ToString()
+                            Dim valDec As Decimal
+                            If Not Decimal.TryParse(rawNum, NumberStyles.Any, ci, valDec) Then
+                                Debug.WriteLine("[ERROR] Unable to parse numeric at index " & idx & ": '" & rawNum & "' | Row UUID: " & ja(0).ToString())
+                            End If
+                        Next
+                        ' check some string fields: uuid (0), rfcEmisor(2), rfcReceptor(4), Moneda(14)
+                        Dim mustBeStringIdx() As Integer = {0, 2, 4, 14}
+                        For Each sidx As Integer In mustBeStringIdx
+                            If ja(sidx) Is Nothing OrElse String.IsNullOrEmpty(ja(sidx).ToString()) Then
+                                Debug.WriteLine("[WARN] Expected non-empty string at index " & sidx & " but got empty | Row UUID: " & ja(0).ToString())
+                            End If
+                        Next
+                    End If
+                End If
+            Catch exVal As Exception
+                Debug.WriteLine("[ERROR] Exception during input validation: " & exVal.ToString())
+            End Try
+
             Dim mEmi As Integer = Month(Convert.ToDateTime(Convert.ToString(factRow(1))))
             Dim mEmiNombre As String = getMes(Convert.ToInt32(mEmi))
             myTable.Rows.Add(mEmi, mEmiNombre, Convert.ToString(factRow(0)), Convert.ToString(factRow(1)), Convert.ToString(factRow(2)), Convert.ToString(factRow(3)), Convert.ToString(factRow(4)), Convert.ToString(factRow(5)), Convert.ToString(factRow(6)), Convert.ToString(factRow(7)), Convert.ToString(factRow(8)), Convert.ToString(factRow(9)), Convert.ToString(factRow(10)), Convert.ToString(factRow(11)), Convert.ToString(factRow(12)), Convert.ToString(factRow(13)), Convert.ToString(factRow(14)), Convert.ToString(factRow(15)), Convert.ToString(factRow(16)), Convert.ToString(factRow(17)), Convert.ToString(factRow(18)), Convert.ToString(factRow(19)), Convert.ToString(factRow(20)))
         Next
+
+        Debug.WriteLine("[DEBUG] Finished populating myTable. Rows count: " & myTable.Rows.Count)
+
+        'Dim encabezados As String = String.Join(vbTab, myTable.Columns.Cast(Of DataColumn).Select(Function(c) c.ColumnName))
+        'Debug.WriteLine(encabezados)
+
+        ' Imprimir filas
+        'For Each row As DataRow In myTable.Rows
+        '    Dim valores As String = String.Join(vbTab, row.ItemArray.Select(Function(v) Convert.ToString(v)))
+        '    Debug.WriteLine(valores)
+        'Next
 
         myTable.DefaultView.Sort = "mesEmision asc, clasificacion desc, TipodeComprobante, rfcEmisor"
         myTable = myTable.DefaultView.ToTable()
@@ -3331,6 +3472,8 @@ Partial Class controllers_configuracion_controller
 
         wsList = wsList.Substring(0, wsList.Length - 1)
         Dim totalRows As Integer = myTable.Rows.Count
+
+        Debug.WriteLine("[DEBUG] Worksheet list string: '" & wsList & "' | totalRows: " & totalRows)
 
         Dim myWorkSheets() As String
         myWorkSheets = Split(wsList, ",")
@@ -3394,22 +3537,21 @@ Partial Class controllers_configuracion_controller
                 dsFact.Tables.Add(dtENor) 'egresos-normales
                 dsFact.Tables.Add(dtENom) 'egresos-nomina
 
-
                 For j = 0 To totalRows - 1
                     If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) Then
-                        If myTable.Rows(j)("clasificacion").ToString() = "Ingreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Ingreso" Then
+                        If myTable.Rows(j)("clasificacion").ToString() = "Ingreso" And (myTable.Rows(j)("TipodeComprobante").ToString() = "Ingreso" Or myTable.Rows(j)("TipodeComprobante").ToString() = "I") Then
                             dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
                         End If
 
-                        If myTable.Rows(j)("clasificacion").ToString() = "Ingreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Then
+                        If myTable.Rows(j)("clasificacion").ToString() = "Ingreso" And (myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Or myTable.Rows(j)("TipodeComprobante").ToString() = "N") Then
                             dsFact.Tables(1).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
                         End If
 
-                        If myTable.Rows(j)("clasificacion").ToString() = "Egreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Ingreso" Then
+                        If myTable.Rows(j)("clasificacion").ToString() = "Egreso" And (myTable.Rows(j)("TipodeComprobante").ToString() = "Ingreso" Or myTable.Rows(j)("TipodeComprobante").ToString() = "I") Then
                             dsFact.Tables(2).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
                         End If
 
-                        If myTable.Rows(j)("clasificacion").ToString() = "Egreso" And myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Then
+                        If myTable.Rows(j)("clasificacion").ToString() = "Egreso" And (myTable.Rows(j)("TipodeComprobante").ToString() = "Nomina" Or myTable.Rows(j)("TipodeComprobante").ToString() = "N") Then
                             dsFact.Tables(3).Rows.Add(myTable.Rows(j)("mesEmision").ToString(), myTable.Rows(j)("mesNombreEmision").ToString(), myTable.Rows(j)("uuid").ToString(), myTable.Rows(j)("fechaEmision").ToString(), myTable.Rows(j)("rfcEmisor").ToString(), myTable.Rows(j)("RegimenFiscal").ToString(), myTable.Rows(j)("rfcReceptor").ToString(), myTable.Rows(j)("RegimenFiscalReceptor").ToString(), myTable.Rows(j)("iva8").ToString(), myTable.Rows(j)("iva16").ToString(), myTable.Rows(j)("TotalImpuestosTrasladados").ToString(), myTable.Rows(j)("retISR").ToString(), myTable.Rows(j)("retIVA").ToString(), myTable.Rows(j)("TotalImpuestosRetenidos").ToString(), myTable.Rows(j)("subtotal").ToString(), myTable.Rows(j)("total").ToString(), myTable.Rows(j)("Moneda").ToString(), myTable.Rows(j)("clasificacion").ToString(), myTable.Rows(j)("descuento").ToString(), myTable.Rows(j)("TipodeComprobante").ToString(), getFormaDePago(myTable.Rows(j)("formaPago").ToString()), myTable.Rows(j)("metodoPago").ToString(), myTable.Rows(j)("UsoCFDI").ToString())
                         End If
                     End If
@@ -4266,7 +4408,7 @@ Partial Class controllers_configuracion_controller
 
             Next
         Catch ex As Exception
-            Debug.WriteLine(ex)
+            Debug.WriteLine("[ERROR] Exception while building worksheets/content: " & ex.ToString())
         End Try
 
         Dim wst As ExcelWorksheet = excel.Workbook.Worksheets.Add("TOTAL")
@@ -4487,13 +4629,45 @@ Partial Class controllers_configuracion_controller
 
         Next
 
+        ' --- Diagnostics before exporting ---
+        Try
+            Debug.WriteLine("[DEBUG] Worksheets in package: " & excel.Workbook.Worksheets.Count)
+        Catch ex As Exception
+            Debug.WriteLine("[DEBUG] Could not get Worksheets.Count: " & ex.ToString())
+        End Try
 
-        Dim myBites() = excel.GetAsByteArray()
-        Dim base64 As String = Convert.ToBase64String(myBites)
+        Dim myBites() = New Byte() {}
+        Dim base64 As String = String.Empty
+        Try
+            myBites = excel.GetAsByteArray()
+            If myBites Is Nothing Then
+                Debug.WriteLine("[ERROR] excel.GetAsByteArray() returned Nothing")
+            Else
+                Debug.WriteLine("[DEBUG] excel.GetAsByteArray() length: " & myBites.Length)
+            End If
 
-        'Dim Path As String = Server.MapPath("~/includes/" + strFilename.ToString() + ".xlsx")
-        'File.WriteAllBytes(Path, myBites)
-        Response.Write(base64)
+            If myBites IsNot Nothing AndAlso myBites.Length > 0 Then
+                base64 = Convert.ToBase64String(myBites)
+                Debug.WriteLine("[DEBUG] base64 length: " & base64.Length)
+            Else
+                Debug.WriteLine("[ERROR] Byte array is empty - not converting to base64")
+            End If
+        Catch ex As Exception
+            Debug.WriteLine("[ERROR] Exception during GetAsByteArray/Convert: " & ex.ToString())
+        End Try
+
+        ' If base64 is empty, return a diagnostic message instead of an empty string so the caller can see what's wrong
+        If String.IsNullOrEmpty(base64) Then
+            Dim diag As String = "[DIAG] base64 empty. Worksheets: " & excel.Workbook.Worksheets.Count & "; myTableRows: " & myTable.Rows.Count & "; datasetAnualRetenciones rows: " & datasetAnualRetenciones.Tables(0).Rows.Count
+            Debug.WriteLine(diag)
+            ' Include additional helpful debug info
+            diag &= "; filename: " & strFilename
+            Response.Write(diag)
+        Else
+            'Dim Path As String = Server.MapPath("~/includes/" + strFilename.ToString() + ".xlsx")
+            'File.WriteAllBytes(Path, myBites)
+            Response.Write(base64)
+        End If
 
     End Function
 
