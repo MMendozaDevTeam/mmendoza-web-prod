@@ -1287,9 +1287,11 @@ Public Class global_exec
 
     End Function
 
-    Public Function generarCuadro(rfc As String, inicio As String, fin As String) As DataSet
+    Public Function generarCuadro(rfc As String, inicio As String, fin As String, isChecked_PUE As String) As DataSet
 
-        Debug.WriteLine("Parámetros recibidos -> RFC: " & rfc & ", Inicio: " & inicio & ", Fin: " & fin)
+        'Debug.WriteLine("Parámetros recibidos -> RFC: " & rfc & ", Inicio: " & inicio & ", Fin: " & fin & " isChecked_PUE: " & isChecked_PUE)
+
+        Dim isPUE As Boolean = Convert.ToBoolean(isChecked_PUE)
 
         Dim fromDate As DateTime
         Dim toDate As DateTime
@@ -1305,80 +1307,82 @@ Public Class global_exec
         Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
         Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
 
+        ' --- Construcción dinámica del query ---
+        Dim query As New Text.StringBuilder()
 
-        Dim query As String = ""
+        ' Crear #CFDI
+        query.AppendLine("IF OBJECT_ID('tempdb..#CFDI') IS NOT NULL DROP TABLE #CFDI;")
+        query.AppendLine("SELECT")
+        query.AppendLine("    fact.uuid,")
+        query.AppendLine("    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,")
+        query.AppendLine("    fact.RFC_emisor,")
+        query.AppendLine("    fact.RegimenFiscal,")
+        query.AppendLine("    fact.RFC_receptor,")
+        query.AppendLine("    fact.RegimenFiscalReceptor,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) AS iva8,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) AS iva16,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.TotalTrasladado) AS totaltrasladados,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.TotalRetenidoISR) AS retISR,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.TotalRetenidoIVA) AS retIVA,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.totalretenidos) AS totalretenidos,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.subtotal) AS subtotal,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.total) AS total,")
+        query.AppendLine("    fact.Moneda,")
+        query.AppendLine("    CONVERT(decimal(18,2),fact.descuento) AS Descuento,")
+        query.AppendLine("    fact.Movimiento,")
+        query.AppendLine("    fact.TipoComprobante,")
+        query.AppendLine("    fact.TipoPago,")
+        query.AppendLine("    fact.MetodoPago,")
+        query.AppendLine("    fact.UsoCFDI,")
+        query.AppendLine("    c.rfc")
+        query.AppendLine("INTO #CFDI")
+        query.AppendLine("FROM tb_clientes c")
+        query.AppendLine("INNER JOIN facturalo_cfdis fact ON fact.rfc_cliente = c.rfc")
+        query.AppendLine("WHERE fact.[Status] = 'VIGENTE'")
+        query.AppendLine("  AND c.rfc = '" & rfc & "'")
 
-        ' 1) Tabla temporal 
-        query += "IF OBJECT_ID('tempdb..#CFDI') IS NOT NULL DROP TABLE #CFDI; "
-        query += "SELECT "
-        query += "    fact.uuid,"
-        query += "    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,"
-        query += "    fact.RFC_emisor,"
-        query += "     fact.RegimenFiscal, "
-        query += "    fact.RFC_receptor,"
-        query += "    fact.RegimenFiscalReceptor,"
-        query += "    CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) AS iva8,"
-        query += "    CONVERT(decimal(18,2),fact.TotalTrasladadoIVADieciseis) AS iva16,"
-        query += "    CONVERT(decimal(18,2),fact.TotalTrasladado) AS totaltrasladados,"
-        query += "    CONVERT(decimal(18,2),fact.TotalRetenidoISR) AS retISR,"
-        query += "    CONVERT(decimal(18,2),fact.TotalRetenidoIVA) AS retIVA,"
-        query += "    CONVERT(decimal(18,2),fact.totalretenidos) AS totalretenidos,"
-        query += "    CONVERT(decimal(18,2),fact.subtotal) AS subtotal,"
-        query += "    CONVERT(decimal(18,2),fact.total) AS total,"
-        query += "    fact.Moneda,"
-        query += "    CONVERT(decimal(18,2),fact.descuento) AS Descuento,"
-        query += "    fact.Movimiento,"
-        query += "    fact.TipoComprobante,"
-        query += "    fact.TipoPago,"
-        query += "    fact.MetodoPago,"
-        query += "    fact.UsoCFDI,"
-        query += "    c.rfc"
-        query += " INTO #CFDI"
-        query += " FROM tb_clientes c"
-        query += " INNER JOIN facturalo_cfdis fact ON fact.rfc_cliente = c.rfc"
-        query += " WHERE fact.[Status] = 'VIGENTE' AND c.rfc = '" & rfc & "';"
+        ' --- Agregar filtro por MetodoPago si es PUE ---
+        If isPUE Then
+            query.AppendLine("  AND fact.MetodoPago = 'PUE'")
+        End If
 
-
-        'CFDIs detallados
-        query += " SELECT "
-        query += "    uuid,"
-        query += "    fecha_local AS fecha,"
-        query += "    RFC_emisor AS emisor,"
-        query += "    RegimenFiscal AS regimenFiscalEmisor,"
-        query += "    RFC_receptor AS receptor,"
-        query += "    RegimenFiscalReceptor AS regimenFiscalReceptor,"
-        query += "    iva8,"
-        query += "    iva16,"
-        query += "    totaltrasladados,"
-        query += "    retISR,"
-        query += "    retIVA,"
-        query += "    totalretenidos,"
-        query += "    subtotal,"
-        query += "    total,"
-        query += "    Moneda,"
-        query += "    Movimiento AS Clasificacion,"
-        query += "    Descuento,"
-        query += "    TipoComprobante AS [Tipo de comprobante]"
-        query += "    ,TipoPago"
-        query += "    ,MetodoPago"
-        query += "    ,UsoCFDI"
-
-        query += " FROM #CFDI"
-        query += " WHERE fecha_local >= '" & inicio & "' AND fecha_local <= '" & fin & "'"
-        query += " ORDER BY fecha_local ASC;"
-
-
+        ' --- Selección final ---
+        query.AppendLine("SELECT")
+        query.AppendLine("    uuid,")
+        query.AppendLine("    fecha_local AS fecha,")
+        query.AppendLine("    RFC_emisor AS emisor,")
+        query.AppendLine("    RegimenFiscal AS regimenFiscalEmisor,")
+        query.AppendLine("    RFC_receptor AS receptor,")
+        query.AppendLine("    RegimenFiscalReceptor AS regimenFiscalReceptor,")
+        query.AppendLine("    iva8,")
+        query.AppendLine("    iva16,")
+        query.AppendLine("    totaltrasladados,")
+        query.AppendLine("    retISR,")
+        query.AppendLine("    retIVA,")
+        query.AppendLine("    totalretenidos,")
+        query.AppendLine("    subtotal,")
+        query.AppendLine("    total,")
+        query.AppendLine("    Moneda,")
+        query.AppendLine("    Movimiento AS Clasificacion,")
+        query.AppendLine("    Descuento,")
+        query.AppendLine("    TipoComprobante AS [Tipo de comprobante],")
+        query.AppendLine("    TipoPago,")
+        query.AppendLine("    MetodoPago,")
+        query.AppendLine("    UsoCFDI")
+        query.AppendLine("FROM #CFDI")
+        query.AppendLine("WHERE fecha_local >= '" & fromDateSql & "' AND fecha_local <= '" & toDateSql & "'")
+        query.AppendLine("ORDER BY fecha_local ASC;")
 
         Try
-            db.ExecuteQuery(query)
+            db.ExecuteQuery(query.ToString())
             Debug.WriteLine("Consulta ejecutada correctamente. Tablas devueltas: " & db.dataSet.Tables.Count)
             Return db.dataSet
         Catch ex As Exception
             Debug.WriteLine("ERROR en la ejecución SQL: " & ex.Message)
             Throw
         End Try
-
     End Function
+
 
 #End Region
 

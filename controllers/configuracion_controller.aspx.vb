@@ -91,6 +91,7 @@ Partial Class controllers_configuracion_controller
     Dim qry As String
     Dim tableName As String
     Dim tipoArchivos As String
+    Dim isChecked_PUE As String
 
     Private Sub controllers_configuracion_controller_Load(sender As Object, e As EventArgs) Handles Me.Load
         _getParams()
@@ -3179,7 +3180,9 @@ Partial Class controllers_configuracion_controller
     'End Function
 
     Private Async Function generarCuadrosBaseDatos() As Task
-        ds = exec.generarCuadro(rfc, inicio, fin)
+        'Debug.WriteLine("Parametros peticion: " & isChecked_PUE)
+
+        ds = exec.generarCuadro(rfc, inicio, fin, isChecked_PUE)
 
         If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
             Response.Write(html.errorLabel("No existen registros en este momento"))
@@ -6135,6 +6138,7 @@ Partial Class controllers_configuracion_controller
         inicio = Request("inicio")
         fin = Request("fin")
         clave = Request("clave")
+        isChecked_PUE = Request("isChecked_PUE")
 
         facturasData = Request("facturasData")
         qry = Request("qry")

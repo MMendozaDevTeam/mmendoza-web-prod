@@ -1308,12 +1308,15 @@ function generarEgresos() {
 }
 
 
+
+
+
 function generarCuadros() {
     $("#morris-donut-chart").html('');
     $("#morris-donut-chart-iva8").html('');
     $("#morris-donut-chart-iva16").html('');
     $("#morris-donut-chart-ret-iva").html('');
-    $("#morris-donut-chart-ret-isr").html('');    
+    $("#morris-donut-chart-ret-isr").html('');
     $("#cfdisCount").html('');
 
     $("#myLink").css('display', 'none')
@@ -1326,7 +1329,111 @@ function generarCuadros() {
         $("#divCuadroResumen").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
     } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
         $("#divCuadroResumen").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
-    }else {
+    } else {
+        var postData = new FormData();
+        postData.append("method", "getClientDataByIDK")
+        postData.append("id_user", id_user)
+        postData.append("userName", userName)
+        postData.append("token", token)
+
+        console.log("Post Data 1: ", postData);
+
+        $.ajax({
+            type: "POST",
+            data: postData,
+            processData: false,
+            contentType: false,
+            url: "/controllers/configuracion_controller.aspx",
+            beforeSend: function () {
+                showLoading();
+            },
+            success: function (data) {
+                //console.log(data)
+                var myObj = JSON.parse(data)
+                var rfc = myObj.Table[0].rfc
+
+                
+                // Consulta SQL
+                var postData = new FormData();
+                postData.append("id_user", id_user)
+                postData.append("userName", userName)
+                postData.append("token", token)
+                postData.append("method", "generarCuadrosBaseDatos")
+                postData.append("rfc", rfc)
+                postData.append("inicio", fecha_desde)
+                postData.append("fin", fecha_hasta)
+                postData.append("isChecked_PUE", isChecked_PUE)
+
+                $.ajax({
+                    type: "POST",
+                    data: postData,
+                    processData: false,
+                    contentType: false,
+                    url: "/controllers/configuracion_controller.aspx",
+                    beforeSend: function () {
+                        showLoading();
+                    },
+                    success: function (data) {
+                        //console.log("New Request: ", data)
+
+                        if (data != null || data != undefined || data.length <= 0) {
+                            $("#myLink").css('display', 'block')
+                            $("#myLink").attr('download', rfc + '.xlsx')
+                            $("#myLink").attr('textContent', 'Bajar Archivo')
+                            $("#myLink").css('display', 'block')
+                            $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                        } else {
+                            alert("No se encontraron registros de la fecha seleccionada")
+                        }                                              
+                    },
+                    complete: function () {
+                        hideLoading();
+                    },
+                    error: function (data) {
+                        if (data.status === 401) {
+                            logout();
+                        }
+                        if (data.status === 403) {
+                            showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                        }
+                    }
+                });
+            },
+            complete: function () {
+                hideLoading();
+            },
+            error: function (data) {
+                if (data.status === 401) {
+                    logout();
+                }
+                if (data.status === 403) {
+                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                }
+            }
+        });
+    }
+
+}
+
+function generarCuadrosBoveda() {
+    $("#morris-donut-chart").html('');
+    $("#morris-donut-chart-iva8").html('');
+    $("#morris-donut-chart-iva16").html('');
+    $("#morris-donut-chart-ret-iva").html('');
+    $("#morris-donut-chart-ret-isr").html('');
+    $("#cfdisCount").html('');
+
+    $("#myLink").css('display', 'none')
+    $("#myLink").attr('href', '');
+    var isChecked_PUE = $("#pue").is(':checked');
+    var fecha_desde = $("#tbx_fecha_desde").val()
+    var fecha_hasta = $("#tbx_fecha_hasta").val()
+
+    if (fecha_desde === "" || fecha_hasta === "") {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
+    } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
+    } else {
         var postData = new FormData();
         postData.append("method", "getClientDataByIDK")
         postData.append("id_user", id_user)
@@ -1346,65 +1453,9 @@ function generarCuadros() {
             },
             success: function (data) {
                 console.log(data)
-                var myObj = JSON.parse(data)                
-                var rfc = myObj.Table[0].rfc            
-
-                //   /*
-                // Consulta SQL
-                var postData = new FormData();
-                postData.append("id_user", id_user)
-                postData.append("userName", userName)
-                postData.append("token", token)
-                postData.append("method", "generarCuadrosBaseDatos")
-                postData.append("rfc", rfc)
-                postData.append("inicio", fecha_desde)
-                postData.append("fin", fecha_hasta)                
-
-                $.ajax({
-                    type: "POST",
-                    data: postData,
-                    processData: false,
-                    contentType: false,
-                    url: "/controllers/configuracion_controller.aspx",
-                    beforeSend: function () {
-                        showLoading();
-                    },
-                    success: function (data) {
-                        console.log("New Request: ", data)
-
-                        $("#myLink").css('display', 'block')
-                        $("#myLink").attr('download', rfc + '.xlsx')
-                        $("#myLink").attr('textContent', 'Bajar Archivo')
-                        $("#myLink").css('display', 'block')
-                        $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
-
-                        //var myObj = JSON.parse(data)
-                        //if (myObj.status === "ok") {
-                        //    if (myObj.data.length > 0) {
-                        //        console.log(myObj.data)                                
-                        //    } else {
-                        //        alert("No se encontraron registros de la fecha seleccionada")
-                        //    }
-                        //} else {
-                        //    alert("Error: " + myObj.message + ", póngase en contacto con administrador del sistema")
-                        //}
-                    },
-                    complete: function () {
-                        hideLoading();
-                    },
-                    error: function (data) {
-                        if (data.status === 401) {
-                            logout();
-                        }
-                        if (data.status === 403) {
-                            showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
-                        }
-                    }
-                });
-                // */
-
-
-
+                var myObj = JSON.parse(data)
+                var rfc = myObj.Table[0].rfc
+               
                 // Solicitud a Boveda y Parseo de XML 
                 var myParm = {};
                 myParm.apikey = myObj.Table[0].myKey;
@@ -1412,9 +1463,8 @@ function generarCuadros() {
                 myParm.fechaFin = fecha_hasta
                 myParm.rfc = rfc
                 //myParm.tipoDeComprobante = "I"
-                myParm.estatus = "vigente"              
-              
-                 /*
+                myParm.estatus = "vigente"
+
                 $.ajax({
                     type: "POST",
                     url: "https://sistema.bovedafacturalo.com/ws/obtenerCFDISPorFecha",
@@ -1485,7 +1535,7 @@ function generarCuadros() {
                                                 continue;
                                             }
                                         }
-                                        
+
                                         myDecodedString = atob(data.data[i].xml)
 
                                         //myDecodedString = Base64.decode(myUUIDs[i].xml)
@@ -1594,7 +1644,7 @@ function generarCuadros() {
                                                                 }
                                                             }
 
-                                                                                                                       
+
                                                         }
                                                     }
                                                 }
@@ -1772,7 +1822,7 @@ function generarCuadros() {
 
                                 $('#tabla_XML').DataTable()
 
-                                    //(Math.round(Ingreso_subtotalResumen * 100) / 100).toFixed(2)
+                                //(Math.round(Ingreso_subtotalResumen * 100) / 100).toFixed(2)
 
                                 $("#cfdisCount").html("CFDIS: " + data.totalRegistros)
                                 $("#cfdisCount").css('display', 'flex')
@@ -1785,7 +1835,7 @@ function generarCuadros() {
                                         value: (Math.round(Ingreso_totalResumen * 100) / 100).toFixed(2),
                                     }, {
                                         label: "Egreso",
-                                        value: (Math.round(gasto_totalResumen * 100) / 100).toFixed(2) ,
+                                        value: (Math.round(gasto_totalResumen * 100) / 100).toFixed(2),
                                     }],
                                     resize: true,
                                     colors: ['#58FA58', '#f33155']
@@ -1864,7 +1914,7 @@ function generarCuadros() {
                                     success: function (data) {
 
                                         $("#myLink").css('display', 'block')
-                                        $("#myLink").attr('download', rfc+'.xlsx')
+                                        $("#myLink").attr('download', rfc + '.xlsx')
                                         $("#myLink").attr('textContent', 'Bajar Archivo')
                                         $("#myLink").css('display', 'block')
                                         $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
@@ -1895,9 +1945,7 @@ function generarCuadros() {
                     error: function (jqXHR, textStatus, errorThrown) {
 
                     }
-                });
-
-                */
+                });                             
             },
             complete: function () {
                 hideLoading();
