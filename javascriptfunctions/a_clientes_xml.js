@@ -19,8 +19,93 @@ $(document).ready(function () {
     //cargarselectXML()
 });
 
-
 function generarComplementos() {
+
+    $("#cfdisCount").html('');
+
+    $("#myLink").css('display', 'none')
+    $("#myLink").attr('href', '');
+
+    var fecha_desde = $("#tbx_fecha_desde").val()
+    var fecha_hasta = $("#tbx_fecha_hasta").val()
+
+    if (fecha_desde === "" || fecha_hasta === "") {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
+    } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
+    } else {
+        var postData = new FormData();
+        postData.append("method", "getClientDataByIDK")
+        postData.append("id_user", id_user)
+        postData.append("userName", userName)
+        postData.append("token", token)
+
+        // Obtiene cliente, luego realiza solicitud de comprobantes tipo "P"
+        $.ajax({
+            type: "POST",
+            data: postData,
+            processData: false,
+            contentType: false,
+            url: "/controllers/configuracion_controller.aspx",
+            beforeSend: function () {
+                showLoading();
+            },
+            success: function (data) {
+                //console.log(data);
+                var myObj = JSON.parse(data);
+                var rfc = myObj.Table[0].rfc;
+
+                // Solicitud Generar excel
+                var postData = new FormData();
+                postData.append("method", "generarComplementosBaseDatos");
+                postData.append("rfc", rfc);
+                postData.append("id_user", id_user);          
+                postData.append("userName", userName);
+                postData.append("token", token);
+                postData.append("inicio", fecha_desde);
+                postData.append("fin", fecha_hasta);
+
+                $.ajax({
+                    type: "POST",
+                    data: postData,
+                    cache: false,
+                    processData: false,
+                    contentType: false,
+                    url: "/controllers/configuracion_controller.aspx",
+                    success: function (data) {
+                        const filename = rfc + '_pagos.xlsx';
+                        downloadBase64Excel(data, filename);
+                    },
+                    error: function (data) {
+                        if (data.status === 401) {
+                            logout();
+                        }
+                        if (data.status === 403) {
+                            showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full');
+                        }
+                    }
+                });
+               
+            }
+            ,
+            complete: function () {
+                hideLoading();
+            },
+            error: function (data) {
+                if (data.status === 401) {
+                    logout();
+                }
+                if (data.status === 403) {
+                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                }
+            }
+        });
+    }
+
+}
+
+
+function generarComplementosBoveda() {
    
     $("#cfdisCount").html('');
 

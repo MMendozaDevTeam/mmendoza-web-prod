@@ -197,6 +197,8 @@ Partial Class controllers_configuracion_controller
                         generarCuadrosBaseDatos()
                     Case "generarComplementos"
                         generarComplementos()
+                    Case "generarComplementosBaseDatos"
+                        generarComplementosBaseDatos()
                     Case "generarComplementosDesglose"
                         generarComplementosDesglose()
                     Case "generarEgresos"
@@ -4674,6 +4676,36 @@ Partial Class controllers_configuracion_controller
 
     End Function
 
+    Private Async Function generarComplementosBaseDatos() As Task
+        'Debug.WriteLine("Parametros peticion: " & isChecked_PUE)
+
+        ds = exec.generarComplemento(rfc, inicio, fin)
+
+        If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
+            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Return
+        End If
+
+        Dim ja As New JArray()
+
+        For Each row As DataRow In ds.Tables(0).Rows
+            Dim arr As New JArray()
+
+            For Each col As DataColumn In ds.Tables(0).Columns
+                If row.IsNull(col) Then
+                    arr.Add("")  ' si es NULL lo dejamos vacío
+                Else
+                    arr.Add(row(col).ToString())
+                End If
+            Next
+
+            ja.Add(arr)
+        Next
+
+        facturasData = ja.ToString(Newtonsoft.Json.Formatting.None)
+
+        Await generarComplementos()
+    End Function
 
     Private Async Function generarComplementos() As Task
         'Obtener cliente 
@@ -4751,12 +4783,12 @@ Partial Class controllers_configuracion_controller
         myTable = myTable.DefaultView.ToTable()
 
         ' Print myTable contents
-        Debug.WriteLine("myTable Contents:")
-        Debug.WriteLine("Rows: " & myTable.Rows.Count)
+        'Debug.WriteLine("myTable Contents:")
+        'Debug.WriteLine("Rows: " & myTable.Rows.Count)
 
-        For Each row As DataRow In myTable.Rows
-            Debug.WriteLine($"mesEmision: {row("mesEmision")}, mesNombreEmision: {row("mesNombreEmision")}, uuid: {row("uuid")}, fechaEmision: {row("fechaEmision")}, rfcEmisor: {row("rfcEmisor")}, RegimenFiscal: {row("RegimenFiscal")}, rfcReceptor: {row("rfcReceptor")}, RegimenFiscalReceptor: {row("RegimenFiscalReceptor")}, iva8: {row("iva8")}, iva16: {row("iva16")}, TotalImpuestosTrasladados: {row("TotalImpuestosTrasladados")}, retISR: {row("retISR")}, retIVA: {row("retIVA")}, TotalImpuestosRetenidos: {row("TotalImpuestosRetenidos")}, subtotal: {row("subtotal")}, total: {row("total")}, Moneda: {row("Moneda")}, clasificacion: {row("clasificacion")}, descuento: {row("descuento")}, TipodeComprobante: {row("TipodeComprobante")}, formaPago: {row("formaPago")}, metodoPago: {row("metodoPago")}, UsoCFDI: {row("UsoCFDI")}, fechaPago: {row("fechaPago")}")
-        Next
+        'For Each row As DataRow In myTable.Rows
+        '    Debug.WriteLine($"mesEmision: {row("mesEmision")}, mesNombreEmision: {row("mesNombreEmision")}, uuid: {row("uuid")}, fechaEmision: {row("fechaEmision")}, rfcEmisor: {row("rfcEmisor")}, RegimenFiscal: {row("RegimenFiscal")}, rfcReceptor: {row("rfcReceptor")}, RegimenFiscalReceptor: {row("RegimenFiscalReceptor")}, iva8: {row("iva8")}, iva16: {row("iva16")}, TotalImpuestosTrasladados: {row("TotalImpuestosTrasladados")}, retISR: {row("retISR")}, retIVA: {row("retIVA")}, TotalImpuestosRetenidos: {row("TotalImpuestosRetenidos")}, subtotal: {row("subtotal")}, total: {row("total")}, Moneda: {row("Moneda")}, clasificacion: {row("clasificacion")}, descuento: {row("descuento")}, TipodeComprobante: {row("TipodeComprobante")}, formaPago: {row("formaPago")}, metodoPago: {row("metodoPago")}, UsoCFDI: {row("UsoCFDI")}, fechaPago: {row("fechaPago")}")
+        'Next
 
         ' Initialize Excel
         Dim strFilename As String = "cuadros_" + Now.Date.Day.ToString + "-" + Now.Date.Month.ToString + "-" + Now.Date.Year.ToString + "-" + Now.Date.Minute.ToString + "-" + Now.Date.Second.ToString
@@ -4811,7 +4843,7 @@ Partial Class controllers_configuracion_controller
                 For j = 0 To totalRows - 1
                     If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) Then
                         Debug.WriteLine("Populate rows")
-                        If myTable.Rows(j)("TipodeComprobante").ToString() = "Pago" Then
+                        If (myTable.Rows(j)("TipodeComprobante").ToString() = "Pago" Or myTable.Rows(j)("TipodeComprobante").ToString() = "P") Then
                             dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(),
                                                       myTable.Rows(j)("mesNombreEmision").ToString(),
                                                       myTable.Rows(j)("uuid").ToString(),
@@ -4966,25 +4998,21 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
                         ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
                         ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        ws.SetValue(excelRow, 8, Convert.ToDouble(dsFact.Tables(0).Rows(a)("subtotal").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 9, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva8").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 10, Convert.ToDouble(dsFact.Tables(0).Rows(a)("iva16").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 11, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 12, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retISR").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 13, Convert.ToDouble(dsFact.Tables(0).Rows(a)("retIVA").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 14, Convert.ToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 15, Convert.ToDouble(dsFact.Tables(0).Rows(a)("descuento").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 16, Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
-                        Debug.WriteLine(Convert.ToDouble(dsFact.Tables(0).Rows(a)("total").ToString(), ci) * Convert.ToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 8, SafeToDouble(dsFact.Tables(0).Rows(a)("subtotal"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 9, SafeToDouble(dsFact.Tables(0).Rows(a)("iva8"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 10, SafeToDouble(dsFact.Tables(0).Rows(a)("iva16"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 11, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 12, SafeToDouble(dsFact.Tables(0).Rows(a)("retISR"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 13, SafeToDouble(dsFact.Tables(0).Rows(a)("retIVA"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 14, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 15, SafeToDouble(dsFact.Tables(0).Rows(a)("descuento"), ci) * SafeToDouble(tipocambio, ci))
+                        ws.SetValue(excelRow, 16, SafeToDouble(dsFact.Tables(0).Rows(a)("total"), ci) * SafeToDouble(tipocambio, ci))
                         ws.SetValue(excelRow, 17, dsFact.Tables(0).Rows(a)("formaPago").ToString())
                         ws.SetValue(excelRow, 18, dsFact.Tables(0).Rows(a)("Moneda").ToString())
                         ws.SetValue(excelRow, 19, Convert.ToDouble(tipocambio))
                         ws.SetValue(excelRow, 20, dsFact.Tables(0).Rows(a)("clasificacion").ToString())
                         ws.SetValue(excelRow, 21, dsFact.Tables(0).Rows(a)("TipodeComprobante").ToString())
                         ws.SetValue(excelRow, 22, dsFact.Tables(0).Rows(a)("usoCFDI").ToString())
-
-
-
 
 
                         ws.Cells(excelRow, 8, excelRow, 16).Style.Numberformat.Format = "$#,##0.00"
@@ -5021,6 +5049,20 @@ Partial Class controllers_configuracion_controller
             excel.Dispose()
         End Try
     End Function
+
+    Private Function SafeToDouble(value As Object, ci As Globalization.CultureInfo) As Double
+        If value Is Nothing OrElse String.IsNullOrWhiteSpace(value.ToString()) Then
+            Return 0
+        End If
+
+        Dim result As Double
+        If Double.TryParse(value.ToString(), Globalization.NumberStyles.Any, ci, result) Then
+            Return result
+        Else
+            Return 0
+        End If
+    End Function
+
 
     Private Async Function generarComplementosDesglose() As Task
         ' Obtener cliente 
