@@ -1806,7 +1806,7 @@ Public Class html_constructor
             htmlDiv.AppendLine("      <th>" & col.ColumnName & "</th>")
         Next
 
-        htmlDiv.AppendLine("      <th>Acciones</th>")
+        'htmlDiv.AppendLine("      <th>Acciones</th>")
         htmlDiv.AppendLine("    </tr>")
         htmlDiv.AppendLine("  </thead>")
         htmlDiv.AppendLine("  <tbody>")
@@ -1821,10 +1821,10 @@ Public Class html_constructor
             Next
 
             ' Botón de acción (ejemplo eliminar/guardar)
-            htmlDiv.AppendLine("      <td>")
-            htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-success'>Guardar</button>")
-            htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-danger'>Eliminar</button>")
-            htmlDiv.AppendLine("      </td>")
+            'htmlDiv.AppendLine("      <td>")
+            'htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-success'>Guardar</button>")
+            'htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-danger'>Eliminar</button>")
+            'htmlDiv.AppendLine("      </td>")
 
             htmlDiv.AppendLine("    </tr>")
         Next

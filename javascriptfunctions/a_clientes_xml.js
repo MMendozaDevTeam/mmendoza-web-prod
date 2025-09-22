@@ -2458,8 +2458,7 @@ function generarDiotBoveda() {
                                         ) {
                                             if (receptorRfc === 'REGL5807163L6' && fecha_hasta <= '2024-12-31') {
                                                 txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva16 > 0 ? baseIva16 : ''}||||${baseIva8 > 0 ? baseIva8 : ''}|||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||\n`;
-                                            } else {
-                                                //             |  |      ||||| Base 8%   #8                      ||||    Base 16%                          #12                   ||||||   IVA 8%   #18        ||||   IVA 16%      #22      ||||||||||||||||||||||||||||     EXENTO                              |   IVA 0%                      ||| 
+                                            } else {                                        
                                                 txtContent += `${tipoTercero}|85|${rfc}|||||${baseIva8 > 0 ? baseIva8 : ''}||||${baseIva16 > 0 ? baseIva16 : ''}||||||${iva8 > 0 ? iva8 : ''}||||${iva16 > 0 ? iva16 : ''}||||||||||||||||||||||||||||${baseExentoRFC > 0 ? baseExentoRFC : ''}|${baseIva0 > 0 ? baseIva0 : ''}|||01\n`;
                                             }                                                                                       
                                         }
