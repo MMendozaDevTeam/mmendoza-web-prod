@@ -27,8 +27,6 @@ Partial Class controllers_configuracion_controller
     Public emailSvc As New email_mngr()
     Public ds As DataSet
 
-
-
     Dim _METHOD As String
     Dim userName As String
     Dim pageName As String
@@ -203,6 +201,8 @@ Partial Class controllers_configuracion_controller
                         generarComplementosDesglose()
                     Case "generarEgresos"
                         generarEgresos()
+                    Case "generarDiot"
+                        generarDiot()
                     Case "getMyQuery"
                         getMyQuery()
                     Case "execMyQuery"
@@ -5048,6 +5048,18 @@ Partial Class controllers_configuracion_controller
         Finally
             excel.Dispose()
         End Try
+    End Function
+
+    Private Async Function generarDiot() As Task
+        ds = exec.generarDiot(rfc, inicio, fin)
+
+        If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
+            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Return
+        Else
+            Response.Write(html.renderFormularioDiot(ds))
+        End If
+
     End Function
 
     Private Function SafeToDouble(value As Object, ci As Globalization.CultureInfo) As Double

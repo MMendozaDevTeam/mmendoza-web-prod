@@ -53,11 +53,18 @@
 
                 </div>
 
+
+
                 <a id="myLink" style="display:none" class="btn btn-success waves-effect">De click para bajar el documento</a>
+
                 <div class="row"><p></p></div>
-                <div id="divCuadroResumen" class="table-responsive">
-                    
+                    <div id="divCuadroResumen" class="table-responsive">                    
                 </div>
+
+                <div class="row"><p></p></div>
+                    <div id="contenedorFormulario"></div>                 
+                </div>
+
                 <div class="row">
                     <div class="col-md-6"><div id="morris-donut-chart-iva8" style="height: 300px; padding-top: 15px;"></div></div>
                     <div class="col-md-6"><div id="morris-donut-chart-iva16" style="height: 300px; padding-top: 15px;"></div></div>

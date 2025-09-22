@@ -1443,29 +1443,101 @@ Public Class global_exec
             db.ExecuteQuery(query.ToString())
             Debug.WriteLine("Consulta ejecutada correctamente. Tablas devueltas: " & db.dataSet.Tables.Count)
 
-            If db.dataSet.Tables.Count > 0 AndAlso db.dataSet.Tables(0).Rows.Count > 0 Then
-                Debug.WriteLine("Filas devueltas: " & db.dataSet.Tables(0).Rows.Count)
-                For i As Integer = 0 To db.dataSet.Tables(0).Rows.Count - 1
-                    Dim valores As New List(Of String)
-                    For j As Integer = 0 To db.dataSet.Tables(0).Columns.Count - 1
-                        valores.Add(db.dataSet.Tables(0).Rows(i)(j).ToString())
-                    Next
-                    Debug.WriteLine("Fila " & i & ": " & String.Join(" | ", valores))
-                Next
-            Else
-                Debug.WriteLine("No hay filas para imprimir.")
-                Debug.WriteLine("SQL Ejecutado: " & Environment.NewLine & query.ToString())
-            End If
+            'If db.dataSet.Tables.Count > 0 AndAlso db.dataSet.Tables(0).Rows.Count > 0 Then
+            '    Debug.WriteLine("Filas devueltas: " & db.dataSet.Tables(0).Rows.Count)
+            '    For i As Integer = 0 To db.dataSet.Tables(0).Rows.Count - 1
+            '        Dim valores As New List(Of String)
+            '        For j As Integer = 0 To db.dataSet.Tables(0).Columns.Count - 1
+            '            valores.Add(db.dataSet.Tables(0).Rows(i)(j).ToString())
+            '        Next
+            '        Debug.WriteLine("Fila " & i & ": " & String.Join(" | ", valores))
+            '    Next
+            'Else
+            '    Debug.WriteLine("No hay filas para imprimir.")
+            '    Debug.WriteLine("SQL Ejecutado: " & Environment.NewLine & query.ToString())
+            'End If
 
             Return db.dataSet
         Catch ex As Exception
             Debug.WriteLine("ERROR en la ejecución SQL: " & ex.Message)
-            Debug.WriteLine("🔎 SQL Ejecutado con error: " & Environment.NewLine & query.ToString())
+            Debug.WriteLine("SQL Ejecutado con error: " & Environment.NewLine & query.ToString())
             Throw
         End Try
     End Function
 
+    Public Function generarDiot(rfc As String, inicio As String, fin As String) As DataSet
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
 
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
+
+        Dim query As New Text.StringBuilder()
+
+        query.AppendLine("IF OBJECT_ID('tempdb..#CFDIConverted') IS NOT NULL DROP TABLE #CFDIConverted;")
+
+        query.AppendLine("SELECT ")
+        query.AppendLine("RFC_Emisor,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN Subtotal * TipoCambio ELSE Subtotal END AS SubtotalMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN Total * TipoCambio ELSE Total END AS TotalMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalRetenidoIVA * TipoCambio ELSE TotalRetenidoIVA END AS TotalRetenidoIVAMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalRetenidoIEPS * TipoCambio ELSE TotalRetenidoIEPS END AS TotalRetenidoIEPSMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalRetenidoISR * TipoCambio ELSE TotalRetenidoISR END AS TotalRetenidoISRMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalRetenidos * TipoCambio ELSE TotalRetenidos END AS TotalRetenidosMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVA * TipoCambio ELSE TotalTrasladadoIVA END AS TotalTrasladadoIVAMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIEPS * TipoCambio ELSE TotalTrasladadoIEPS END AS TotalTrasladadoIEPSMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladado * TipoCambio ELSE TotalTrasladado END AS TotalTrasladadoMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVADieciseis * TipoCambio ELSE TotalTrasladadoIVADieciseis END AS iva16MXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVAExento * TipoCambio ELSE TotalTrasladadoIVAExento END AS ivaExentoMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVACero * TipoCambio ELSE TotalTrasladadoIVACero END AS ivaCeroMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVAOcho * TipoCambio ELSE TotalTrasladadoIVAOcho END AS iva8MXN,")
+        query.AppendLine("rfc_cliente")
+        query.AppendLine("INTO #CFDIConverted")
+        query.AppendLine("FROM facturalo_cfdis")
+        query.AppendLine("WHERE Movimiento = 'Egreso'")
+        query.AppendLine("AND Fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
+        query.AppendLine("AND rfc_cliente = '" & rfc & "'")
+        query.AppendLine("AND TipoComprobante = 'I'")
+
+
+        query.AppendLine("SELECT ")
+        query.AppendLine("RFC_Emisor,")
+        query.AppendLine("SUM([SubtotalMXN])       ")
+        query.AppendLine(",SUM([TotalMXN])")
+        query.AppendLine(",SUM([TotalRetenidoIVAMXN])")
+        query.AppendLine(",SUM([TotalRetenidoIEPSMXN])")
+        query.AppendLine(",SUM([TotalRetenidoISRMXN])")
+        query.AppendLine(",SUM([TotalRetenidosMXN])")
+        query.AppendLine(",SUM([TotalTrasladadoIVAMXN])")
+        query.AppendLine(",SUM([TotalTrasladadoIEPSMXN])")
+        query.AppendLine(",SUM([TotalTrasladadoMXN])")
+        query.AppendLine(",SUM([iva16MXN])")
+        query.AppendLine(",SUM([ivaExentoMXN])")
+        query.AppendLine(",SUM([ivaCeroMXN])")
+        query.AppendLine(",SUM([iva8MXN])    ")
+        query.AppendLine("FROM #CFDIConverted")
+        query.AppendLine("GROUP BY RFC_Emisor")
+
+        Try
+            db.ExecuteQuery(query.ToString())
+            Debug.WriteLine("Consulta ejecutada correctamente.")
+
+            Return db.dataSet
+        Catch ex As Exception
+            Debug.WriteLine("ERROR en la ejecución SQL: " & ex.Message)
+            Debug.WriteLine("SQL Ejecutado con error: " & Environment.NewLine & query.ToString())
+            Throw
+        End Try
+
+    End Function
 
 
 #End Region

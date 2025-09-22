@@ -1790,6 +1790,50 @@ Public Class html_constructor
         Return htmlDiv
     End Function
 
+    Public Function renderFormularioDiot(ds As DataSet) As String
+        Dim htmlDiv As New Text.StringBuilder()
+
+        If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
+            Return "<div class='alert alert-warning'>No hay datos para mostrar</div>"
+        End If
+
+        ' --- Cabecera de tabla ---
+        htmlDiv.AppendLine("<table id='tabla_formulario' class='display nowrap table table-hover table-striped' cellspacing='0' width='100%'>")
+        htmlDiv.AppendLine("  <thead>")
+        htmlDiv.AppendLine("    <tr>")
+
+        For Each col As DataColumn In ds.Tables(0).Columns
+            htmlDiv.AppendLine("      <th>" & col.ColumnName & "</th>")
+        Next
+
+        htmlDiv.AppendLine("      <th>Acciones</th>")
+        htmlDiv.AppendLine("    </tr>")
+        htmlDiv.AppendLine("  </thead>")
+        htmlDiv.AppendLine("  <tbody>")
+
+        ' --- Filas de datos ---
+        For Each row As DataRow In ds.Tables(0).Rows
+            htmlDiv.AppendLine("    <tr>")
+
+            For Each col As DataColumn In ds.Tables(0).Columns
+                Dim valor As String = If(IsDBNull(row(col)), "", row(col).ToString())
+                htmlDiv.AppendLine("      <td><input type='text' name='" & col.ColumnName & "' value='" & valor & "' class='form-control' /></td>")
+            Next
+
+            ' Botón de acción (ejemplo eliminar/guardar)
+            htmlDiv.AppendLine("      <td>")
+            htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-success'>Guardar</button>")
+            htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-danger'>Eliminar</button>")
+            htmlDiv.AppendLine("      </td>")
+
+            htmlDiv.AppendLine("    </tr>")
+        Next
+
+        htmlDiv.AppendLine("  </tbody>")
+        htmlDiv.AppendLine("</table>")
+
+        Return htmlDiv.ToString()
+    End Function
 
 
 

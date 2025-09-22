@@ -2086,7 +2086,103 @@ function xmlToJson(xml) {
     return obj;
 };
 
-function generarDiot() {
+function generarDiot() {    
+
+    $("#myLink").css('display', 'none')
+    $("#myLink").attr('href', '');
+
+    var fecha_desde = $("#tbx_fecha_desde").val()
+    var fecha_hasta = $("#tbx_fecha_hasta").val()
+
+    if (fecha_desde === "" || fecha_hasta === "") {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Ingrese las fechas</div>");
+    } else if (fecha_desde.substring(0, 4) != fecha_hasta.substring(0, 4)) {
+        $("#divCuadroResumen").html("<div class='alert alert-danger'>Las fechas deben de ser del mimo año</div>");
+    } else {
+        var postData = new FormData();
+        postData.append("method", "getClientDataByIDK")
+        postData.append("id_user", id_user)
+        postData.append("userName", userName)
+        postData.append("token", token)
+
+        // Obtiene cliente
+        $.ajax({
+            type: "POST",
+            data: postData,
+            processData: false,
+            contentType: false,
+            url: "/controllers/configuracion_controller.aspx",
+            beforeSend: function () {
+                showLoading();
+            },
+            success: function (data) {
+                //console.log(data);
+                var myObj = JSON.parse(data);
+                var rfc = myObj.Table[0].rfc;
+
+                // Solicitud Generar Diot
+                var postData = new FormData();
+                postData.append("method", "generarDiot");
+                postData.append("rfc", rfc);
+                postData.append("id_user", id_user);
+                postData.append("userName", userName);
+                postData.append("token", token);
+                postData.append("inicio", fecha_desde);
+                postData.append("fin", fecha_hasta);
+
+                $.ajax({
+                    type: "POST",
+                    data: postData,
+                    cache: false,
+                    processData: false,
+                    contentType: false,
+                    url: "/controllers/configuracion_controller.aspx",
+                    success: function (data) {
+                        //console.log("Exito: ", data);
+
+                        $("#contenedorFormulario").html(data);
+                        
+                        if ($.fn.DataTable.isDataTable('#tabla_formulario')) {
+                            $('#tabla_formulario').DataTable().destroy();
+                        }
+                        $('#tabla_formulario').DataTable({
+                            responsive: true,
+                            paging: true,
+                            searching: true,
+                            ordering: true,
+                            language: {
+                                url: "//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"
+                            }
+                        });
+                    },
+                    error: function (data) {
+                        if (data.status === 401) {
+                            logout();
+                        }
+                        if (data.status === 403) {
+                            showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full');
+                        }
+                    }
+                });
+
+            }
+            ,
+            complete: function () {
+                hideLoading();
+            },
+            error: function (data) {
+                if (data.status === 401) {
+                    logout();
+                }
+                if (data.status === 403) {
+                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
+                }
+            }
+        });
+    }
+}
+
+function generarDiotBoveda() {
 
     $("#myLink").css('display', 'none')
     $("#myLink").attr('href', '');
