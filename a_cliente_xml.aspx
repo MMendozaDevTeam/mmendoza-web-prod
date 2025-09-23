@@ -78,7 +78,7 @@
 
             </div>
         </div>
-    </div>
+    
     <!-- /row -->
 
     <!--Morris JavaScript -->

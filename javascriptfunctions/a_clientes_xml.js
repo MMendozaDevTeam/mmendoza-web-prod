@@ -1421,7 +1421,7 @@ function generarCuadros() {
         postData.append("userName", userName)
         postData.append("token", token)
 
-        console.log("Post Data 1: ", postData);
+        //console.log("Post Data 1: ", postData);
 
         $.ajax({
             type: "POST",
@@ -2147,13 +2147,23 @@ function generarDiot() {
                         }
                         $('#tabla_formulario').DataTable({
                             responsive: true,
-                            paging: true,
+                            paging: false,
                             searching: true,
-                            ordering: true,
-                            language: {
-                                url: "//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"
+                            ordering: true,     
+                            columnDefs: [
+                                { targets: '_all', className: 'editable' }
+                            ],
+                            drawCallback: function () {
+                                // Re-aplicar eventos después de cada redibujado
+                                resaltarCeldasEditadas();
                             }
                         });
+
+                        agregarBotonesDescarga();
+                        agregarEstilosCeldasEditadas();
+                        detectarCambiosTabla();
+                        resaltarCeldasEditadas();                                              
+
                     },
                     error: function (data) {
                         if (data.status === 401) {
@@ -2181,7 +2191,6 @@ function generarDiot() {
         });
     }
 }
-
 function generarDiotBoveda() {
 
     $("#myLink").css('display', 'none')
@@ -2544,3 +2553,152 @@ function ingreso() {
 
 
 
+
+// Función principal para leer datos de tabla editable
+function leerDatosTablaEditable() {
+    var datos = [];
+    var headers = [];
+
+    // Obtener headers de la tabla
+    $('#tabla_formulario thead tr th').each(function () {
+        headers.push($(this).text().trim());
+    });
+
+    // Leer cada fila de la tabla incluyendo modificaciones del usuario
+    $('#tabla_formulario tbody tr').each(function () {
+        var fila = {};
+        var filaArray = [];
+
+        $(this).find('td').each(function (index) {
+            var celda = $(this);
+            var valor = '';
+
+            // Verificar si la celda contiene elementos editables
+            var input = celda.find('input[type="text"], input[type="number"]');
+            var select = celda.find('select');
+            var textarea = celda.find('textarea');
+            var checkbox = celda.find('input[type="checkbox"]');
+
+            if (input.length > 0) {
+                valor = input.val() || '';
+            } else if (select.length > 0) {
+                valor = select.val() || '';
+            } else if (textarea.length > 0) {
+                valor = textarea.val() || '';
+            } else if (checkbox.length > 0) {
+                valor = checkbox.is(':checked') ? '1' : '0';
+            } else {
+                // Si no hay elementos editables, tomar el texto de la celda
+                valor = celda.text().trim();
+            }
+
+            // Guardar tanto en objeto como en array
+            if (headers[index]) {
+                fila[headers[index]] = valor;
+            }
+            filaArray.push(valor);
+        });
+
+        datos.push({
+            objeto: fila,
+            array: filaArray
+        });
+    });
+
+    return {
+        headers: headers,
+        datos: datos
+    };
+}
+
+// Función para generar archivo TXT con formato DIOT
+function generarArchivoTxtDiot() {
+    var datosTabla = leerDatosTablaEditable();
+    var contenidoTxt = '';
+
+    // Opción 1: Formato delimitado por pipes (|) - común en DIOT
+    datosTabla.datos.forEach(function (fila) {
+        contenidoTxt += fila.array.join('|') + '\n';
+    });
+
+    // Crear y descargar archivo
+    var blob = new Blob([contenidoTxt], {
+        type: 'text/plain;charset=utf-8'
+    });
+
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'DIOT_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(link.href);
+}
+
+// Función para agregar botones de descarga
+function agregarBotonesDescarga() {
+    var botonesHtml = `
+        <div class="row" style='margin-left: 0px'>
+            <div class="col-12">
+                <div class="btn-group" role="group">
+                    <button type="button" id="btnDescargarTxt" class="btn btn-primary">
+                        <i class="fas fa-download"></i> Descargar TXT
+                    </button>                   
+                </div>
+            </div>
+        </div>
+    `;
+
+    $('#contenedorFormulario').prepend(botonesHtml);
+
+    // Event listeners para los botones
+    $('#btnDescargarTxt').click(function () {
+        generarArchivoTxtDiot();
+    });    
+}
+
+
+// Función para detectar cambios en la tabla
+function detectarCambiosTabla() {
+    var datosOriginales = null;
+
+    // Guardar datos originales al cargar
+    $('#tabla_formulario').on('init.dt', function () {
+        datosOriginales = JSON.stringify(leerDatosTablaEditable());
+    });
+
+    // Detectar cambios
+    $('#tabla_formulario').on('input change', 'input, select, textarea', function () {
+        var datosActuales = JSON.stringify(leerDatosTablaEditable());
+        var haycambios = datosOriginales !== datosActuales;
+
+        // Mostrar indicador de cambios
+        if (haycambios) {
+            $('#btnDescargarTxt').addClass('btn-warning').removeClass('btn-primary');
+            $('#btnDescargarTxt').html('<i class="fas fa-exclamation-triangle"></i> Descargar TXT (Modificado)');
+        }
+    });
+}
+
+// Función para resaltar celdas editadas
+function resaltarCeldasEditadas() {
+    $('#tabla_formulario').on('input change', 'input, select, textarea', function () {
+        $(this).closest('td').addClass('celda-editada');
+    });
+}
+
+// CSS para celdas editadas (agregar al head o a tu CSS)
+function agregarEstilosCeldasEditadas() {
+    var estilos = `
+        <style>
+        .celda-editada {
+            background-color: #fff3cd !important;
+            border-left: 3px solid #ffc107 !important;
+        }
+        .btn-group .btn {
+            margin-right: 5px;
+        }
+        </style>
+    `;
+    $('head').append(estilos);
+}
