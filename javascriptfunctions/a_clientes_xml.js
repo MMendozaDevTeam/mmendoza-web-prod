@@ -2554,7 +2554,6 @@ function ingreso() {
 
 
 
-// Función principal para leer datos de tabla editable
 function leerDatosTablaEditable() {
     var datos = [];
     var headers = [];
@@ -2611,7 +2610,6 @@ function leerDatosTablaEditable() {
     };
 }
 
-// Función para generar archivo TXT con formato DIOT
 function generarArchivoTxtDiot() {
     var datosTabla = leerDatosTablaEditable();
     var contenidoTxt = '';
@@ -2635,7 +2633,6 @@ function generarArchivoTxtDiot() {
     URL.revokeObjectURL(link.href);
 }
 
-// Función para agregar botones de descarga
 function agregarBotonesDescarga() {
     var botonesHtml = `
         <div class="row" style='margin-left: 0px'>
@@ -2657,8 +2654,6 @@ function agregarBotonesDescarga() {
     });    
 }
 
-
-// Función para detectar cambios en la tabla
 function detectarCambiosTabla() {
     var datosOriginales = null;
 
@@ -2680,14 +2675,12 @@ function detectarCambiosTabla() {
     });
 }
 
-// Función para resaltar celdas editadas
 function resaltarCeldasEditadas() {
     $('#tabla_formulario').on('input change', 'input, select, textarea', function () {
         $(this).closest('td').addClass('celda-editada');
     });
 }
 
-// CSS para celdas editadas (agregar al head o a tu CSS)
 function agregarEstilosCeldasEditadas() {
     var estilos = `
         <style>
