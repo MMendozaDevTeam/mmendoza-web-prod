@@ -1499,6 +1499,12 @@ Public Class global_exec
         query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVAExento * TipoCambio ELSE TotalTrasladadoIVAExento END AS ivaExentoMXN,")
         query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVACero * TipoCambio ELSE TotalTrasladadoIVACero END AS ivaCeroMXN,")
         query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVAOcho * TipoCambio ELSE TotalTrasladadoIVAOcho END AS iva8MXN,")
+
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN BaseIVA8 * TipoCambio ELSE BaseIVA8 END AS BaseIVA8,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN BaseIVA16 * TipoCambio ELSE BaseIVA16 END AS BaseIVA16,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN BaseIVA0 * TipoCambio ELSE BaseIVA0 END AS BaseIVA0,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN BaseIVAExento * TipoCambio ELSE BaseIVAExento END AS BaseIVAExento,")
+
         query.AppendLine("rfc_cliente")
         query.AppendLine("INTO #CFDIConverted")
         query.AppendLine("FROM facturalo_cfdis")
@@ -1519,10 +1525,15 @@ Public Class global_exec
         'query.AppendLine(",SUM([TotalTrasladadoIVAMXN])")
         'query.AppendLine(",SUM([TotalTrasladadoIEPSMXN])")
         'query.AppendLine(",SUM([TotalTrasladadoMXN])")
-        query.AppendLine("SUM([iva8MXN])    As 'IVA 8'")
+        'query.AppendLine(",SUM([ivaExentoMXN]) As 'IVA Exento'")
+        'query.AppendLine(",SUM([ivaCeroMXN]) As 'IVA 0'")
+        query.AppendLine("SUM([BaseIVA8]) As 'Base IVA 8'")
+        query.AppendLine(",SUM([iva8MXN])    As 'IVA 8'")
+        query.AppendLine(",SUM([BaseIVA16]) As 'Base IVA 16'")
         query.AppendLine(",SUM([iva16MXN]) As 'IVA 16'")
-        query.AppendLine(",SUM([ivaExentoMXN]) As 'IVA Exento'")
-        query.AppendLine(",SUM([ivaCeroMXN]) As 'IVA 0'")
+        query.AppendLine(",SUM([BaseIVA0]) As 'Base IVA 0'")
+        query.AppendLine(",SUM([BaseIVAExento]) As 'Base IVA Exento'")
+
         query.AppendLine("FROM #CFDIConverted")
         query.AppendLine("GROUP BY RFC_Emisor")
 

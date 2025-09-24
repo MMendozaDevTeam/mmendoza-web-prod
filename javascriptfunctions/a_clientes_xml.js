@@ -2614,9 +2614,39 @@ function generarArchivoTxtDiot() {
     var datosTabla = leerDatosTablaEditable();
     var contenidoTxt = '';
 
-    // Opción 1: Formato delimitado por pipes (|) - común en DIOT
+    let diotObj = {};     
+    
     datosTabla.datos.forEach(function (fila) {
-        contenidoTxt += fila.array.join('|') + '\n';
+        
+        diotObj = {
+            rfc: fila.objeto['RFC_Emisor'] || '',
+            tipoTercero: fila.objeto['RFC_Emisor'] === 'XEXX010101000' ? '05' : fila.objeto['RFC_Emisor'] === 'XAXX010101000' ? '15' : '04',
+
+            // Campos convertidos a enteros
+            base16: convertirAEntero(fila.objeto['Base IVA 16']),
+            iva16: convertirAEntero(fila.objeto['IVA 16']),
+
+            base8: convertirAEntero(fila.objeto['Base IVA 8']),
+            iva8: convertirAEntero(fila.objeto['IVA 8']),
+
+            base0: convertirAEntero(fila.objeto['Base IVA 0']),
+            iva0: convertirAEntero(fila.objeto['IVA 0']),
+
+            baseExento: convertirAEntero(fila.objeto['Base Exento']),
+            exento: convertirAEntero(fila.objeto['IVA Exento'])
+        };
+
+        // Validación iva no exceda la cantidad calculada por el SAT
+        diotObj.iva16 = Math.round(diotObj.base16 * 0.16) < diotObj.iva16 ? diotObj.iva16 - 1 : diotObj.iva16;
+        diotObj.iva8 = Math.round(diotObj.base8 * 0.08) < diotObj.iva8 ? diotObj.iva8 - 1 : diotObj.iva8;        
+
+        //console.log(fila.objeto)
+        //console.log(diotObj.iva16)
+
+        if (diotObj.iva8 > 0 || diotObj.iva16 > 0 || diotObj.baseExento > 0 || diotObj.base0 > 0 || diotObj.base8 || diotObj.base16) {
+            contenidoTxt += `${diotObj.tipoTercero}|85|${diotObj.rfc}|||||${diotObj.base8 > 0 ? diotObj.base8 : ''}||||${diotObj.base16 > 0 ? diotObj.base16 : ''}||||||${diotObj.iva8 > 0 ? diotObj.iva8 : ''}||||${diotObj.iva16 > 0 ? diotObj.iva16 : ''}||||||||||||||||||||||||||||${diotObj.baseExento > 0 ? diotObj.baseExento : ''}|${diotObj.base0 > 0 ? diotObj.base0 : ''}|||01\n`;        
+        }
+        
     });
 
     // Crear y descargar archivo
@@ -2631,6 +2661,15 @@ function generarArchivoTxtDiot() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(link.href);
+}
+
+function convertirAEntero(valor) {
+    // Remover espacios y reemplazar comas por puntos
+    const valorLimpio = String(valor).replace(/,/g, '.').trim();
+
+    // Convertir a número y redondear
+    const numero = parseFloat(valorLimpio) || 0;
+    return Math.round(numero);
 }
 
 function agregarBotonesDescarga() {

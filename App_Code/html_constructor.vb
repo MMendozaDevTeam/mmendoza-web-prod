@@ -1815,24 +1815,70 @@ Public Class html_constructor
         For Each row As DataRow In ds.Tables(0).Rows
             htmlDiv.AppendLine("    <tr>")
 
+            Dim isFirstColumn As Boolean = True
+
             For Each col As DataColumn In ds.Tables(0).Columns
                 Dim valor As String = If(IsDBNull(row(col)), "", row(col).ToString())
-                htmlDiv.AppendLine("      <td><input type='text' name='" & col.ColumnName & "' value='" & valor & "' class='form-control' /></td>")
-            Next
 
-            ' Botón de acción (ejemplo eliminar/guardar)
-            'htmlDiv.AppendLine("      <td>")
-            'htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-success'>Guardar</button>")
-            'htmlDiv.AppendLine("         <button type='button' class='btn btn-sm btn-danger'>Eliminar</button>")
-            'htmlDiv.AppendLine("      </td>")
+                If IsNumericColumn(col.ColumnName) Then
+                    valor = RoundToInteger(valor)
+                End If
+
+                ' El primer elemento es solo texto, el resto son inputs de formulario
+                If isFirstColumn Then
+                    htmlDiv.AppendLine("      <td>" & valor & "</td>")
+                    isFirstColumn = False
+                Else
+                    htmlDiv.AppendLine("      <td><input type='text' name='" & col.ColumnName & "' value='" & valor & "' class='form-control' /></td>")
+                End If
+            Next
 
             htmlDiv.AppendLine("    </tr>")
         Next
+
 
         htmlDiv.AppendLine("  </tbody>")
         htmlDiv.AppendLine("</table>")
 
         Return htmlDiv.ToString()
+    End Function
+
+    ' Función para redondear valores numéricos a enteros
+    Private Function RoundToInteger(value As Object) As String
+        If IsDBNull(value) OrElse value Is Nothing Then
+            Return "0"
+        End If
+
+        Dim numericValue As Double
+        If Double.TryParse(value.ToString(), numericValue) Then
+            ' Redondeo personalizado usando Floor y Ceiling
+            Dim rounded As Integer
+
+            If (numericValue - Math.Floor(numericValue)) = 0.5 Then
+                ' Si es exactamente .5, usar Floor (redondear hacia abajo)
+                rounded = CInt(Math.Floor(numericValue))
+            Else
+                ' Para otros casos, usar redondeo normal
+                rounded = CInt(Math.Round(numericValue, 0))
+            End If
+
+            Return rounded.ToString()
+        Else
+            Return value.ToString()
+        End If
+    End Function
+
+    Private Function IsNumericColumn(columnName As String) As Boolean
+        Dim numericColumns As String() = {
+            "monto", "pago", "pendiente", "total", "subtotal", "iva", "iva8", "iva16",
+            "retISR", "retIVA", "totaltrasladados", "totalretenidos", "descuento",
+            "inversion", "porcentaje", "valorunitario", "importe", "cantidad",
+            "balance", "current_balance", "pago_realizado", "monto_original",
+            "monto_pendiente", "Base IVA 8", "Base IVA 16", "Base IVA 0", "Base IVA Exento",
+            "IVA 8", "IVA 16"
+        }
+
+        Return numericColumns.Any(Function(col) columnName.ToLower().Contains(col.ToLower()))
     End Function
 
 

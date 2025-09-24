@@ -118,7 +118,7 @@
 
                             <div class="button-item">
                                 <button type="button" onclick="generarDiot()" class="btn btn-success waves-effect waves-light btn-uniform">
-                                    <i class="fa fa-file-excel-o"></i>&nbsp; Generar Diot
+                                    <i class="fa fa-file-excel-o"></i>&nbsp; Generar DIOT
                                 </button>
                             </div>
 
