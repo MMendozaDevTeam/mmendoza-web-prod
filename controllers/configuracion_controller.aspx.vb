@@ -793,7 +793,7 @@ Partial Class controllers_configuracion_controller
 
     Private Sub cargarListaDeClientes()
         If exec.userHasPageAccess(userName, "clientes") Then
-            ds = exec.cargarListaDeClientes()
+            ds = exec.cargarListaDeClientes(userName)
             If ds.Tables(0).Rows.Count > 0 Then
                 Response.Write(html.renderClientesTable(ds))
             Else
