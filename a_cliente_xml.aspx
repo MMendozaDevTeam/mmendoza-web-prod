@@ -296,19 +296,13 @@
             }
         }
         
-        function ejecutarGenerarComplementosDesglose() {
+        function ejecutarGenerarComplementosDesglose() {                     
             var useBoveda = shouldUseBoveda();
             if (useBoveda) {
-                // La función para desglose en Boveda ya existe en el JS
-                generarComplementosDesglose();
+                generarComplementosDesgloseBoveda();
             } else {
-                // Crear función para base de datos si no existe
-                if (typeof generarComplementosDesgloseBaseDatos === 'function') {
-                    generarComplementosDesgloseBaseDatos();
-                } else {
-                    showToaster('Función de desglose para base de datos no implementada', 'Información', 'info', 'center');
-                }
-            }
+                generarComplementosDesglose();
+            }          
         }
         
         function ejecutarGenerarDiot() {
@@ -321,17 +315,7 @@
         }
         
         function ejecutarGenerarEgresos() {
-            var useBoveda = shouldUseBoveda();
-            if (useBoveda) {
-                // Crear función para Boveda si no existe
-                if (typeof generarEgresosBoveda === 'function') {
-                    generarEgresosBoveda();
-                } else {
-                    showToaster('Función de egresos para Bóveda no implementada', 'Información', 'info', 'center');
-                }
-            } else {
-                generarEgresos();
-            }
+            generarEgresos();
         }
     </script>
 

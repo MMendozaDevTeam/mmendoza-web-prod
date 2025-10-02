@@ -197,6 +197,8 @@ Partial Class controllers_configuracion_controller
                         generarComplementos()
                     Case "generarComplementosBaseDatos"
                         generarComplementosBaseDatos()
+                    Case "generarComplementosDesgloseBaseDatos"
+                        generarComplementosDesgloseBaseDatos()
                     Case "generarComplementosDesglose"
                         generarComplementosDesglose()
                     Case "generarEgresos"
@@ -4677,8 +4679,6 @@ Partial Class controllers_configuracion_controller
     End Function
 
     Private Async Function generarComplementosBaseDatos() As Task
-        'Debug.WriteLine("Parametros peticion: " & isChecked_PUE)
-
         ds = exec.generarComplemento(rfc, inicio, fin)
 
         If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
@@ -4705,6 +4705,38 @@ Partial Class controllers_configuracion_controller
         facturasData = ja.ToString(Newtonsoft.Json.Formatting.None)
 
         Await generarComplementos()
+    End Function
+
+    Private Async Function generarComplementosDesgloseBaseDatos() As Task
+        'Debug.WriteLine("Parametros peticion: " & isChecked_PUE)
+        Debug.WriteLine("Parametros peticion: " & inicio & " Fecha Fin: " & fin)
+
+        ds = exec.generarComplementoDesglose(rfc, inicio, fin)
+
+        If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
+            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Return
+        End If
+
+        Dim ja As New JArray()
+
+        For Each row As DataRow In ds.Tables(0).Rows
+            Dim arr As New JArray()
+
+            For Each col As DataColumn In ds.Tables(0).Columns
+                If row.IsNull(col) Then
+                    arr.Add("")  ' si es NULL lo dejamos vacío
+                Else
+                    arr.Add(row(col).ToString())
+                End If
+            Next
+
+            ja.Add(arr)
+        Next
+
+        facturasData = ja.ToString(Newtonsoft.Json.Formatting.None)
+
+        Await generarComplementosDesglose()
     End Function
 
     Private Async Function generarComplementos() As Task
@@ -5156,6 +5188,7 @@ Partial Class controllers_configuracion_controller
 
         ' Populate myTable
         For Each factRow In factObject
+            'Dim mEmi As Integer = Month(Convert.ToDateTime(Convert.ToString(factRow(11))))
             Dim mEmi As Integer = Month(Convert.ToDateTime(Convert.ToString(factRow(1))))
             Dim mEmiNombre As String = getMes(Convert.ToInt32(mEmi))
             myTable.Rows.Add(
@@ -5278,7 +5311,7 @@ Partial Class controllers_configuracion_controller
                 dsFact.Tables.Add(dtINor) ' pago
 
                 For j = 0 To totalRows - 1
-                    If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) AndAlso myTable.Rows(j)("tipoDeComprobante").ToString() = "Pago" Then
+                    If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) AndAlso myTable.Rows(j)("tipoDeComprobante").ToString() = "Pago" Or myTable.Rows(j)("tipoDeComprobante").ToString() = "P" Then
                         Debug.WriteLine("Populate rows")
                         dsFact.Tables(0).Rows.Add(myTable.Rows(j).ItemArray)
                     End If

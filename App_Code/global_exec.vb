@@ -1399,6 +1399,133 @@ Public Class global_exec
         End Try
     End Function
 
+    Public Function generarComplementoDesglose(rfc As String, inicio As String, fin As String) As DataSet
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
+
+        Dim query As New Text.StringBuilder()
+
+        query.AppendLine("SELECT")
+        query.AppendLine("c.UUID                AS UUID_Pago,")
+        query.AppendLine("c.Fecha               AS FechaCFDI_Pago,")
+        query.AppendLine("c.RFC_Emisor,")
+        query.AppendLine("c.RazonSocialEmisor,")
+        query.AppendLine("c.RegimenFiscal,")
+        query.AppendLine("c.RFC_Receptor,")
+        query.AppendLine("c.RazonSocialReceptor,")
+        query.AppendLine("c.RegimenFiscalReceptor,")
+
+        query.AppendLine("p.fecha_pago,")
+        query.AppendLine("p.forma_pago,")
+        query.AppendLine("p.moneda,")
+        query.AppendLine("p.tipoCambio,")
+        query.AppendLine("p.monto_total_pagos,")
+        query.AppendLine("p.no_operacion,")
+        query.AppendLine("p.emisorCuentaOrdenante,")
+        query.AppendLine("p.bancoOrdenante,")
+        query.AppendLine("p.cuentaOrdenante,")
+        query.AppendLine("p.emisorCuentaBeneficiaria,")
+        query.AppendLine("p.cuentaBeneficiaria,")
+
+        query.AppendLine("cfdi_rel.UUID,")
+        query.AppendLine("cfdi_rel.Serie,")
+        query.AppendLine("cfdi_rel.Folio,")
+        query.AppendLine("cfdi_rel.Moneda,")
+        query.AppendLine("dr.equivalencia,")
+        query.AppendLine("dr.numParcialidad,")
+        query.AppendLine("dr.saldo_anterior,")
+        query.AppendLine("dr.saldo_pagado,")
+        query.AppendLine("dr.saldo_insoluto,")
+        query.AppendLine("dr.objetoImpuesto, ")
+        query.AppendLine("cfdi_rel.MetodoPago,")
+        query.AppendLine("cfdi_rel.Fecha,")
+        query.AppendLine("cfdi_rel.TipoPago,")
+        query.AppendLine("'0',") 'query.AppendLine("-- condiciones pago")
+        query.AppendLine("cfdi_rel.Subtotal,")
+        query.AppendLine("cfdi_rel.Descuento,")
+        query.AppendLine("cfdi_rel.Moneda,")
+        query.AppendLine("cfdi_rel.tipoCambio, ")
+        query.AppendLine("cfdi_rel.Total,")
+        query.AppendLine("c.TipoComprobante,")
+        query.AppendLine("cfdi_rel.exportacion,")
+        query.AppendLine("cfdi_rel.MetodoPago,")
+
+        query.AppendLine("cfdi_rel.TotalTrasladado,")
+        query.AppendLine("cfdi_rel.TotalRetenidos,")
+
+        query.AppendLine("cfdi_rel.BaseIVA16,")
+        query.AppendLine("CASE WHEN cfdi_rel.BaseIVA16 IS NOT NULL THEN '002' END,")
+        query.AppendLine("CASE WHEN cfdi_rel.BaseIVA16 IS NOT NULL THEN 'Tasa' END,")
+        query.AppendLine("CASE WHEN cfdi_rel.BaseIVA16 IS NOT NULL THEN '0.160000' END,")
+        query.AppendLine("cfdi_rel.TotalTrasladadoIVADieciseis,")
+
+        query.AppendLine("'0',") 'Base Retenidos
+        query.AppendLine("cfdi_rel.TotalRetenidos,")
+
+        query.AppendLine("cfdi_rel.BaseIVA8,")
+        query.AppendLine("CASE WHEN cfdi_rel.BaseIVA8 IS NOT NULL THEN '002' END,")
+        query.AppendLine("CASE WHEN cfdi_rel.BaseIVA8 IS NOT NULL THEN 'Tasa' END,")
+        query.AppendLine("CASE WHEN cfdi_rel.BaseIVA8 IS NOT NULL THEN '0.08' END,")
+        query.AppendLine("cfdi_rel.TotalTrasladadoIVAOcho,")
+
+        query.AppendLine("CASE WHEN cfdi_rel.TotalTrasladadoIVAExento > 0 THEN cfdi_rel.BaseIVAExento END,")
+        query.AppendLine("cfdi_rel.TotalTrasladadoIVAExento,")
+        query.AppendLine("CASE WHEN cfdi_rel.TotalTrasladadoIVAExento IS NOT NULL THEN 'Exento' END")
+
+
+
+        query.AppendLine("FROM facturalo_cfdis c")
+        query.AppendLine("INNER JOIN facturalo_pagos p")
+        query.AppendLine("    ON c.UUID = p.UUID")
+        query.AppendLine("   AND c.rfc_cliente = p.rfc_cliente")
+        query.AppendLine("INNER JOIN facturalo_pago_doc_relacionado dr")
+        query.AppendLine("    ON dr.pago_id = p.Id")
+        query.AppendLine("LEFT JOIN facturalo_cfdis cfdi_rel")
+        query.AppendLine("    ON cfdi_rel.UUID = dr.uuid_doc_relacionado")
+        query.AppendLine("   AND cfdi_rel.rfc_cliente = c.rfc_cliente")
+        query.AppendLine("WHERE c.rfc_cliente = '" & rfc & "'")
+        query.AppendLine("  AND p.fecha_pago BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
+        query.AppendLine("ORDER BY p.fecha_pago, c.UUID;")
+
+        Try
+            db.ExecuteQuery(query.ToString())
+            Debug.WriteLine("Consulta ejecutada correctamente. Tablas devueltas: " & db.dataSet.Tables.Count)
+
+            'If db.dataSet.Tables.Count > 0 AndAlso db.dataSet.Tables(0).Rows.Count > 0 Then
+            '    Debug.WriteLine("Filas devueltas: " & db.dataSet.Tables(0).Rows.Count)
+            '    For i As Integer = 0 To db.dataSet.Tables(0).Rows.Count - 1
+            '        Dim valores As New List(Of String)
+            '        For j As Integer = 0 To db.dataSet.Tables(0).Columns.Count - 1
+            '            valores.Add(db.dataSet.Tables(0).Rows(i)(j).ToString())
+            '        Next
+            '        Debug.WriteLine("Fila " & i & ": " & String.Join(" | ", valores))
+            '    Next
+            'Else
+            '    Debug.WriteLine("No hay filas para imprimir.")
+            '    Debug.WriteLine("SQL Ejecutado: " & Environment.NewLine & query.ToString())
+            'End If
+            'Debug.WriteLine("SQL Ejecutado con error: " & Environment.NewLine & query.ToString())
+
+            Return db.dataSet
+        Catch ex As Exception
+            Debug.WriteLine("ERROR en la ejecución SQL: " & ex.Message)
+            Debug.WriteLine("SQL Ejecutado con error: " & Environment.NewLine & query.ToString())
+            Throw
+        End Try
+    End Function
+
     Public Function generarComplemento(rfc As String, inicio As String, fin As String) As DataSet
 
         Dim fromDate As DateTime
