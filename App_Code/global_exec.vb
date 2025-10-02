@@ -1484,8 +1484,6 @@ Public Class global_exec
         query.AppendLine("cfdi_rel.TotalTrasladadoIVAExento,")
         query.AppendLine("CASE WHEN cfdi_rel.TotalTrasladadoIVAExento IS NOT NULL THEN 'Exento' END")
 
-
-
         query.AppendLine("FROM facturalo_cfdis c")
         query.AppendLine("INNER JOIN facturalo_pagos p")
         query.AppendLine("    ON c.UUID = p.UUID")
@@ -1496,8 +1494,8 @@ Public Class global_exec
         query.AppendLine("    ON cfdi_rel.UUID = dr.uuid_doc_relacionado")
         query.AppendLine("   AND cfdi_rel.rfc_cliente = c.rfc_cliente")
         query.AppendLine("WHERE c.rfc_cliente = '" & rfc & "'")
-        query.AppendLine("  AND p.fecha_pago BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
-        query.AppendLine("ORDER BY p.fecha_pago, c.UUID;")
+        query.AppendLine("  AND c.fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
+        query.AppendLine("ORDER BY p.fecha_pago;")
 
         Try
             db.ExecuteQuery(query.ToString())
@@ -1579,8 +1577,8 @@ Public Class global_exec
         query.AppendLine("    ON cfdi_rel.UUID = dr.uuid_doc_relacionado")
         query.AppendLine("   AND cfdi_rel.rfc_cliente = c.rfc_cliente")
         query.AppendLine("WHERE c.rfc_cliente = '" & rfc & "'")
-        query.AppendLine("  AND p.fecha_pago BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
-        query.AppendLine("ORDER BY p.fecha_pago, c.UUID;")
+        query.AppendLine("  AND c.fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
+        query.AppendLine("ORDER BY c.fecha")
 
         Try
             db.ExecuteQuery(query.ToString())

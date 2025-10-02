@@ -5255,7 +5255,7 @@ Partial Class controllers_configuracion_controller
         )
         Next
 
-        myTable.DefaultView.Sort = "fechaEmision asc"
+        'myTable.DefaultView.Sort = "fechaEmision asc"
         myTable = myTable.DefaultView.ToTable()
 
         ' Print myTable contents
