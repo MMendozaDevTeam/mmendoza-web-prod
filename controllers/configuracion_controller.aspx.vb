@@ -4984,7 +4984,7 @@ Partial Class controllers_configuracion_controller
                                     Dim maxRetries As Integer = 8
                                     Dim attempt As Integer = 1
                                     Dim success As Boolean = False
-                                    Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaEmision").ToString())
+                                    Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaPago").ToString())
                                     Do While attempt < maxRetries AndAlso Not success
                                         Try
                                             Dim firstDate As String = dateemi.AddDays(-attempt).ToString("dd-MM-yyyy")
