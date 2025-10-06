@@ -1,4 +1,5 @@
-﻿Imports System.Data
+﻿Imports System.Activities.Statements
+Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Diagnostics
 Imports System.IO
@@ -1677,6 +1678,91 @@ Public Class global_exec
 
         query.AppendLine("FROM #CFDIConverted")
         query.AppendLine("GROUP BY RFC_Emisor")
+
+        Try
+            db.ExecuteQuery(query.ToString())
+            Debug.WriteLine("Consulta ejecutada correctamente.")
+
+            Return db.dataSet
+        Catch ex As Exception
+            Debug.WriteLine("ERROR en la ejecución SQL: " & ex.Message)
+            Debug.WriteLine("SQL Ejecutado con error: " & Environment.NewLine & query.ToString())
+            Throw
+        End Try
+
+    End Function
+
+    Public Function generarEgresos(rfc As String, inicio As String, fin As String) As DataSet
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        ' Validar y convertir fechas con formato explícito
+        If Not DateTime.TryParseExact(inicio, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, fromDate) Then
+            Throw New Exception("Formato de fecha 'inicio' inválido: " & inicio)
+        End If
+        If Not DateTime.TryParseExact(fin, "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.None, toDate) Then
+            Throw New Exception("Formato de fecha 'fin' inválido: " & fin)
+        End If
+
+        Dim fromDateSql As String = fromDate.ToString("yyyy-MM-dd")
+        Dim toDateSql As String = toDate.ToString("yyyy-MM-dd")
+
+        Dim query As New Text.StringBuilder()
+
+        query.AppendLine("IF OBJECT_ID('tempdb..#CFDIConverted') IS NOT NULL DROP TABLE #CFDIConverted;")
+
+        query.AppendLine("SELECT ")
+        query.AppendLine("UUID,")
+        query.AppendLine("Fecha,")
+        query.AppendLine("RFC_Emisor,")
+        query.AppendLine("RegimenFiscal,")
+        query.AppendLine("RFC_Receptor,")
+        query.AppendLine("RegimenFiscalReceptor,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVAOcho * TipoCambio ELSE TotalTrasladadoIVAOcho END AS iva8MXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladadoIVADieciseis * TipoCambio ELSE TotalTrasladadoIVADieciseis END AS iva16MXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalTrasladado * TipoCambio ELSE TotalTrasladado END AS TotalTrasladadoMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalRetenidoISR * TipoCambio ELSE TotalRetenidoISR END AS TotalRetenidoISRMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalRetenidoIVA * TipoCambio ELSE TotalRetenidoIVA END AS TotalRetenidoIVAMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN TotalRetenidos * TipoCambio ELSE TotalRetenidos END AS TotalRetenidosMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN Subtotal * TipoCambio ELSE Subtotal END AS SubtotalMXN,")
+        query.AppendLine("CASE WHEN Moneda = 'USD' THEN Total * TipoCambio ELSE Total END AS TotalMXN,")
+        query.AppendLine("Moneda,")
+        query.AppendLine("Descuento,")
+        query.AppendLine("TipoComprobante,")
+        query.AppendLine("MetodoPago,")
+        query.AppendLine("TipoPago,")
+        query.AppendLine("UsoCFDI")
+
+        query.AppendLine("INTO #CFDIConverted")
+        query.AppendLine("FROM facturalo_cfdis")
+        query.AppendLine("WHERE TipoComprobante = 'E'")
+        query.AppendLine("AND Fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
+        query.AppendLine("AND rfc_cliente = '" & rfc & "'")
+
+
+        query.AppendLine("SELECT ")
+        query.AppendLine("UUID,")
+        query.AppendLine("Fecha,")
+        query.AppendLine("RFC_Emisor,")
+        query.AppendLine("RegimenFiscal,")
+        query.AppendLine("RFC_Receptor,")
+        query.AppendLine("RegimenFiscalReceptor,")
+        query.AppendLine("iva8MXN,")
+        query.AppendLine("iva16MXN,")
+        query.AppendLine("TotalTrasladadoMXN,")
+        query.AppendLine("TotalRetenidoISRMXN,")
+        query.AppendLine("TotalRetenidoIVAMXN,")
+        query.AppendLine("TotalRetenidosMXN,")
+        query.AppendLine("SubtotalMXN,")
+        query.AppendLine("TotalMXN,")
+        query.AppendLine("Moneda,")
+        query.AppendLine("Descuento,")
+        query.AppendLine("TipoComprobante,")
+        query.AppendLine("MetodoPago,")
+        query.AppendLine("TipoPago,")
+        query.AppendLine("UsoCFDI")
+
+        query.AppendLine("FROM #CFDIConverted")
 
         Try
             db.ExecuteQuery(query.ToString())

@@ -315,7 +315,13 @@
         }
         
         function ejecutarGenerarEgresos() {
-            generarEgresos();
+
+            var useBoveda = shouldUseBoveda();
+            if (useBoveda) {
+                generarEgresosBoveda();
+            } else {                
+                generarEgresos();
+            }            
         }
     </script>
 

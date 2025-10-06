@@ -203,6 +203,8 @@ Partial Class controllers_configuracion_controller
                         generarComplementosDesglose()
                     Case "generarEgresos"
                         generarEgresos()
+                    Case "generarEgresosBaseDatos"
+                        generarEgresosBaseDatos()
                     Case "generarDiot"
                         generarDiot()
                     Case "getMyQuery"
@@ -6155,6 +6157,37 @@ Partial Class controllers_configuracion_controller
     '    End Try
     'End Function
 
+    Private Async Function generarEgresosBaseDatos() As Task
+
+        'Debug.WriteLine("Parametros peticion: " & inicio & " Fecha Fin: " & fin)
+
+        ds = exec.generarEgresos(rfc, inicio, fin)
+
+        If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
+            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Return
+        End If
+
+        Dim ja As New JArray()
+
+        For Each row As DataRow In ds.Tables(0).Rows
+            Dim arr As New JArray()
+
+            For Each col As DataColumn In ds.Tables(0).Columns
+                If row.IsNull(col) Then
+                    arr.Add("")  ' si es NULL lo dejamos vacío
+                Else
+                    arr.Add(row(col).ToString())
+                End If
+            Next
+
+            ja.Add(arr)
+        Next
+
+        facturasData = ja.ToString(Newtonsoft.Json.Formatting.None)
+
+        Await generarEgresos()
+    End Function
     Private Async Function generarEgresos() As Task
         'Obtener cliente 
         ds = exec.getClientDataByID(id_user)
@@ -6162,9 +6195,6 @@ Partial Class controllers_configuracion_controller
 
         'Parsear data api e inicializa estructura tabla
         Dim factObject = JValue.Parse(facturasData)
-
-        Debug.WriteLine(factObject)
-
 
         Dim myTable As DataTable = New DataTable()
 
