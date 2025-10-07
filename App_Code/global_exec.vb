@@ -1550,14 +1550,16 @@ Public Class global_exec
         query.AppendLine("    c.RegimenFiscal,")
         query.AppendLine("    c.RFC_Receptor,")
         query.AppendLine("    c.RegimenFiscalReceptor,")
-        query.AppendLine("    cfdi_rel.TotalTrasladadoIVAOcho      AS iva8,")
-        query.AppendLine("    cfdi_rel.TotalTrasladadoIVADieciseis AS iva16,")
-        query.AppendLine("    cfdi_rel.TotalTrasladado             AS TotalImpuestosTrasladados,")
-        query.AppendLine("    cfdi_rel.TotalRetenidoISR            AS retISR,")
-        query.AppendLine("    cfdi_rel.TotalRetenidoIVA            AS retIVA,")
-        query.AppendLine("    cfdi_rel.TotalRetenidos              AS TotalImpuestosRetenidos,")
-        query.AppendLine("    cfdi_rel.Subtotal,")
-        query.AppendLine("    cfdi_rel.Total,")
+
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.TotalTrasladadoIVAOcho * cfdi_rel.TipoCambio ELSE cfdi_rel.TotalTrasladadoIVAOcho END,")
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.TotalTrasladadoIVADieciseis * cfdi_rel.TipoCambio ELSE cfdi_rel.TotalTrasladadoIVADieciseis END,")
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.TotalTrasladado * cfdi_rel.TipoCambio ELSE cfdi_rel.TotalTrasladado END,")
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.TotalRetenidoISR * cfdi_rel.TipoCambio ELSE cfdi_rel.TotalRetenidoISR END,")
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.TotalRetenidoIVA * cfdi_rel.TipoCambio ELSE cfdi_rel.TotalRetenidoIVA END,")
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.TotalRetenidos * cfdi_rel.TipoCambio ELSE cfdi_rel.TotalRetenidos END,")
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.Subtotal * cfdi_rel.TipoCambio ELSE cfdi_rel.Subtotal END,")
+        query.AppendLine("    CASE WHEN cfdi_rel.Moneda = 'USD' THEN cfdi_rel.Total * cfdi_rel.TipoCambio ELSE cfdi_rel.Total END,")
+
         query.AppendLine("    p.Moneda                             AS MonedaPago,")
         query.AppendLine("    c.Movimiento                         AS Clasificación,")
         query.AppendLine("    cfdi_rel.Descuento,")
@@ -1566,7 +1568,6 @@ Public Class global_exec
         query.AppendLine("    c.MetodoPago,")
         query.AppendLine("    c.UsoCFDI                            AS Uso_CFDI,")
         query.AppendLine("    p.fecha_pago")
-
 
         query.AppendLine("FROM facturalo_cfdis c")
         query.AppendLine("INNER JOIN facturalo_pagos p")

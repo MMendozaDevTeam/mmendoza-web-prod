@@ -4769,7 +4769,7 @@ Partial Class controllers_configuracion_controller
         Dim TotalImpuestosRetenidos As DataColumn = New DataColumn("TotalImpuestosRetenidos")
         Dim subtotal As DataColumn = New DataColumn("subtotal")
         Dim total As DataColumn = New DataColumn("total")
-        Dim Moneda As DataColumn = New DataColumn("Moneda")
+        Dim Moneda As DataColumn = New DataColumn("Moneda")  'Moneda Pago
         Dim clasificacion As DataColumn = New DataColumn("clasificacion")
         Dim descuento As DataColumn = New DataColumn("descuento")
         Dim TipodeComprobante As DataColumn = New DataColumn("TipodeComprobante")
@@ -4876,7 +4876,7 @@ Partial Class controllers_configuracion_controller
 
                 For j = 0 To totalRows - 1
                     If myTable.Rows(j)("mesNombreEmision").ToString() = myWorkSheets(i) Then
-                        Debug.WriteLine("Populate rows")
+                        'Debug.WriteLine("Populate rows")
                         If (myTable.Rows(j)("TipodeComprobante").ToString() = "Pago" Or myTable.Rows(j)("TipodeComprobante").ToString() = "P") Then
                             dsFact.Tables(0).Rows.Add(myTable.Rows(j)("mesEmision").ToString(),
                                                       myTable.Rows(j)("mesNombreEmision").ToString(),
@@ -4978,38 +4978,40 @@ Partial Class controllers_configuracion_controller
 
                 If dsFact.Tables(0).Rows.Count > 0 Then
                     For a = 0 To dsFact.Tables(0).Rows.Count - 1
-                        Select Case dsFact.Tables(0).Rows(a)("Moneda").ToString()
-                            Case "MXN"
-                                tipocambio = "1"
-                            Case "USD"
-                                Try
-                                    Dim maxRetries As Integer = 8
-                                    Dim attempt As Integer = 1
-                                    Dim success As Boolean = False
-                                    Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaPago").ToString())
-                                    Do While attempt < maxRetries AndAlso Not success
-                                        Try
-                                            Dim firstDate As String = dateemi.AddDays(-attempt).ToString("dd-MM-yyyy")
-                                            Dim secondDate As String = dateemi.ToString("dd-MM-yyyy")
-                                            Dim url As String = "https://sidofqa.segob.gob.mx/dof/sidof/indicadores/158/" & firstDate & "/" & secondDate
-                                            Dim response As String = Await MakeHttpRequest(url)
-                                            For Each value As String In ReadJsonArrayElements(response, "ListaIndicadores", "valor")
-                                                tipocambio = value
-                                                success = True
-                                            Next
-                                        Catch ex As Exception
-                                            attempt += 1
-                                            If attempt = maxRetries Then
-                                                tipocambio = "1"
-                                            End If
-                                        End Try
-                                    Loop
-                                Catch ex As Exception
-                                    Debug.WriteLine(ex)
-                                End Try
-                            Case Else
-                                tipocambio = "1"
-                        End Select
+                        'tipocambio = "1"
+
+                        'Select Case dsFact.Tables(0).Rows(a)("Moneda").ToString()
+                        '    Case "MXN"
+                        '        tipocambio = "1"
+                        '    Case "USD"
+                        '        Try
+                        '            Dim maxRetries As Integer = 8
+                        '            Dim attempt As Integer = 1
+                        '            Dim success As Boolean = False
+                        '            Dim dateemi As DateTime = Convert.ToDateTime(dsFact.Tables(0).Rows(a)("fechaPago").ToString())
+                        '            Do While attempt < maxRetries AndAlso Not success
+                        '                Try
+                        '                    Dim firstDate As String = dateemi.AddDays(-attempt).ToString("dd-MM-yyyy")
+                        '                    Dim secondDate As String = dateemi.ToString("dd-MM-yyyy")
+                        '                    Dim url As String = "https://sidofqa.segob.gob.mx/dof/sidof/indicadores/158/" & firstDate & "/" & secondDate
+                        '                    Dim response As String = Await MakeHttpRequest(url)
+                        '                    For Each value As String In ReadJsonArrayElements(response, "ListaIndicadores", "valor")
+                        '                        tipocambio = value
+                        '                        success = True
+                        '                    Next
+                        '                Catch ex As Exception
+                        '                    attempt += 1
+                        '                    If attempt = maxRetries Then
+                        '                        tipocambio = "1"
+                        '                    End If
+                        '                End Try
+                        '            Loop
+                        '        Catch ex As Exception
+                        '            Debug.WriteLine(ex)
+                        '        End Try
+                        '    Case Else
+                        '        tipocambio = "1"
+                        'End Select
 
 
                         Dim fechaStr As String = dsFact.Tables(0).Rows(a)("fechaPago").ToString()
@@ -5032,15 +5034,27 @@ Partial Class controllers_configuracion_controller
                         ws.SetValue(excelRow, 5, dsFact.Tables(0).Rows(a)("rfcReceptor").ToString())
                         ws.SetValue(excelRow, 6, dsFact.Tables(0).Rows(a)("RegimenFiscalReceptor").ToString())
                         ws.Cells(excelRow, 1, excelRow, 6).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        ws.SetValue(excelRow, 8, SafeToDouble(dsFact.Tables(0).Rows(a)("subtotal"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 9, SafeToDouble(dsFact.Tables(0).Rows(a)("iva8"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 10, SafeToDouble(dsFact.Tables(0).Rows(a)("iva16"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 11, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 12, SafeToDouble(dsFact.Tables(0).Rows(a)("retISR"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 13, SafeToDouble(dsFact.Tables(0).Rows(a)("retIVA"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 14, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 15, SafeToDouble(dsFact.Tables(0).Rows(a)("descuento"), ci) * SafeToDouble(tipocambio, ci))
-                        ws.SetValue(excelRow, 16, SafeToDouble(dsFact.Tables(0).Rows(a)("total"), ci) * SafeToDouble(tipocambio, ci))
+
+                        ws.SetValue(excelRow, 8, SafeToDouble(dsFact.Tables(0).Rows(a)("subtotal"), ci))
+                        ws.SetValue(excelRow, 9, SafeToDouble(dsFact.Tables(0).Rows(a)("iva8"), ci))
+                        ws.SetValue(excelRow, 10, SafeToDouble(dsFact.Tables(0).Rows(a)("iva16"), ci))
+                        ws.SetValue(excelRow, 11, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados"), ci))
+                        ws.SetValue(excelRow, 12, SafeToDouble(dsFact.Tables(0).Rows(a)("retISR"), ci))
+                        ws.SetValue(excelRow, 13, SafeToDouble(dsFact.Tables(0).Rows(a)("retIVA"), ci))
+                        ws.SetValue(excelRow, 14, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos"), ci))
+                        ws.SetValue(excelRow, 15, SafeToDouble(dsFact.Tables(0).Rows(a)("descuento"), ci))
+                        ws.SetValue(excelRow, 16, SafeToDouble(dsFact.Tables(0).Rows(a)("total"), ci))
+
+                        'ws.SetValue(excelRow, 8, SafeToDouble(dsFact.Tables(0).Rows(a)("subtotal"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 9, SafeToDouble(dsFact.Tables(0).Rows(a)("iva8"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 10, SafeToDouble(dsFact.Tables(0).Rows(a)("iva16"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 11, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosTrasladados"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 12, SafeToDouble(dsFact.Tables(0).Rows(a)("retISR"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 13, SafeToDouble(dsFact.Tables(0).Rows(a)("retIVA"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 14, SafeToDouble(dsFact.Tables(0).Rows(a)("TotalImpuestosRetenidos"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 15, SafeToDouble(dsFact.Tables(0).Rows(a)("descuento"), ci) * SafeToDouble(tipocambio, ci))
+                        'ws.SetValue(excelRow, 16, SafeToDouble(dsFact.Tables(0).Rows(a)("total"), ci) * SafeToDouble(tipocambio, ci))
+
                         ws.SetValue(excelRow, 17, dsFact.Tables(0).Rows(a)("formaPago").ToString())
                         ws.SetValue(excelRow, 18, dsFact.Tables(0).Rows(a)("Moneda").ToString())
                         ws.SetValue(excelRow, 19, Convert.ToDouble(tipocambio))
