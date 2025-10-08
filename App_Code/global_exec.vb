@@ -964,7 +964,7 @@ Public Class global_exec
         query += "IF OBJECT_ID('tempdb..#CFDI') IS NOT NULL DROP TABLE #CFDI; "
         query += "SELECT "
         query += "    fact.uuid,"
-        query += "    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,"
+        query += "    CAST(fact.fecha AS datetime) AS fecha_local,"
         query += "    fact.RFC_emisor,"
         query += "    fact.RFC_receptor,"
         query += "    CONVERT(decimal(18,2),fact.TotalTrasladadoIVAOcho) AS iva8,"
@@ -1331,7 +1331,8 @@ Public Class global_exec
         query.AppendLine("IF OBJECT_ID('tempdb..#CFDI') IS NOT NULL DROP TABLE #CFDI;")
         query.AppendLine("SELECT")
         query.AppendLine("    fact.uuid,")
-        query.AppendLine("    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,")
+        'query.AppendLine("    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,")
+        query.AppendLine("    CAST(fact.fecha AS datetime) AS fecha_local,")
         query.AppendLine("    fact.RFC_emisor,")
         query.AppendLine("    fact.RegimenFiscal,")
         query.AppendLine("    fact.RFC_receptor,")
@@ -1393,6 +1394,21 @@ Public Class global_exec
         Try
             db.ExecuteQuery(query.ToString())
             Debug.WriteLine("Consulta ejecutada correctamente. Tablas devueltas: " & db.dataSet.Tables.Count)
+
+            'If db.dataSet.Tables.Count > 0 AndAlso db.dataSet.Tables(0).Rows.Count > 0 Then
+            '    Debug.WriteLine("Filas devueltas: " & db.dataSet.Tables(0).Rows.Count)
+            '    For i As Integer = 0 To db.dataSet.Tables(0).Rows.Count - 1
+            '        Dim valores As New List(Of String)
+            '        For j As Integer = 0 To db.dataSet.Tables(0).Columns.Count - 1
+            '            valores.Add(db.dataSet.Tables(0).Rows(i)(j).ToString())
+            '        Next
+            '        Debug.WriteLine("Fila " & i & ": " & String.Join(" | ", valores))
+            '    Next
+            'Else
+            '    Debug.WriteLine("No hay filas para imprimir.")
+            '    ' Debug.WriteLine("SQL Ejecutado: " & Environment.NewLine & query.ToString())
+            'End If
+
             Return db.dataSet
         Catch ex As Exception
             Debug.WriteLine("ERROR en la ejecución SQL: " & ex.Message)
