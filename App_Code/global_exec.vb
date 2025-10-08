@@ -1496,6 +1496,7 @@ Public Class global_exec
         query.AppendLine("   AND cfdi_rel.rfc_cliente = c.rfc_cliente")
         query.AppendLine("WHERE c.rfc_cliente = '" & rfc & "'")
         query.AppendLine("  AND c.fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
+        query.AppendLine("  AND c.Status = 'Vigente'")
         query.AppendLine("ORDER BY p.fecha_pago;")
 
         Try
@@ -1580,6 +1581,7 @@ Public Class global_exec
         query.AppendLine("   AND cfdi_rel.rfc_cliente = c.rfc_cliente")
         query.AppendLine("WHERE c.rfc_cliente = '" & rfc & "'")
         query.AppendLine("  AND c.fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
+        query.AppendLine("  AND c.Status = 'Vigente'")
         query.AppendLine("ORDER BY c.fecha")
 
         Try
@@ -1655,6 +1657,7 @@ Public Class global_exec
         query.AppendLine("AND Fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
         query.AppendLine("AND rfc_cliente = '" & rfc & "'")
         query.AppendLine("AND TipoComprobante = 'I'")
+        query.AppendLine("AND Status = 'Vigente'")
 
 
         query.AppendLine("SELECT ")
@@ -1739,6 +1742,7 @@ Public Class global_exec
         query.AppendLine("WHERE TipoComprobante = 'E'")
         query.AppendLine("AND Fecha BETWEEN '" & fromDateSql & "' AND '" & toDateSql & "'")
         query.AppendLine("AND rfc_cliente = '" & rfc & "'")
+        query.AppendLine("AND Status = 'Vigente'")
 
 
         query.AppendLine("SELECT ")
