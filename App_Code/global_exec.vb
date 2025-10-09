@@ -1331,7 +1331,6 @@ Public Class global_exec
         query.AppendLine("IF OBJECT_ID('tempdb..#CFDI') IS NOT NULL DROP TABLE #CFDI;")
         query.AppendLine("SELECT")
         query.AppendLine("    fact.uuid,")
-        'query.AppendLine("    CAST(fact.fecha AT TIME ZONE 'UTC' AT TIME ZONE 'Mountain Standard Time' AS datetime) AS fecha_local,")
         query.AppendLine("    CAST(fact.fecha AS datetime) AS fecha_local,")
         query.AppendLine("    fact.RFC_emisor,")
         query.AppendLine("    fact.RegimenFiscal,")

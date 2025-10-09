@@ -1412,10 +1412,6 @@ function generarEgresosBoveda() {
 
 }
 
-
-
-
-
 function generarCuadros() {
     $("#morris-donut-chart").html('');
     $("#morris-donut-chart-iva8").html('');
@@ -1479,14 +1475,165 @@ function generarCuadros() {
                         showLoading();
                     },
                     success: function (data) {
-                        //console.log("New Request: ", data)
+                        //console.log("Resultado Consulta: ", data)
 
-                        if (data != null || data != undefined || data.length <= 0) {
+                        let result = typeof data === "string" ? JSON.parse(data) : data;                        
+
+                        //----------------------------------------------------------------------------------------------------------------------
+
+                        let excelBase64 = result.excelBase64;
+
+                        let Ingreso_subtotalResumen = result.subtotalIngresos;
+                        let Ingreso_iva8Resumen = result.iva8Ingresos;
+                        let Ingreso_iva16Resumen = result.iva16Ingresos;
+                        let Ingreso_TotalImpuestosTrasladadosResumen = result.totTraslIngresos;
+                        let Ingreso_retISRResumen = result.retISRIngresos;
+                        let Ingreso_retIVAResumen = result.retIVAIngresos;
+                        let Ingreso_TotalImpuestosRetenidosResumen = result.totReteIngresos;
+                        let Ingreso_descuentoResumen = result.totDescIngresos;
+                        let Ingreso_totalResumen = result.totalIngresos;
+
+                        let gasto_subtotalResumen = result.subtotalGastos;
+                        let gasto_iva8Resumen = result.iva8Gastos;
+                        let gasto_iva16Resumen = result.iva16Gastos;
+                        let gasto_TotalImpuestosTrasladadosResumen = result.totTraslGastos;
+                        let gasto_retISRResumen = result.retISRGastos;
+                        let gasto_retIVAResumen = result.retIVAGastos;
+                        let gasto_TotalImpuestosRetenidosResumen = result.totReteGastos;
+                        let gasto_descuentoResumen = result.totDescGastos;
+                        let gasto_totalResumen = result.totalGastos;
+
+                        $("#divCuadroResumen").empty()
+
+                        let tb = "<table id='tabla_XML' class='display nowrap table table-hover table-striped' cellspacing='0' width='100%'>"
+                        tb += "<thead>"
+                        tb += "<tr>"
+                        tb += "<th>Tipo</th>"
+                        tb += "<th>SubTotal</th>"
+                        tb += "<th>IVA 8%</th>"
+                        tb += "<th>IVA 16%</th>"
+                        tb += "<th>Total Trasladados</th>"
+                        tb += "<th>Retencion ISR</th>"
+                        tb += "<th>Retencion IVA</th>"
+                        tb += "<th>Total Retenidos</th>"
+                        tb += "<th>Descuento</th>"
+                        tb += "<th>Total</th>"
+                        tb += "</tr>"
+                        tb += "</thead>"
+                        tb += "<tbody>"
+                        tb += "<tr>"
+                        tb += "<td>INGRESOS</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_subtotalResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_iva8Resumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_iva16Resumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_TotalImpuestosTrasladadosResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_retISRResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_retIVAResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_TotalImpuestosRetenidosResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_descuentoResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(Ingreso_totalResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "</tr>"
+                        tb += "<tr>"
+                        tb += "<td>GASTOS</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_subtotalResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_iva8Resumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_iva16Resumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_TotalImpuestosTrasladadosResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_retISRResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_retIVAResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_TotalImpuestosRetenidosResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_descuentoResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "<td>" + USDollar.format((Math.round(gasto_totalResumen * 100) / 100).toFixed(2)).toString() + "</td>"
+                        tb += "</tr>"
+                        tb += "</tbody>"
+                        tb += "</table>"
+
+                        $("#divCuadroResumen").html(tb)
+
+                        $('#tabla_XML').DataTable()
+
+                        //(Math.round(Ingreso_subtotalResumen * 100) / 100).toFixed(2)
+
+                        $("#cfdisCount").html("CFDIS: " + data.totalRegistros)
+                        $("#cfdisCount").css('display', 'flex')
+                        //$("#cfdisCount").css('align-items', 'center')
+                        // Morris donut chart
+                        Morris.Donut({
+                            element: 'morris-donut-chart',
+                            data: [{
+                                label: "Ingreso",
+                                value: (Math.round(Ingreso_totalResumen * 100) / 100).toFixed(2),
+                            }, {
+                                label: "Egreso",
+                                value: (Math.round(gasto_totalResumen * 100) / 100).toFixed(2),
+                            }],
+                            resize: true,
+                            colors: ['#58FA58', '#f33155']
+                        });
+
+                        // Morris donut chart IVA
+                        Morris.Donut({
+                            element: 'morris-donut-chart-iva8',
+                            data: [{
+                                label: "IVA 8",
+                                value: (Math.round(Ingreso_iva8Resumen * 100) / 100).toFixed(2),
+                            }, {
+                                label: "IVA 8",
+                                value: (Math.round(gasto_iva8Resumen * 100) / 100).toFixed(2),
+                            }],
+                            resize: true,
+                            colors: ['#58FA58', '#f33155']
+                        });
+
+                        Morris.Donut({
+                            element: 'morris-donut-chart-iva16',
+                            data: [{
+                                label: "IVA 16",
+                                value: (Math.round(Ingreso_iva16Resumen * 100) / 100).toFixed(2),
+                            }, {
+                                label: "IVA 16",
+                                value: (Math.round(gasto_iva16Resumen * 100) / 100).toFixed(2),
+                            }],
+                            resize: true,
+                            colors: ['#58FA58', '#f33155']
+                        });
+
+                        // Morris donut chart retención ISR
+                        Morris.Donut({
+                            element: 'morris-donut-chart-ret-isr',
+                            data: [{
+                                label: "Retención ISR",
+                                value: (Math.round(Ingreso_retISRResumen * 100) / 100).toFixed(2),
+                            }, {
+                                label: "Retención ISR",
+                                value: (Math.round(gasto_retISRResumen * 100) / 100).toFixed(2),
+                            }],
+                            resize: true,
+                            colors: ['#58FA58', '#f33155']
+                        });
+
+                        // Morris donut chart retención IVA
+                        Morris.Donut({
+                            element: 'morris-donut-chart-ret-iva',
+                            data: [{
+                                label: "Retención IVA",
+                                value: (Math.round(Ingreso_retIVAResumen * 100) / 100).toFixed(2),
+                            }, {
+                                label: "Retención IVA",
+                                value: (Math.round(gasto_retIVAResumen * 100) / 100).toFixed(2),
+                            }],
+                            resize: true,
+                            colors: ['#58FA58', '#f33155']
+                        });
+
+                        // -------------------------------------------------------------------
+
+                        if (excelBase64 != null || excelBase64 != undefined || excelBase64.length <= 0) {
                             $("#myLink").css('display', 'block')
                             $("#myLink").attr('download', rfc + '.xlsx')
                             $("#myLink").attr('textContent', 'Bajar Archivo')
                             $("#myLink").css('display', 'block')
-                            $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                            $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + excelBase64);
                         } else {
                             alert("No se encontraron registros de la fecha seleccionada")
                         }                                              
