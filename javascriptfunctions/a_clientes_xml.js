@@ -1477,11 +1477,17 @@ function generarCuadros() {
                     success: function (data) {
                         //console.log("Resultado Consulta: ", data)
 
+                        if (data.error) {                            
+                            alert(data.error);
+                            return;
+                        }
+
                         let result = typeof data === "string" ? JSON.parse(data) : data;                        
 
                         //----------------------------------------------------------------------------------------------------------------------
 
                         let excelBase64 = result.excelBase64;
+                        let conteo = result.countResult;                                       
 
                         let Ingreso_subtotalResumen = result.subtotalIngresos;
                         let Ingreso_iva8Resumen = result.iva8Ingresos;
@@ -1554,7 +1560,7 @@ function generarCuadros() {
 
                         //(Math.round(Ingreso_subtotalResumen * 100) / 100).toFixed(2)
 
-                        $("#cfdisCount").html("CFDIS: " + data.totalRegistros)
+                        $("#cfdisCount").html("CFDIS: " + conteo)
                         $("#cfdisCount").css('display', 'flex')
                         //$("#cfdisCount").css('align-items', 'center')
                         // Morris donut chart

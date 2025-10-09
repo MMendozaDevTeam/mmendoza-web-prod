@@ -1881,7 +1881,10 @@ Partial Class controllers_configuracion_controller
         ds = exec.generarCuadro(rfc, inicio, fin, isChecked_PUE)
 
         If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
-            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Response.Clear()
+            Response.ContentType = "application/json"
+            Response.Write("{""error"":""No se encontraron registros en la base de datos. Verifica si cliente tiene facturas en el periodo por favor.""}")
+            Response.End()
             Return
         End If
 
@@ -1972,7 +1975,12 @@ Partial Class controllers_configuracion_controller
 
         Dim myObj = facturasData
 
-        Debug.WriteLine("Facturas Data: " & myObj)
+        Dim conteoResultados As Integer = JArray.Parse(facturasData).Count
+
+
+        Debug.WriteLine("FACTURAS DATA: " & myObj)
+        Debug.WriteLine("FACTURAS DATA: " & conteoResultados)
+
 
         Dim dsFacts As DataSet = New DataSet
         'dsFacts.Tables.Add(JsonConvert.DeserializeObject(Of DataTable)(myObj))
@@ -3392,6 +3400,7 @@ Partial Class controllers_configuracion_controller
         'End If
 
         totales.Add("excelBase64", base64)
+        totales.Add("countResult", conteoResultados)
 
         Dim json As String = New JavaScriptSerializer().Serialize(totales)
 
