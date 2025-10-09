@@ -1,11 +1,13 @@
 ﻿Imports System.Data
 Imports System.Diagnostics
 Imports System.Drawing
+Imports System.Globalization
 Imports System.IO
 Imports System.Net
 Imports System.Net.Http
 Imports System.Net.Http.Headers
 Imports System.Threading.Tasks
+Imports System.Web.Script.Serialization
 Imports System.Windows.Controls
 Imports System.Xml
 Imports filesMmendoza
@@ -15,7 +17,6 @@ Imports Newtonsoft.Json.Linq
 Imports OfficeOpenXml
 Imports OfficeOpenXml.ExcelErrorValue
 Imports OfficeOpenXml.Style
-Imports System.Globalization
 
 
 Partial Class controllers_configuracion_controller
@@ -3327,6 +3328,29 @@ Partial Class controllers_configuracion_controller
 
         Next
 
+        ' Diccionario de totales para retornarlo a la vista 
+        Dim totales = New Dictionary(Of String, Object) From {
+            {"subtotalIngresos", subtotalIngresos},
+            {"iva8Ingresos", iva8Ingresos},
+            {"iva16Ingresos", iva16Ingresos},
+            {"totTraslIngresos", totTraslIngresos},
+            {"retISRIngresos", retISRIngresos},
+            {"retIVAIngresos", retIVAIngresos},
+            {"totReteIngresos", totReteIngresos},
+            {"totDescIngresos", totDescIngresos},
+            {"totalIngresos", totalIngresos},
+            {"subtotalGastos", subtotalGastos},
+            {"iva8Gastos", iva8Gastos},
+            {"iva16Gastos", iva16Gastos},
+            {"totTraslGastos", totTraslGastos},
+            {"retISRGastos", retISRGastos},
+            {"retIVAGastos", retIVAGastos},
+            {"totReteGastos", totReteGastos},
+            {"totDescGastos", totDescGastos},
+            {"totalGastos", totalGastos}
+        }
+
+
         ' --- Diagnostics before exporting ---
         Try
             Debug.WriteLine("[DEBUG] Worksheets in package: " & excel.Workbook.Worksheets.Count)
@@ -3354,18 +3378,27 @@ Partial Class controllers_configuracion_controller
             Debug.WriteLine("[ERROR] Exception during GetAsByteArray/Convert: " & ex.ToString())
         End Try
 
-        ' If base64 is empty, return a diagnostic message instead of an empty string so the caller can see what's wrong
-        If String.IsNullOrEmpty(base64) Then
-            Dim diag As String = "[DIAG] base64 empty. Worksheets: " & excel.Workbook.Worksheets.Count & "; myTableRows: " & myTable.Rows.Count & "; datasetAnualRetenciones rows: " & datasetAnualRetenciones.Tables(0).Rows.Count
-            Debug.WriteLine(diag)
-            ' Include additional helpful debug info
-            diag &= "; filename: " & strFilename
-            Response.Write(diag)
-        Else
-            'Dim Path As String = Server.MapPath("~/includes/" + strFilename.ToString() + ".xlsx")
-            'File.WriteAllBytes(Path, myBites)
-            Response.Write(base64)
-        End If
+        '' If base64 is empty, return a diagnostic message instead of an empty string so the caller can see what's wrong
+        'If String.IsNullOrEmpty(base64) Then
+        '    Dim diag As String = "[DIAG] base64 empty. Worksheets: " & excel.Workbook.Worksheets.Count & "; myTableRows: " & myTable.Rows.Count & "; datasetAnualRetenciones rows: " & datasetAnualRetenciones.Tables(0).Rows.Count
+        '    Debug.WriteLine(diag)
+        '    ' Include additional helpful debug info
+        '    diag &= "; filename: " & strFilename
+        '    Response.Write(diag)
+        'Else
+        '    'Dim Path As String = Server.MapPath("~/includes/" + strFilename.ToString() + ".xlsx")
+        '    'File.WriteAllBytes(Path, myBites)
+        '    Response.Write(base64)
+        'End If
+
+        totales.Add("excelBase64", base64)
+
+        Dim json As String = New JavaScriptSerializer().Serialize(totales)
+
+        Response.Clear()
+        Response.ContentType = "application/json"
+        Response.Write(json)
+        Response.End()
 
     End Function
 
