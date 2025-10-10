@@ -3415,7 +3415,10 @@ Partial Class controllers_configuracion_controller
         ds = exec.generarComplemento(rfc, inicio, fin)
 
         If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
-            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Response.Clear()
+            Response.ContentType = "application/json"
+            Response.Write("{""error"":""No se encontraron registros en la base de datos. Verifica si cliente tiene facturas en el periodo por favor.""}")
+            Response.End()
             Return
         End If
 
@@ -3447,7 +3450,10 @@ Partial Class controllers_configuracion_controller
         ds = exec.generarComplementoDesglose(rfc, inicio, fin)
 
         If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
-            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Response.Clear()
+            Response.ContentType = "application/json"
+            Response.Write("{""error"":""No se encontraron registros en la base de datos. Verifica si cliente tiene facturas en el periodo por favor.""}")
+            Response.End()
             Return
         End If
 
@@ -3833,7 +3839,7 @@ Partial Class controllers_configuracion_controller
         ds = exec.generarDiot(rfc, inicio, fin)
 
         If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
-            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Response.Write(html.errorLabel("No se encontraron registros en la base de datos. Verifica si el cliente tiene facturas en el periodo por favor."))
             Return
         Else
             Response.Write(html.renderFormularioDiot(ds))
@@ -4411,7 +4417,10 @@ Partial Class controllers_configuracion_controller
         ds = exec.generarEgresos(rfc, inicio, fin)
 
         If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
-            Response.Write(html.errorLabel("No existen registros en este momento"))
+            Response.Clear()
+            Response.ContentType = "application/json"
+            Response.Write("{""error"":""No se encontraron registros en la base de datos. Verifica si cliente tiene facturas en el periodo por favor.""}")
+            Response.End()
             Return
         End If
 

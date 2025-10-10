@@ -73,6 +73,12 @@ function generarComplementos() {
                     contentType: false,
                     url: "/controllers/configuracion_controller.aspx",
                     success: function (data) {
+
+                        if (data.error) {
+                            alert(data.error);
+                            return;
+                        }
+
                         const filename = rfc + '_pagos.xlsx';
                         downloadBase64Excel(data, filename);
                     },
@@ -158,6 +164,12 @@ function generarComplementosDesglose() {
                     contentType: false,
                     url: "/controllers/configuracion_controller.aspx",
                     success: function (data) {
+
+                        if (data.error) {
+                            alert(data.error);
+                            return;
+                        }
+
                         const filename = rfc + '_pagos_desglose.xlsx';
                         downloadBase64Excel(data, filename);
                     },
@@ -769,254 +781,8 @@ function generarComplementosDesgloseBoveda() {
                     showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
                 }
             }
-        });
-        //$.ajax({
-        //    type: "POST",
-        //    data: postData,
-        //    processData: false,
-        //    contentType: false,
-        //    url: "/controllers/configuracion_controller.aspx",
-        //    beforeSend: function () {
-        //        showLoading();
-        //    },
-        //    success: function (data) {
-        //        //console.log(data);
-        //        var myObj = JSON.parse(data);
-        //        var rfc = myObj.Table[0].rfc;
-
-        //        var myParm = {};
-        //        myParm.apikey = myObj.Table[0].myKey;
-        //        myParm.fechaIni = fecha_desde;
-        //        myParm.fechaFin = fecha_hasta;
-        //        myParm.rfc = rfc;
-        //        myParm.tipoDeComprobante = "P";
-        //        myParm.estatus = "Vigente";
-
-        //        $.ajax({
-        //            type: "POST",
-        //            url: "https://sistema.bovedafacturalo.com/ws/obtenerCFDISPorFecha",
-        //            cache: false,
-        //            data: myParm,
-        //            async: false,
-        //            success: async function (data) {
-        //                if (data.codigo === 200) {
-        //                    const myUUIDs = data.data;
-        //                    const myTable = [];
-
-        //                    if (myUUIDs.length > 0) {
-        //                        for (const doc of myUUIDs) {
-        //                            if (doc.xml === "Pendiente" || doc.xml === "No disponible") continue;
-
-        //                            let xmlString = atob(doc.xml).replace(/AÃ±o/g, 'Anio');
-        //                            while (xmlString.charAt(0) !== '<' && xmlString.length > 0) {
-        //                                xmlString = xmlString.substring(1);
-        //                            }
-
-        //                            const xmlDoc = new DOMParser().parseFromString(xmlString, "text/xml");
-        //                            const obj = xmlToJson(xmlDoc);
-
-        //                            const complemento = obj["cfdi:Comprobante"]["cfdi:Complemento"];
-        //                            const emisor = obj["cfdi:Comprobante"]["cfdi:Emisor"]["@attributes"];
-        //                            const receptor = obj["cfdi:Comprobante"]["cfdi:Receptor"]["@attributes"];
-
-        //                            const pagosRaw = complemento?.["pago20:Pagos"]?.["pago20:Pago"];
-        //                            const pagosArray = Array.isArray(pagosRaw) ? pagosRaw : [pagosRaw];
-
-        //                            for (const pago of pagosArray) {
-        //                                const doctosRaw = pago?.["pago20:DoctoRelacionado"];
-        //                                const doctosArray = Array.isArray(doctosRaw) ? doctosRaw : (doctosRaw ? [doctosRaw] : []);
-
-        //                                // ===== Impuestos desde el pago =====
-        //                                const impuestosPago = pago?.["pago20:ImpuestosP"] || {};
-        //                                const trasladosPagoRaw = impuestosPago?.["pago20:TrasladosP"]?.["pago20:TrasladoP"] || [];
-        //                                const trasladosPagoArray = Array.isArray(trasladosPagoRaw) ? trasladosPagoRaw : [trasladosPagoRaw];
-
-        //                                let trasladoIVA16 = {};
-        //                                let trasladoIVA08 = {};
-        //                                let trasladoIVAExento = {};
-
-        //                                trasladosPagoArray.forEach(t => {
-        //                                    const attr = t["@attributes"] || {};
-        //                                    const impuesto = attr.ImpuestoP;
-        //                                    const tasa = attr.TasaOCuotaP;
-        //                                    const tipoFactor = attr.TipoFactorP;
-
-        //                                    if (impuesto === "002") {
-        //                                        if (tasa === "0.160000") trasladoIVA16 = attr;
-        //                                        else if (tasa === "0.080000") trasladoIVA08 = attr;
-        //                                        else if (tipoFactor === "Exento") trasladoIVAExento = attr;
-        //                                    }
-        //                                });
-
-        //                                const retencionPagoRaw = impuestosPago?.["pago20:RetencionesP"]?.["pago20:RetencionP"];
-        //                                const retencion = Array.isArray(retencionPagoRaw) ? retencionPagoRaw[0]["@attributes"] : (retencionPagoRaw?.["@attributes"] || {});
-        //                                //const totalImpuestos = impuestosPago?.["@attributes"] || {};
-        //                                const pagoAttrs = pago?.["@attributes"] ?? {};
-
-        //                                let totalRetencionesCalc = 0;
-        //                                const retencionesArray = Array.isArray(retencionPagoRaw) ? retencionPagoRaw : (retencionPagoRaw ? [retencionPagoRaw] : []);
-        //                                retencionesArray.forEach(r => {
-        //                                    totalRetencionesCalc += parseFloat(r["@attributes"]?.ImporteP || 0);
-        //                                });
-
-
-        //                                // ===== Procesar cada documento relacionado =====
-        //                                for (const factura of doctosArray) {
-        //                                    const attr = factura?.["@attributes"] ?? {};
-
-        //                                    // Consulta del documento relacionado (para los demás datos)
-        //                                    const facturaData = await obtenerFacturaRelacionada(attr.IdDocumento, rfc);
-
-        //                                    let cfdiRelacionado = null;
-        //                                    try {
-        //                                        if (facturaData) {
-        //                                            let decoded = atob(facturaData);
-        //                                            while (decoded.charAt(0) !== '<' && decoded.length > 0) {
-        //                                                decoded = decoded.substring(1);
-        //                                            }
-        //                                            cfdiRelacionado = new DOMParser().parseFromString(decoded, "text/xml");
-        //                                        }
-        //                                    } catch (err) {
-        //                                        console.error("Error al decodificar facturaData.xml:", err, facturaData);
-        //                                    }
-
-        //                                    const cfdiJson = cfdiRelacionado ? xmlToJson(cfdiRelacionado) : {};
-        //                                    const compRel = cfdiJson["cfdi:Comprobante"]?.["@attributes"] || {};
-
-        //                                    let totalImpuestosTraslados =
-        //                                        (parseFloat(trasladoIVA16.BaseP || 0) || 0) +
-        //                                        (parseFloat(trasladoIVA08.BaseP || 0) || 0);
-
-        //                                    console.log(totalImpuestosTraslados);
-
-        //                                    const row = [
-        //                                        doc.uuid,
-        //                                        doc.fechaEmision,
-        //                                        emisor.Rfc,
-        //                                        emisor.Nombre || "",
-        //                                        emisor.RegimenFiscal || "",
-        //                                        receptor.Rfc,
-        //                                        receptor.Nombre || "",
-        //                                        receptor.RegimenFiscalReceptor || "",
-        //                                        pagoAttrs.FechaPago || "",
-        //                                        pagoAttrs.FormaDePagoP || "",
-        //                                        pagoAttrs.MonedaP || "",
-        //                                        pagoAttrs.TipoCambioP || "",
-        //                                        pagoAttrs.Monto || "",
-        //                                        pagoAttrs.NumOperacion || "",
-        //                                        pagoAttrs.RfcEmisorCtaOrd || "",
-        //                                        pagoAttrs.NomBancoOrdExt || "",
-        //                                        pagoAttrs.CtaOrdenante || "",
-        //                                        pagoAttrs.RfcEmisorCtaBen || "",
-        //                                        pagoAttrs.CtaBeneficiario || "",
-        //                                        attr.IdDocumento || "",
-        //                                        attr.Serie || "",
-        //                                        attr.Folio || "",
-        //                                        attr.MonedaDR || "",
-        //                                        attr.EquivalenciaDR || "",
-        //                                        attr.NumParcialidad || "",
-        //                                        attr.ImpSaldoAnt || "",
-        //                                        attr.ImpPagado || "",
-        //                                        attr.ImpSaldoInsoluto || "",
-        //                                        attr.ObjetoImpDR || "",
-        //                                        compRel.MetodoPago || "",
-        //                                        compRel.Fecha || "",
-        //                                        compRel.FormaPago || "",
-        //                                        compRel.CondicionesDePago || "",
-        //                                        compRel.SubTotal || "",
-        //                                        compRel.Descuento || "",
-        //                                        compRel.Moneda || "",
-        //                                        compRel.TipoCambio || "",
-        //                                        compRel.Total || "",
-        //                                        "Pago",
-        //                                        compRel.Exportacion || "",
-        //                                        compRel.MetodoPago || "",
-
-        //                                        // ===== Impuestos desde el pago =====
-        //                                        totalImpuestosTraslados || 0,    
-        //                                        totalRetencionesCalc.toFixed(2) || 0,                     
-
-        //                                        trasladoIVA16.BaseP || "",
-        //                                        trasladoIVA16.ImpuestoP || "",
-        //                                        trasladoIVA16.TipoFactorP || "",
-        //                                        trasladoIVA16.TasaOCuotaP || "",
-        //                                        trasladoIVA16.ImporteP || "",
-        //                                        retencion.ImpuestoP || "",
-        //                                        retencion.ImporteP || "",
-        //                                        trasladoIVA08.BaseP || "",
-        //                                        trasladoIVA08.ImpuestoP || "",
-        //                                        trasladoIVA08.TipoFactorP || "",
-        //                                        trasladoIVA08.TasaOCuotaP || "",
-        //                                        trasladoIVA08.ImporteP || "",
-        //                                        trasladoIVAExento.BaseP || "",
-        //                                        trasladoIVAExento.ImpuestoP || "",
-        //                                        trasladoIVAExento.TipoFactorP || ""
-        //                                    ];
-
-        //                                    myTable.push(row);
-        //                                }
-        //                            }
-        //                            //console.log(myTable);
-        //                        }
-
-        //                        $("#cfdisCount").html("CFDIS: " + data.totalRegistros);
-        //                        $("#cfdisCount").css('display', 'flex');
-
-        //                        var postData = new FormData();
-        //                        postData.append("method", "generarComplementosDesglose");
-        //                        postData.append("id_user", id_user);
-        //                        postData.append("facturasData", JSON.stringify(myTable));
-        //                        postData.append("userName", userName);
-        //                        postData.append("token", token);
-
-        //                        $.ajax({
-        //                            type: "POST",
-        //                            data: postData,
-        //                            cache: false,
-        //                            processData: false,
-        //                            contentType: false,
-        //                            url: "/controllers/configuracion_controller.aspx",
-        //                            success: function (data) {
-        //                                const filename = rfc + '_pagos_desglose.xlsx';
-        //                                downloadBase64Excel(data, filename);
-        //                            },
-        //                            error: function (data) {
-        //                                if (data.status === 401) {
-        //                                    logout();
-        //                                }
-        //                                if (data.status === 403) {
-        //                                    showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full');
-        //                                }
-        //                            }
-        //                        });
-        //                    } else {
-        //                        alert("No se encontraron registros de la fecha seleccionada");
-        //                    }
-        //                } else {
-        //                    alert("Error: " + data.mensaje + ", póngase en contacto con administrador del sistema");
-        //                }
-        //            },
-
-        //            error: function (jqXHR, textStatus, errorThrown) {
-        //                console.error("Error fetching CFDI data:", textStatus, errorThrown);
-        //            }
-        //        });
-        //    }
-        //    ,
-        //    complete: function () {
-        //        hideLoading();
-        //    },
-        //    error: function (data) {
-        //        if (data.status === 401) {
-        //            logout();
-        //        }
-        //        if (data.status === 403) {
-        //            showToaster('Usted no tiene acceso a esta opción en el sistema', 'Error de acceso', 'error', 'full')
-        //        }
-        //    }
-        //});
+        });        
     }
-
 }
 
 function obtenerFacturaRelacionada(uuid, rfc) {
@@ -1049,7 +815,8 @@ function obtenerFacturaRelacionada(uuid, rfc) {
     });
 }
 
-function downloadBase64Excel(base64Data, filename) {
+function downloadBase64Excel(base64Data, filename) {  
+
     if (typeof base64Data !== 'string' || base64Data.trim() === '') {
         console.error("Base64 data is invalid or empty.");
         return;
@@ -1152,6 +919,12 @@ function generarEgresos() {
                     contentType: false,
                     url: "/controllers/configuracion_controller.aspx",
                     success: function (data) {
+
+                        if (data.error) {
+                            alert(data.error);
+                            return;
+                        }
+
                         const filename = rfc + '_notasCredito.xlsx';
                         downloadBase64Excel(data, filename);
                     },
@@ -2171,11 +1944,13 @@ function generarCuadrosBoveda() {
 
                                     success: function (data) {
 
+                                        //console.log("DATA DESDE BOVEDA", data) 
+
                                         $("#myLink").css('display', 'block')
                                         $("#myLink").attr('download', rfc + '.xlsx')
                                         $("#myLink").attr('textContent', 'Bajar Archivo')
                                         $("#myLink").css('display', 'block')
-                                        $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data);
+                                        $("#myLink").attr('href', 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + data.excelBase64);
                                         //saveAsXlsxFile(data)
                                         //$("#myLink")
                                         //showToaster('El ingreso fue guardado correctamente', '', 'success', 'full')
