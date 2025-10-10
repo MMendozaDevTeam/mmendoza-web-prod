@@ -81,6 +81,9 @@ function generarComplementos() {
 
                         const filename = rfc + '_pagos.xlsx';
                         downloadBase64Excel(data, filename);
+                    },                    
+                    complete: function () {
+                        hideLoading();
                     },
                     error: function (data) {
                         if (data.status === 401) {
@@ -92,11 +95,7 @@ function generarComplementos() {
                     }
                 });
                
-            }
-            ,
-            complete: function () {
-                hideLoading();
-            },
+            },            
             error: function (data) {
                 if (data.status === 401) {
                     logout();
@@ -173,6 +172,9 @@ function generarComplementosDesglose() {
                         const filename = rfc + '_pagos_desglose.xlsx';
                         downloadBase64Excel(data, filename);
                     },
+                    complete: function () {
+                        hideLoading();
+                    },
                     error: function (data) {
                         if (data.status === 401) {
                             logout();
@@ -182,12 +184,7 @@ function generarComplementosDesglose() {
                         }
                     }
                 });
-
-            }
-            ,
-            complete: function () {
-                hideLoading();
-            },
+            },            
             error: function (data) {
                 if (data.status === 401) {
                     logout();
@@ -832,6 +829,7 @@ function downloadBase64Excel(base64Data, filename) {
     // Validate Base64 string length (must be multiple of 4)
     if (cleanedBase64.length % 4 !== 0) {
         console.error("Invalid Base64 string length.");
+        alert("Ocurrió un error generando el archivo. Contacte a soporte.");
         return;
     }
 
@@ -928,6 +926,9 @@ function generarEgresos() {
                         const filename = rfc + '_notasCredito.xlsx';
                         downloadBase64Excel(data, filename);
                     },
+                    complete: function () {
+                        hideLoading();
+                    },
                     error: function (data) {
                         if (data.status === 401) {
                             logout();
@@ -938,10 +939,7 @@ function generarEgresos() {
                     }
                 });
 
-            },
-            complete: function () {
-                hideLoading();
-            },
+            },           
             error: function (data) {
                 if (data.status === 401) {
                     logout();
@@ -1186,6 +1184,9 @@ function generarEgresosBoveda() {
 }
 
 function generarCuadros() {
+
+    $("#contenedorFormulario").css('display', 'none')
+
     $("#morris-donut-chart").html('');
     $("#morris-donut-chart-iva8").html('');
     $("#morris-donut-chart-iva16").html('');
@@ -1244,9 +1245,9 @@ function generarCuadros() {
                     processData: false,
                     contentType: false,
                     url: "/controllers/configuracion_controller.aspx",
-                    beforeSend: function () {
-                        showLoading();
-                    },
+                    //beforeSend: function () {
+                    //    showLoading();
+                    //},
                     success: function (data) {
                         //console.log("Resultado Consulta: ", data)
 
@@ -1430,9 +1431,9 @@ function generarCuadros() {
                     }
                 });
             },
-            complete: function () {
-                hideLoading();
-            },
+            //complete: function () {
+            //    hideLoading();
+            //},
             error: function (data) {
                 if (data.status === 401) {
                     logout();
@@ -2039,6 +2040,14 @@ function generarDiot() {
     $("#myLink").css('display', 'none')
     $("#myLink").attr('href', '');
 
+    $("#divCuadroResumen").css('display', 'none')
+    $("#morris-donut-chart").css('display', 'none')
+    $("#morris-donut-chart-iva8").css('display', 'none')
+    $("#morris-donut-chart-iva16").css('display', 'none')
+    $("#morris-donut-chart-ret-isr").css('display', 'none')
+    $("#morris-donut-chart-ret-iva").css('display', 'none')
+    
+
     var fecha_desde = $("#tbx_fecha_desde").val()
     var fecha_hasta = $("#tbx_fecha_hasta").val()
 
@@ -2113,6 +2122,9 @@ function generarDiot() {
                         resaltarCeldasEditadas();                                              
 
                     },
+                    complete: function () {
+                        hideLoading();
+                    },
                     error: function (data) {
                         if (data.status === 401) {
                             logout();
@@ -2122,12 +2134,7 @@ function generarDiot() {
                         }
                     }
                 });
-
-            }
-            ,
-            complete: function () {
-                hideLoading();
-            },
+            },           
             error: function (data) {
                 if (data.status === 401) {
                     logout();
