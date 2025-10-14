@@ -7,6 +7,7 @@ Imports System.Security.Cryptography
 Imports System.Text
 Imports Microsoft.VisualBasic
 Imports Stripe
+Imports System.Configuration
 
 Public Class global_exec
     Public db As New sqlConn()
@@ -347,29 +348,72 @@ Public Class global_exec
         End If
     End Function
 
-    Public Function crearCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, ciec As String, fiel As String, keyFile As String, cerFile As String) As String
+    'Public Function crearCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, ciec As String, fiel As String, keyFile As String, cerFile As String) As String
+    '    Dim password As String = CrearPassword(8)
+    '    Dim encriptacion As String = GetHash(password)
+
+    '    query = "insert into tb_clientes (name,rfc,email1,email2,email3,[password],active,clasificacion, ciec, fiel,keyFile,cerFile ) values ("
+    '    query += "'" + Replace(nombre, "'", "") + "'"
+    '    query += ",upper('" + Replace(rfc, "'", "") + "')"
+    '    query += ",'" + Replace(email1, "'", "") + "'"
+    '    query += ",'" + Replace(email2, "'", "") + "'"
+    '    query += ",'" + Replace(email3, "'", "") + "'"
+    '    query += ",'" + encriptacion + "'"
+    '    query += ",1"
+    '    query += ",'" + clasificacion + "'"
+    '    query += ",'" + ciec + "'"
+    '    query += ",'" + fiel + "'"
+    '    query += ",'" + keyFile + "'"
+    '    query += ",'" + cerFile + "'"
+    '    query += ")"
+    '    db.ExecuteNonQuery(query)
+
+    '    Return password
+
+    'End Function
+
+    Public Function crearCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String,
+                             clasificacion As String, ciec As String, fiel As String,
+                             keyFile As Byte(), cerFile As Byte()) As String
+
+        ' --- Generar contraseña aleatoria y cifrarla ---
         Dim password As String = CrearPassword(8)
         Dim encriptacion As String = GetHash(password)
 
-        query = "insert into tb_clientes (name,rfc,email1,email2,email3,[password],active,clasificacion, ciec, fiel,keyFile,cerFile ) values ("
-        query += "'" + Replace(nombre, "'", "") + "'"
-        query += ",upper('" + Replace(rfc, "'", "") + "')"
-        query += ",'" + Replace(email1, "'", "") + "'"
-        query += ",'" + Replace(email2, "'", "") + "'"
-        query += ",'" + Replace(email3, "'", "") + "'"
-        query += ",'" + encriptacion + "'"
-        query += ",1"
-        query += ",'" + clasificacion + "'"
-        query += ",'" + ciec + "'"
-        query += ",'" + fiel + "'"
-        query += ",'" + keyFile + "'"
-        query += ",'" + cerFile + "'"
-        query += ")"
-        db.ExecuteNonQuery(query)
+        ' --- Query parametrizado ---
+        Dim query As String = "
+        INSERT INTO tb_clientes
+        (name, rfc, email1, email2, email3, [password], active, clasificacion, ciec, fiel, keyFile, cerFile)
+        VALUES (@nombre, UPPER(@rfc), @email1, @email2, @email3, @password, 1, @clasificacion, @ciec, @fiel, @keyFile, @cerFile)
+    "
 
-        Return password
+        Dim db As New sqlConn()
 
+        Try
+            ' --- Crear comando y asignar parámetros ---
+            Dim cmd As New SqlCommand(query)
+            cmd.Parameters.AddWithValue("@nombre", nombre)
+            cmd.Parameters.AddWithValue("@rfc", rfc)
+            cmd.Parameters.AddWithValue("@email1", email1)
+            cmd.Parameters.AddWithValue("@email2", email2)
+            cmd.Parameters.AddWithValue("@email3", email3)
+            cmd.Parameters.AddWithValue("@password", encriptacion)
+            cmd.Parameters.AddWithValue("@clasificacion", clasificacion)
+            cmd.Parameters.AddWithValue("@ciec", ciec)
+            cmd.Parameters.AddWithValue("@fiel", fiel)
+            cmd.Parameters.Add("@keyFile", SqlDbType.VarBinary).Value = If(keyFile IsNot Nothing, keyFile, DBNull.Value)
+            cmd.Parameters.Add("@cerFile", SqlDbType.VarBinary).Value = If(cerFile IsNot Nothing, cerFile, DBNull.Value)
+
+            ' --- Ejecutar como INSERT parametrizado ---
+            db.ExecuteNonQuery(cmd)
+
+            Return password
+
+        Catch ex As Exception
+            Throw New Exception("Error al crear cliente: " & ex.Message)
+        End Try
     End Function
+
 
 
     Public Function verifyClientCredentials(usuario As String, password As String) As String
@@ -529,6 +573,13 @@ Public Class global_exec
         query += "'" + newID + "','" + base64String + "')"
         db.ExecuteNonQuery(query)
     End Sub
+
+    Public Function getFielPath(id_user As String) As DataSet
+        query = "SELECT rfc, keyFile, cerFile FROM tb_clientes WHERE id = '" + id_user + "' and active=1"
+
+        db.ExecuteQuery(query)
+        Return db.dataSet
+    End Function
 
     Shared Function GetHash(theInput As String) As String
         Using hasher As MD5 = MD5.Create()    ' create hash object

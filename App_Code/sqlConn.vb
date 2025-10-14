@@ -77,6 +77,26 @@ Public Class sqlConn
         End Try
     End Sub
 
+    Public Sub ExecuteNonQuery(cmd As SqlCommand)
+        Try
+            SQL_CONN_ERROR = False
+            SQL_CONNECTION = New SqlConnection(ConfigurationManager.ConnectionStrings(env + "_ConnectionString").ToString())
+            SQL_CONNECTION.Open()
+            cmd.Connection = SQL_CONNECTION
+            cmd.CommandTimeout = 90
+            cmd.ExecuteNonQuery()
+        Catch ex As Exception
+            SQL_CONN_ERROR = True
+            OnError(ex, cmd.CommandText)
+            Throw
+        Finally
+            SQL_CONNECTION.Close()
+            SQL_CONNECTION.Dispose()
+            cmd.Dispose()
+        End Try
+    End Sub
+
+
     Private Sub InitConnection()
         Try
             SQL_CONN_ERROR = False
