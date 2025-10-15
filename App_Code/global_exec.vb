@@ -348,30 +348,6 @@ Public Class global_exec
         End If
     End Function
 
-    'Public Function crearCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, ciec As String, fiel As String, keyFile As String, cerFile As String) As String
-    '    Dim password As String = CrearPassword(8)
-    '    Dim encriptacion As String = GetHash(password)
-
-    '    query = "insert into tb_clientes (name,rfc,email1,email2,email3,[password],active,clasificacion, ciec, fiel,keyFile,cerFile ) values ("
-    '    query += "'" + Replace(nombre, "'", "") + "'"
-    '    query += ",upper('" + Replace(rfc, "'", "") + "')"
-    '    query += ",'" + Replace(email1, "'", "") + "'"
-    '    query += ",'" + Replace(email2, "'", "") + "'"
-    '    query += ",'" + Replace(email3, "'", "") + "'"
-    '    query += ",'" + encriptacion + "'"
-    '    query += ",1"
-    '    query += ",'" + clasificacion + "'"
-    '    query += ",'" + ciec + "'"
-    '    query += ",'" + fiel + "'"
-    '    query += ",'" + keyFile + "'"
-    '    query += ",'" + cerFile + "'"
-    '    query += ")"
-    '    db.ExecuteNonQuery(query)
-
-    '    Return password
-
-    'End Function
-
     Public Function crearCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String,
                              clasificacion As String, ciec As String, fiel As String,
                              keyFile As Byte(), cerFile As Byte()) As String
@@ -385,7 +361,7 @@ Public Class global_exec
         INSERT INTO tb_clientes
         (name, rfc, email1, email2, email3, [password], active, clasificacion, ciec, fiel, keyFile, cerFile)
         VALUES (@nombre, UPPER(@rfc), @email1, @email2, @email3, @password, 1, @clasificacion, @ciec, @fiel, @keyFile, @cerFile)
-    "
+        "
 
         Dim db As New sqlConn()
 

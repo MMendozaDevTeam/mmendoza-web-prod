@@ -29,7 +29,6 @@ Partial Class controllers_configuracion_controller
     Public db As New sqlConn()
     Public emailSvc As New email_mngr()
     Public ds As DataSet
-    Public encryptor As New EncryptionHelper()
 
     Dim _METHOD As String
     Dim userName As String
@@ -144,9 +143,11 @@ Partial Class controllers_configuracion_controller
                     Case "getClienteGeralInfo"
                         getClienteGeralInfo()
                     Case "actualizarCliente"
-                        actualizarCliente()
+                        'actualizarCliente()
                     Case "crearCliente"
                         crearCliente()
+                    Case "GetFiel"
+                        GetFiel()
                     Case "subirArchivo"
                         subirArchivo()
                     Case "getArchivos"
@@ -1030,11 +1031,13 @@ Partial Class controllers_configuracion_controller
             Return
         End If
 
+        Dim keyBytes As Byte() = Nothing
+        Dim cerBytes As Byte() = Nothing
         Dim keyEncrypted As Byte() = Nothing
         Dim cerEncrypted As Byte() = Nothing
 
         Try
-            ' --- Leer y cifrar archivos directamente en memoria ---
+            ' --- Leer archivos directamente del formulario ---
             If hfc IsNot Nothing Then
                 Dim keyFile As HttpPostedFile = hfc("keyFile")
                 Dim cerFile As HttpPostedFile = hfc("cerFile")
@@ -1042,49 +1045,39 @@ Partial Class controllers_configuracion_controller
                 If keyFile IsNot Nothing AndAlso keyFile.ContentLength > 0 Then
                     Using ms As New MemoryStream()
                         keyFile.InputStream.CopyTo(ms)
-                        Dim keyBytes = ms.ToArray()
-                        keyEncrypted = encryptor.EncryptBytes(keyBytes)
+                        keyBytes = ms.ToArray()
+                        keyEncrypted = EncryptionHelper.EncryptBytes(keyBytes) ' Encriptar solo para guardar en BD
                     End Using
                 End If
 
                 If cerFile IsNot Nothing AndAlso cerFile.ContentLength > 0 Then
                     Using ms As New MemoryStream()
                         cerFile.InputStream.CopyTo(ms)
-                        Dim cerBytes = ms.ToArray()
-                        cerEncrypted = encryptor.EncryptBytes(cerBytes)
+                        cerBytes = ms.ToArray()
+                        cerEncrypted = EncryptionHelper.EncryptBytes(cerBytes) ' Encriptar solo para guardar en BD
                     End Using
                 End If
             End If
 
-            ' --- Guardar cliente en base de datos c/cifrado ---
+            ' --- Guardar cliente en base de datos con archivos cifrados ---
+            ' TODO: Cifrar FIEL también
             Dim password As String = exec.crearCliente(nombre, rfc, email1, email2, email3,
                                                    clasificacion, ciec, fiel,
                                                    keyEncrypted, cerEncrypted)
 
-            ' --- Enviar archivos al API directamente desde memoria ---
-            If keyEncrypted IsNot Nothing AndAlso cerEncrypted IsNot Nothing Then
+            ' --- Enviar los archivos originales al API ---
+            If keyBytes IsNot Nothing AndAlso cerBytes IsNot Nothing Then
                 Try
-                    UploadFileWithFormData(keyEncrypted, cerEncrypted, rfc, fiel).Wait()
+                    UploadFileWithFormData(keyBytes, cerBytes, rfc, fiel).Wait()
                 Catch ex As Exception
-                    Debug.WriteLine("Error en UploadFileWithFormDataFromBytes: " & ex.ToString())
+                    Debug.WriteLine("Error en UploadFileWithFormData: " & ex.ToString())
                 End Try
+            Else
+                Debug.WriteLine("Advertencia: Archivos CER/KEY no presentes en la subida.")
             End If
 
-            ' --- Log y notificación ---
+            ' --- Log y respuesta ---
             exec.salvarLog(userName, "Se creó el cliente: " & rfc)
-
-            If clasificacion = "Cliente" Then
-                Dim body As String
-                Using reader As New StreamReader(Server.MapPath("~/includes/recuperarContrasena.html"))
-                    body = reader.ReadToEnd()
-                End Using
-                body = body.Replace("{password}", password).Replace("{empleado}", "").Replace("{usuario}", rfc)
-
-                If email1 <> "" Then emailSvc.sendEmail(email1, "Bienvenido a Consultores MMendoza", body)
-                If email2 <> "" Then emailSvc.sendEmail(email2, "Bienvenido a Consultores MMendoza", body)
-                If email3 <> "" Then emailSvc.sendEmail(email3, "Bienvenido a Consultores MMendoza", body)
-            End If
-
             Response.Write("ok")
 
         Catch ex As Exception
@@ -1093,152 +1086,55 @@ Partial Class controllers_configuracion_controller
         End Try
     End Sub
 
-    'Private Sub crearCliente()
-    '    If exec.userHasFunctionAccess(userName, "crear_clientes") Then
-    '        If exec.existCliente(rfc) AndAlso rfc <> "" Then
-    '            Response.Write(html.errorLabel("El cliente con RFC " + rfc + " ya existe"))
-    '            Exit Sub
-    '        End If
-
-    '        Dim keyEncrypted As Byte() = Nothing
-    '        Dim cerEncrypted As Byte() = Nothing
-    '        Dim tempKeyPath As String = Nothing
-    '        Dim tempCerPath As String = Nothing
-
-    '        Try
-    '            If hfc IsNot Nothing Then
-    '                ' --- Leer y cifrar archivos directamente ---
-    '                Dim keyFile As HttpPostedFile = hfc("keyFile")
-    '                Dim cerFile As HttpPostedFile = hfc("cerFile")
-
-    '                If keyFile IsNot Nothing AndAlso keyFile.ContentLength > 0 Then
-    '                    Using ms As New MemoryStream()
-    '                        keyFile.InputStream.CopyTo(ms)
-    '                        Dim keyBytes = ms.ToArray()
-    '                        keyEncrypted = encryptor.EncryptBytes(keyBytes)
-
-    '                        ' Guardar archivo temporal para UploadFileWithFormData()
-    '                        tempKeyPath = Path.Combine(Path.GetTempPath(), rfc & "_temp.key")
-    '                        File.WriteAllBytes(tempKeyPath, keyBytes)
-    '                    End Using
-    '                End If
-
-    '                If cerFile IsNot Nothing AndAlso cerFile.ContentLength > 0 Then
-    '                    Using ms As New MemoryStream()
-    '                        cerFile.InputStream.CopyTo(ms)
-    '                        Dim cerBytes = ms.ToArray()
-    '                        cerEncrypted = encryptor.EncryptBytes(cerBytes)
-
-    '                        ' Guardar archivo temporal para UploadFileWithFormData()
-    '                        tempCerPath = Path.Combine(Path.GetTempPath(), rfc & "_temp.cer")
-    '                        File.WriteAllBytes(tempCerPath, cerBytes)
-    '                    End Using
-    '                End If
-    '            End If
-
-    '            ' --- Guardar en base de datos (cifrado) ---
-    '            Dim password As String = exec.crearCliente(nombre, rfc, email1, email2, email3, clasificacion, ciec, fiel, keyEncrypted, cerEncrypted)
-
-    '            ' --- Enviar los archivos al API externo ---
-    '            If Not String.IsNullOrEmpty(tempKeyPath) AndAlso Not String.IsNullOrEmpty(tempCerPath) Then
-    '                ' Generar rutas relativas falsas para que tu función siga funcionando
-    '                Dim relKey As String = tempKeyPath
-    '                Dim relCer As String = tempCerPath
-    '                'UploadFileWithFormData(relKey, relCer, rfc, fiel).Wait()                    
-    '                Try
-    '                    Dim apiResult As String = UploadFileWithFormData(relKey, relCer, rfc, fiel).Result
-    '                    Debug.WriteLine("Resultado final de API: " & apiResult)
-    '                Catch ex As AggregateException
-    '                    For Each inner In ex.InnerExceptions
-    '                        Debug.WriteLine("Error en UploadFileWithFormData: " & inner.ToString())
-    '                    Next
-    '                End Try
-    '            End If
-
-    '            ' --- Log y notificación ---
-    '            exec.salvarLog(userName, "Se creó el cliente: " & rfc)
-
-    '            If clasificacion = "Cliente" Then
-    '                Dim body As String
-    '                Using reader As New StreamReader(Server.MapPath("~/includes/recuperarContrasena.html"))
-    '                    body = reader.ReadToEnd()
-    '                End Using
-    '                body = body.Replace("{password}", password).Replace("{empleado}", "").Replace("{usuario}", rfc)
-
-    '                If email1 <> "" Then emailSvc.sendEmail(email1, "Bienvenido a Consultores MMendoza", body)
-    '                If email2 <> "" Then emailSvc.sendEmail(email2, "Bienvenido a Consultores MMendoza", body)
-    '                If email3 <> "" Then emailSvc.sendEmail(email3, "Bienvenido a Consultores MMendoza", body)
-    '            End If
-
-    '            Response.Write("ok")
-
-    '        Catch ex As Exception
-    '            Response.Write(html.errorLabel("Error al crear cliente: " & ex.Message))
-    '        Finally
-    '            ' --- Limpieza segura de archivos temporales ---
-    '            Try
-    '                If Not String.IsNullOrEmpty(tempKeyPath) AndAlso File.Exists(tempKeyPath) Then File.Delete(tempKeyPath)
-    '                If Not String.IsNullOrEmpty(tempCerPath) AndAlso File.Exists(tempCerPath) Then File.Delete(tempCerPath)
-    '            Catch
-    '                ' Ignorar errores de limpieza
-    '            End Try
-    '        End Try
-    '    Else
-    '        Response.StatusCode = 403
-    '    End If
-    'End Sub
-
-    Private Function ConsultarFielPorCliente(ByVal clienteId As Integer) As String
-        ' Serializador para devolver JSON
-        Dim serializer As New JavaScriptSerializer()
-        Dim result As New Dictionary(Of String, Object)()
+    Private Sub GetFiel()
+        Dim rfc As String = Request("rfc")
+        Dim result As New Dictionary(Of String, Object)
 
         Try
+            Using cn As New SqlConnection(ConfigurationManager.ConnectionStrings("PROD_ConnectionString").ToString())
+                Dim query As String = "SELECT fiel, keyFile, cerFile FROM tb_clientes WHERE rfc = @rfc"
+                Using cmd As New SqlCommand(query, cn)
+                    cmd.Parameters.AddWithValue("@rfc", rfc)
+                    cn.Open()
+                    Using reader As SqlDataReader = cmd.ExecuteReader()
+                        If reader.Read() Then
+                            Dim password As String = reader("fiel").ToString()
+                            Dim keyEncrypted As Byte() = If(IsDBNull(reader("keyFile")), Nothing, DirectCast(reader("keyFile"), Byte()))
+                            Dim cerEncrypted As Byte() = If(IsDBNull(reader("cerFile")), Nothing, DirectCast(reader("cerFile"), Byte()))
 
-            ds = exec.getFielPath(clienteId)
+                            If keyEncrypted Is Nothing OrElse cerEncrypted Is Nothing Then
+                                result("error") = "Faltan archivos de FIEL para este RFC"
+                            Else
+                                Try
+                                    Dim keyBytes = EncryptionHelper.DecryptBytes(keyEncrypted)
+                                    Dim cerBytes = EncryptionHelper.DecryptBytes(cerEncrypted)
 
-            If ds Is Nothing OrElse ds.Tables.Count = 0 OrElse ds.Tables(0).Rows.Count = 0 Then
-                Response.Clear()
-                Response.ContentType = "application/json"
-                Response.Write("{""error"":""No se encontraron registros en la base de datos.""}")
-                Response.End()
-                Return ""
-            End If
-
-            Dim data As DataRow = ds.Tables(0).Rows(0)
-
-            Dim keyPath As String = data("keyPath").ToString()
-            Dim cerPath As String = data("cerPath").ToString()
-            Dim rfc As String = data("rfc").ToString()
-
-            Dim fullKeyPath As String = System.Web.Hosting.HostingEnvironment.MapPath(keyPath)
-            Dim fullCerPath As String = System.Web.Hosting.HostingEnvironment.MapPath(cerPath)
-
-            If Not File.Exists(fullKeyPath) OrElse Not File.Exists(fullCerPath) Then
-                result("success") = False
-                result("message") = "Archivos de FIEL no encontrados en el servidor."
-                Return serializer.Serialize(result)
-            End If
-
-            ' 4️⃣ (Opcional) Leer contenido
-            Dim keyBytes As Byte() = File.ReadAllBytes(fullKeyPath)
-            Dim cerBytes As Byte() = File.ReadAllBytes(fullCerPath)
-
-            ' ⚠️ Importante: si solo quieres devolver las rutas, no incluyas los base64
-            result("success") = True
-            result("rfc") = rfc
-            result("keyPath") = keyPath
-            result("cerPath") = cerPath
-            result("keyBase64") = Convert.ToBase64String(keyBytes)
-            result("cerBase64") = Convert.ToBase64String(cerBytes)
-
+                                    result("rfc") = rfc
+                                    result("password") = password
+                                    result("key") = Convert.ToBase64String(keyBytes)
+                                    result("cer") = Convert.ToBase64String(cerBytes)
+                                Catch decryptEx As Exception
+                                    ' Error al desencriptar - devolver archivos sin desencriptar
+                                    result("rfc") = rfc
+                                    result("password") = password
+                                    result("key") = Convert.ToBase64String(keyEncrypted)
+                                    result("cer") = Convert.ToBase64String(cerEncrypted)
+                                    result("warning") = "Archivos no estaban encriptados, devueltos tal cual"
+                                End Try
+                            End If
+                        Else
+                            result("error") = "No se encontró el RFC solicitado"
+                        End If
+                    End Using
+                End Using
+            End Using
         Catch ex As Exception
-            result("success") = False
-            result("message") = "Error al consultar la FIEL: " & ex.Message
+            result("error") = "Error en servidor: " & ex.Message
         End Try
 
-        Return serializer.Serialize(result)
-    End Function
+        Dim js As New JavaScriptSerializer()
+        Response.Write(js.Serialize(result))
+    End Sub
 
     Private Sub subirArchivo()
         If exec.userHasFunctionAccess(userName, "admin_archivos") Then

@@ -39,7 +39,7 @@
                     <div class="form-group">
                         <label class="col-md-12">FIEL<span class="help"> </span></label>
                         <div class="col-md-12">
-                            <input id="tbx_fiel" type="text" class="form-control" placeholder="FIEL" value="">
+                            <input id="tbx_fiel" type="text" class="form-control" placeholder="Contraseña FIEL" value="">
                         </div>
                     </div>
 
