@@ -143,7 +143,7 @@ Partial Class controllers_configuracion_controller
                     Case "getClienteGeralInfo"
                         getClienteGeralInfo()
                     Case "actualizarCliente"
-                        'actualizarCliente()
+                        actualizarCliente()
                     Case "crearCliente"
                         crearCliente()
                     Case "GetFiel"
@@ -852,124 +852,84 @@ Partial Class controllers_configuracion_controller
         End If
     End Sub
 
-    'TODO : Refactor this function to improve file handling and error checking
-    'Private Async Function actualizarCliente() As Task
-    '    If exec.userHasFunctionAccess(userName, "editar_clientes") Then
+    Private Async Function actualizarCliente() As Task
+        Debug.WriteLine("Actualizar cliente")
 
-    '        If exec.existCliente(rfc, id_user) And rfc <> "" Then
-    '            Response.Write(html.errorLabel("El cliente con RFC " + rfc + " ya existe"))
-    '        Else
-    '            ' --- Start: Handle file uploads ---
-    '            Dim keyFilePath As String = String.Empty
-    '            Dim cerFilePath As String = String.Empty
-    '            Dim baseSavePath As String = "~/files/FIELES/"
+        If Not exec.userHasFunctionAccess(userName, "editar_clientes") Then
+            Response.StatusCode = 403
+            Return
+        End If
 
-    '            If hfc IsNot Nothing Then
-    '                ' Create a directory for the client if it doesn't exist
-    '                Dim clientDirectoryPath As String = System.Web.Hosting.HostingEnvironment.MapPath(baseSavePath & rfc & "/")
-    '                If Not Directory.Exists(clientDirectoryPath) Then
-    '                    Directory.CreateDirectory(clientDirectoryPath)
-    '                End If
+        'If exec.existCliente(rfc, id_user) AndAlso rfc <> "" Then
+        '    Response.Write(html.errorLabel("El cliente con RFC " & rfc & " ya existe"))
+        '    Return
+        'End If
 
-    '                ' Handle .key file
-    '                Dim keyFile As HttpPostedFile = hfc("keyFile")
-    '                If keyFile IsNot Nothing AndAlso keyFile.ContentLength > 0 Then
-    '                    ' Use RFC in filename for clarity, ensure RFC is safe for filenames or sanitize it
-    '                    Dim keyFileName As String = Path.GetInvalidFileNameChars().Aggregate(rfc, Function(current, c) current.Replace(c.ToString(), String.Empty)) & ".key"
-    '                    Dim fullKeyPath As String = Path.Combine(clientDirectoryPath, keyFileName)
-    '                    keyFile.SaveAs(fullKeyPath)
-    '                    keyFilePath = baseSavePath & rfc & "/" & keyFileName ' Store relative path or full path as needed
-    '                    ' TODO: Consider saving keyFilePath to the database
-    '                End If
-    '                ' Handle .cer file
-    '                Dim cerFile As HttpPostedFile = hfc("cerFile")
-    '                If cerFile IsNot Nothing AndAlso cerFile.ContentLength > 0 Then
-    '                    Dim cerFileName As String = Path.GetInvalidFileNameChars().Aggregate(rfc, Function(current, c) current.Replace(c.ToString(), String.Empty)) & ".cer"
-    '                    Dim fullCerPath As String = Path.Combine(clientDirectoryPath, cerFileName)
-    '                    cerFile.SaveAs(fullCerPath)
-    '                    cerFilePath = baseSavePath & rfc & "/" & cerFileName ' Store relative path or full path as needed
-    '                    ' TODO: Consider saving cerFilePath to the database
-    '                End If
-    '            End If
-    '            If Not String.IsNullOrWhiteSpace(keyFilePath) And Not String.IsNullOrWhiteSpace(cerFilePath) Then
-    '                Dim res As String = UploadFileWithFormData(keyFilePath, cerFilePath, rfc, fiel).GetAwaiter().GetResult()
-    '                exec.actualizarClienteFull(nombre, rfc, email1, email2, email3, clasificacion, id_user, whatsAppAlias, wwtelefono, ciec, fiel, keyFilePath, cerFilePath)
-    '                exec.salvarLog(userName, "Se actualizó el cliente: " + id_user)
+        Dim keyBytes As Byte() = Nothing
+        Dim cerBytes As Byte() = Nothing
+        Dim keyEncrypted As Byte() = Nothing
+        Dim cerEncrypted As Byte() = Nothing
 
-    '                If (password = "1") Then
-    '                    restorePasswordRFC()
-    '                End If
-    '                Res = Res & "ok"
-    '                Response.Write(Res)
-    '            Else
-    '                exec.actualizarCliente(nombre, rfc, email1, email2, email3, clasificacion, id_user, whatsAppAlias, wwtelefono, ciec, fiel)
-    '                exec.salvarLog(userName, "Se actualizó el cliente: " + id_user)
+        Try
+            ' --- Leer archivos directamente del formulario ---
+            If hfc IsNot Nothing Then
+                Dim keyFile As HttpPostedFile = hfc("keyFile")
+                Dim cerFile As HttpPostedFile = hfc("cerFile")
 
-    '                If (password = "1") Then
-    '                    restorePasswordRFC()
-    '                End If
-    '                Response.Write("ok")
-    '            End If
-    '            'Response.Write("ok")
-    '        End If
+                Debug.WriteLine("Guardar FIEL DB")
 
-    '    Else
-    '        Response.StatusCode = 403
-    '    End If
-    'End Function
+                If keyFile IsNot Nothing AndAlso keyFile.ContentLength > 0 Then
+                    Using ms As New MemoryStream()
+                        keyFile.InputStream.CopyTo(ms)
+                        keyBytes = ms.ToArray()
+                        keyEncrypted = EncryptionHelper.EncryptBytes(keyBytes) ' Encriptar solo para guardar en BD
+                    End Using
+                End If
 
-    'Async Function UploadFileWithFormData(keyFilePathRelative As String, cerFilePathRelative As String, rfcValue As String, contrasenaValue As String) As Task(Of String)
-    '    Dim apiUrl As String = "https://sistema.bovedafacturalo.com/api/addFiel"
-    '    Dim cerFilePath As String = Server.MapPath(cerFilePathRelative)
-    '    Dim keyFilePath As String = Server.MapPath(keyFilePathRelative)
+                If cerFile IsNot Nothing AndAlso cerFile.ContentLength > 0 Then
+                    Using ms As New MemoryStream()
+                        cerFile.InputStream.CopyTo(ms)
+                        cerBytes = ms.ToArray()
+                        cerEncrypted = EncryptionHelper.EncryptBytes(cerBytes) ' Encriptar solo para guardar en BD
+                    End Using
+                End If
+            End If
 
-    '    Try
-    '        Using client As New HttpClient()
-    '            Using content As New MultipartFormDataContent()
-    '                ' Add files
-    '                Dim cerFileBytes As Byte() = File.ReadAllBytes(cerFilePath)
-    '                Dim cerFileContent As New ByteArrayContent(cerFileBytes)
-    '                cerFileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("application/octet-stream")
-    '                content.Add(cerFileContent, "cerFiel", Path.GetFileName(cerFilePath))
+            ' --- Actualizar cliente en base de datos ---
+            If keyEncrypted IsNot Nothing AndAlso cerEncrypted IsNot Nothing Then
+                ' Actualizar con archivos FIEL cifrados
+                exec.actualizarClienteFull(nombre, rfc, email1, email2, email3, clasificacion, id_user, whatsAppAlias, wwtelefono, ciec, fiel, keyEncrypted, cerEncrypted)
 
-    '                Dim keyFileBytes As Byte() = File.ReadAllBytes(keyFilePath)
-    '                Dim keyFileContent As New ByteArrayContent(keyFileBytes)
-    '                keyFileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("application/octet-stream")
-    '                content.Add(keyFileContent, "keyFiel", Path.GetFileName(keyFilePath))
+                ' --- Enviar los archivos originales al API ---
+                Try
+                    UploadFileWithFormData(keyBytes, cerBytes, rfc, fiel).Wait()
+                    Response.Write("okok")  'Fiel actualizada
+                Catch ex As Exception
+                    Debug.WriteLine("Error en UploadFileWithFormData: " & ex.ToString())
+                End Try
+            Else
+                ' Actualizar sin archivos FIEL
+                exec.actualizarCliente(nombre, rfc, email1, email2, email3, clasificacion, id_user, whatsAppAlias, wwtelefono, ciec, fiel)
+            End If
 
-    '                ' Add other form data
-    '                content.Add(New StringContent(rfcValue), "rfc")
-    '                content.Add(New StringContent(contrasenaValue), "contrasena")
-    '                content.Add(New StringContent("6831c74f-6209-40b8-94f6-dbbe07f06f16"), "apiKey")
-    '                content.Add(New StringContent(GetInitialDate()), "fInicial")
-    '                content.Add(New StringContent(GetFinalDate()), "fFinal")
-    '                content.Add(New StringContent("1"), "automatico")
+            ' --- Log y restaurar contraseña si es necesario ---
+            exec.salvarLog(userName, "Se actualizó el cliente: " & id_user)
 
-    '                Dim response As HttpResponseMessage = Await client.PostAsync(apiUrl, content)
-    '                Dim responseString As String = Await response.Content.ReadAsStringAsync()
+            If (password = "1") Then
+                restorePasswordRFC()
+            End If
 
-    '                ' Imprimir siempre la respuesta en debug
-    '                Debug.WriteLine("API Response: " & responseString)
-    '                Debug.WriteLine("Status Code: " & response.StatusCode.ToString())
+            Response.Write("ok")
 
-    '                ' Puedes devolver la respuesta completa si quieres procesarla después
-    '                Return responseString
-
-    '                'If response.IsSuccessStatusCode AndAlso responseString.Contains("200") Then
-    '                '    Return "ok"
-    '                'Else
-    '                '    Throw New Exception($"Error en API: StatusCode={response.StatusCode}, Response={responseString}")
-    '                '    'Return ""
-    '                'End If
-    '            End Using
-    '        End Using
-    '    Catch ex As Exception
-    '        Debug.WriteLine("Error UploadFileWithFormData: " & ex.ToString())
-    '        Throw
-    '    End Try
-    'End Function
+        Catch ex As Exception
+            Response.Write(html.errorLabel("Error al actualizar cliente: " & ex.Message))
+            Debug.WriteLine("Error completo en actualizarCliente: " & ex.ToString())
+        End Try
+    End Function
 
     Async Function UploadFileWithFormData(keyFileBytes As Byte(), cerFileBytes As Byte(), rfcValue As String, contrasenaValue As String) As Task(Of String)
+        Debug.WriteLine("Actualizar Boveda")
+
         Dim apiUrl As String = "https://sistema.bovedafacturalo.com/api/addFiel"
 
         Try
@@ -1078,6 +1038,20 @@ Partial Class controllers_configuracion_controller
 
             ' --- Log y respuesta ---
             exec.salvarLog(userName, "Se creó el cliente: " & rfc)
+
+            If (clasificacion = "Cliente") Then
+                Dim body As String = String.Empty
+                Dim reader As StreamReader = New StreamReader(Server.MapPath("~/includes/recuperarContrasena.html"))
+                body = reader.ReadToEnd
+                body = body.Replace("{password}", password)
+                body = body.Replace("{empleado}", "")
+                body = body.Replace("{usuario}", rfc)
+
+                If email1 <> "" Then emailSvc.sendEmail(email1, "Bienvenido a Consultores MMendoza", body)
+                If email2 <> "" Then emailSvc.sendEmail(email2, "Bienvenido a Consultores MMendoza", body)
+                If email3 <> "" Then emailSvc.sendEmail(email3, "Bienvenido a Consultores MMendoza", body)
+            End If
+
             Response.Write("ok")
 
         Catch ex As Exception

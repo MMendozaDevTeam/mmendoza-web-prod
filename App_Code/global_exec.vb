@@ -209,31 +209,44 @@ Public Class global_exec
 
     Public Function cargarListaDeClientes(username As String) As DataSet
 
-        If (username = "Mendoza") Then
-            query = "select "
-            query += " c.id"
-            query += ",c.[name] as Nombre"
-            query += ",c.RFC "
-            query += ",c.clasificacion as [Clasificacion]"
-            query += ",c.email1"
-            query += ",c.cfdiscount"
-            query += ",c.validFiel"
-            query += " from tb_clientes c"
-            query += " where c.id = 135 or c.id = 58 or c.id = 234 or c.id = 229"
-            query += " order by c.[name]"
-        Else
-            query = "select "
-            query += " c.id"
-            query += ",c.[name] as Nombre"
-            query += ",c.RFC "
-            query += ",c.clasificacion as [Clasificacion]"
-            query += ",c.email1"
-            query += ",c.cfdiscount"
-            query += ",c.validFiel"
-            query += " from tb_clientes c"
-            query += " where c.active = 1"
-            query += " order by c.[name]"
-        End If
+        'If (username = "Mendoza") Then
+        '    query = "select "
+        '    query += " c.id"
+        '    query += ",c.[name] as Nombre"
+        '    query += ",c.RFC "
+        '    query += ",c.clasificacion as [Clasificacion]"
+        '    query += ",c.email1"
+        '    query += ",c.cfdiscount"
+        '    query += ",c.validFiel"
+        '    query += " from tb_clientes c"
+        '    query += " where c.id = 135 or c.id = 58 or c.id = 234 or c.id = 229"
+        '    query += " order by c.[name]"
+        'Else
+        '    query = "select "
+        '    query += " c.id"
+        '    query += ",c.[name] as Nombre"
+        '    query += ",c.RFC "
+        '    query += ",c.clasificacion as [Clasificacion]"
+        '    query += ",c.email1"
+        '    query += ",c.cfdiscount"
+        '    query += ",c.validFiel"
+        '    query += " from tb_clientes c"
+        '    query += " where c.active = 1"
+        '    query += " order by c.[name]"
+        'End If
+
+        query = "select "
+        query += " c.id"
+        query += ",c.[name] as Nombre"
+        query += ",c.RFC "
+        query += ",c.clasificacion as [Clasificacion]"
+        query += ",c.email1"
+        query += ",c.cfdiscount"
+        query += ",c.validFiel"
+        query += " from tb_clientes c"
+        query += " where c.active = 1"
+        query += " order by c.[name]"
+
 
         db.ExecuteQuery(query)
         Return db.dataSet
@@ -294,22 +307,50 @@ Public Class global_exec
         Return db.dataSet
     End Function
 
-    Public Sub actualizarClienteFull(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, id_user As String, whatsAppAlias As String, wwtelefono As String, ciec As String, fiel As String, keyFilePath As String, cerFilePath As String)
-        query = "update tb_clientes set"
-        query += " name = '" + Replace(nombre, "'", "") + "'"
-        query += ",email1 = '" + email1 + "'"
-        query += ",email2 = '" + email2 + "'"
-        query += ",email3 = '" + email3 + "'"
-        query += ",clasificacion = '" + clasificacion + "'"
-        query += ",rfc = '" + rfc + "'"
-        query += ",whatsapp_alias = '" + whatsAppAlias + "'"
-        query += ",telefono = '" + wwtelefono + "'"
-        query += ",ciec = '" + ciec + "'"
-        query += ",fiel = '" + fiel + "'"
-        query += ",keyFile = '" + keyFilePath + "'"
-        query += ",cerFile = '" + cerFilePath + "'"
-        query += " where id = '" + id_user + "' and active=1"
-        db.ExecuteNonQuery(query)
+    Public Sub actualizarClienteFull(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, id_user As String, whatsAppAlias As String, wwtelefono As String, ciec As String, fiel As String, keyFilePath As Byte(), cerFilePath As Byte())
+
+        Dim query As String = "
+        UPDATE tb_clientes 
+        SET name = @nombre,
+            email1 = @email1,
+            email2 = @email2,
+            email3 = @email3,
+            clasificacion = @clasificacion,
+            rfc = UPPER(@rfc),
+            whatsapp_alias = @whatsAppAlias,
+            telefono = @wwtelefono,
+            ciec = @ciec,
+            fiel = @fiel,
+            keyFile = @keyFile,
+            cerFile = @cerFile
+        WHERE id = @id_user AND active = 1
+        "
+
+        Dim db As New sqlConn()
+
+        Try
+            ' --- Crear comando y asignar parámetros ---
+            Dim cmd As New SqlCommand(query)
+            cmd.Parameters.AddWithValue("@nombre", Replace(nombre, "'", ""))
+            cmd.Parameters.AddWithValue("@email1", email1)
+            cmd.Parameters.AddWithValue("@email2", email2)
+            cmd.Parameters.AddWithValue("@email3", email3)
+            cmd.Parameters.AddWithValue("@clasificacion", clasificacion)
+            cmd.Parameters.AddWithValue("@rfc", rfc)
+            cmd.Parameters.AddWithValue("@whatsAppAlias", whatsAppAlias)
+            cmd.Parameters.AddWithValue("@wwtelefono", wwtelefono)
+            cmd.Parameters.AddWithValue("@ciec", ciec)
+            cmd.Parameters.AddWithValue("@fiel", fiel)
+            cmd.Parameters.Add("@keyFile", SqlDbType.VarBinary).Value = If(keyFilePath IsNot Nothing, keyFilePath, DBNull.Value)
+            cmd.Parameters.Add("@cerFile", SqlDbType.VarBinary).Value = If(cerFilePath IsNot Nothing, cerFilePath, DBNull.Value)
+            cmd.Parameters.AddWithValue("@id_user", id_user)
+
+            ' --- Ejecutar UPDATE parametrizado ---
+            db.ExecuteNonQuery(cmd)
+
+        Catch ex As Exception
+            Throw New Exception("Error al actualizar cliente: " & ex.Message)
+        End Try
     End Sub
 
     Public Sub actualizarCliente(nombre As String, rfc As String, email1 As String, email2 As String, email3 As String, clasificacion As String, id_user As String, whatsAppAlias As String, wwtelefono As String, ciec As String, fiel As String)
