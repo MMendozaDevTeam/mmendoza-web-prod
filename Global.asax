@@ -18,7 +18,24 @@
         Dim lastErrorWrapper As HttpException = CType(Server.GetLastError(), HttpException)
         Dim lastError As Exception = lastErrorWrapper
         'Dim username = HttpContext.Current.Items("UserName").ToString
-        Dim username = HttpContext.Current.Request("userName").ToString()
+        'Dim username = HttpContext.Current.Request("userName").ToString()
+
+        Dim username As String = "N/A"
+        Try
+            If HttpContext.Current IsNot Nothing Then
+                If HttpContext.Current.Request IsNot Nothing AndAlso
+                   HttpContext.Current.Request("userName") IsNot Nothing Then
+                    username = HttpContext.Current.Request("userName").ToString()
+                ElseIf HttpContext.Current.Session IsNot Nothing AndAlso
+                       HttpContext.Current.Session("userName") IsNot Nothing Then
+                    username = HttpContext.Current.Session("userName").ToString()
+                End If
+            End If
+        Catch
+            ' Si falla obtener username, usar "N/A"
+            username = "N/A"
+        End Try
+
         'Dim username = ""
         If lastErrorWrapper.InnerException IsNot Nothing Then
             lastError = lastErrorWrapper.InnerException

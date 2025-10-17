@@ -143,7 +143,8 @@ Partial Class controllers_configuracion_controller
                     Case "getClienteGeralInfo"
                         getClienteGeralInfo()
                     Case "actualizarCliente"
-                        actualizarCliente()
+                        RegisterAsyncTask(New PageAsyncTask(AddressOf actualizarClienteAsync))
+                        'actualizarCliente()
                     Case "crearCliente"
                         crearCliente()
                     Case "GetFiel"
@@ -269,6 +270,10 @@ Partial Class controllers_configuracion_controller
             End If
         End If
     End Sub
+
+    Private Async Function actualizarClienteAsync() As Task
+        Await actualizarCliente()
+    End Function
 
     'Private Sub subirArchivos()
     '    If exec.userHasFunctionAccess(userName, "admin_archivos") Then
@@ -853,7 +858,6 @@ Partial Class controllers_configuracion_controller
     End Sub
 
     Private Async Function actualizarCliente() As Task
-        Debug.WriteLine("Actualizar cliente")
 
         If Not exec.userHasFunctionAccess(userName, "editar_clientes") Then
             Response.StatusCode = 403
@@ -876,8 +880,6 @@ Partial Class controllers_configuracion_controller
                 Dim keyFile As HttpPostedFile = hfc("keyFile")
                 Dim cerFile As HttpPostedFile = hfc("cerFile")
 
-                Debug.WriteLine("Guardar FIEL DB")
-
                 If keyFile IsNot Nothing AndAlso keyFile.ContentLength > 0 Then
                     Using ms As New MemoryStream()
                         keyFile.InputStream.CopyTo(ms)
@@ -897,13 +899,30 @@ Partial Class controllers_configuracion_controller
 
             ' --- Actualizar cliente en base de datos ---
             If keyEncrypted IsNot Nothing AndAlso cerEncrypted IsNot Nothing Then
-                ' Actualizar con archivos FIEL cifrados
-                exec.actualizarClienteFull(nombre, rfc, email1, email2, email3, clasificacion, id_user, whatsAppAlias, wwtelefono, ciec, fiel, keyEncrypted, cerEncrypted)
 
                 ' --- Enviar los archivos originales al API ---
                 Try
-                    UploadFileWithFormData(keyBytes, cerBytes, rfc, fiel).Wait()
-                    Response.Write("ok")  'Fiel actualizada
+
+                    Dim apiResponse As String = Await UploadFileWithFormData(keyBytes, cerBytes, rfc, fiel)
+
+                    ' Parsear respuesta
+                    Dim jsonResponse As JObject = JObject.Parse(apiResponse)
+                    Dim codigo As Integer = Convert.ToInt32(jsonResponse("codigo"))
+                    Dim mensaje As String = jsonResponse("mensaje").ToString()
+
+                    Select Case codigo
+                        Case 200
+                            ' Actualizar con archivos FIEL cifrados
+                            exec.actualizarClienteFull(nombre, rfc, email1, email2, email3, clasificacion, id_user, whatsAppAlias, wwtelefono, ciec, fiel, keyEncrypted, cerEncrypted)
+                            Response.Write("ok")  ' Éxito
+                        Case 300
+                            Response.Write(html.errorLabel("Error: " & mensaje))
+                        Case 400
+                            Response.Write(html.errorLabel("Error de validación: " & mensaje))
+                        Case Else
+                            Response.Write(html.errorLabel("Error inesperado (Código " & codigo & "): " & mensaje))
+                    End Select
+
                 Catch ex As Exception
                     Debug.WriteLine("Error en UploadFileWithFormData: " & ex.ToString())
                 End Try
@@ -957,9 +976,7 @@ Partial Class controllers_configuracion_controller
 
                     ' Mostrar siempre la respuesta en Debug
                     Debug.WriteLine("API Response: " & responseString)
-                    Debug.WriteLine("Status Code: " & response.StatusCode.ToString())
 
-                    'API Response: {"codigo":300,"mensaje":"Contrasena no corresponde a la llave privada"}
                     Return responseString
                 End Using
             End Using
