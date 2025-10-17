@@ -903,7 +903,7 @@ Partial Class controllers_configuracion_controller
                 ' --- Enviar los archivos originales al API ---
                 Try
                     UploadFileWithFormData(keyBytes, cerBytes, rfc, fiel).Wait()
-                    Response.Write("okok")  'Fiel actualizada
+                    Response.Write("ok")  'Fiel actualizada
                 Catch ex As Exception
                     Debug.WriteLine("Error en UploadFileWithFormData: " & ex.ToString())
                 End Try
@@ -928,7 +928,6 @@ Partial Class controllers_configuracion_controller
     End Function
 
     Async Function UploadFileWithFormData(keyFileBytes As Byte(), cerFileBytes As Byte(), rfcValue As String, contrasenaValue As String) As Task(Of String)
-        Debug.WriteLine("Actualizar Boveda")
 
         Dim apiUrl As String = "https://sistema.bovedafacturalo.com/api/addFiel"
 
@@ -960,6 +959,7 @@ Partial Class controllers_configuracion_controller
                     Debug.WriteLine("API Response: " & responseString)
                     Debug.WriteLine("Status Code: " & response.StatusCode.ToString())
 
+                    'API Response: {"codigo":300,"mensaje":"Contrasena no corresponde a la llave privada"}
                     Return responseString
                 End Using
             End Using
