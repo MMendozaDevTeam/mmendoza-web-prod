@@ -146,7 +146,8 @@ Partial Class controllers_configuracion_controller
                         RegisterAsyncTask(New PageAsyncTask(AddressOf actualizarClienteAsync))
                         'actualizarCliente()
                     Case "crearCliente"
-                        crearCliente()
+                        RegisterAsyncTask(New PageAsyncTask(AddressOf crearClienteAsync))
+                        'crearCliente()
                     Case "GetFiel"
                         GetFiel()
                     Case "subirArchivo"
@@ -273,6 +274,10 @@ Partial Class controllers_configuracion_controller
 
     Private Async Function actualizarClienteAsync() As Task
         Await actualizarCliente()
+    End Function
+
+    Private Async Function crearClienteAsync() As Task
+        Await crearCliente()
     End Function
 
     'Private Sub subirArchivos()
@@ -997,7 +1002,7 @@ Partial Class controllers_configuracion_controller
         Return DateTime.Now.ToString("yyyy-MM-dd")
     End Function
 
-    Private Sub crearCliente()
+    Private Async Function crearCliente() As Task
         If Not exec.userHasFunctionAccess(userName, "crear_clientes") Then
             Response.StatusCode = 403
             Return
@@ -1036,46 +1041,54 @@ Partial Class controllers_configuracion_controller
                 End If
             End If
 
-            ' --- Guardar cliente en base de datos con archivos cifrados ---
-            ' TODO: Cifrar FIEL también
-            Dim password As String = exec.crearCliente(nombre, rfc, email1, email2, email3,
+
+            Dim apiResponse As String = Await UploadFileWithFormData(keyBytes, cerBytes, rfc, fiel)
+
+            ' Parsear respuesta
+            Dim jsonResponse As JObject = JObject.Parse(apiResponse)
+            Dim codigo As Integer = Convert.ToInt32(jsonResponse("codigo"))
+            Dim mensaje As String = jsonResponse("mensaje").ToString()
+
+            Select Case codigo
+                Case 200
+                    ' Crear cliente con archivos FIEL cifrados
+                    ' TODO: Cifrar clave FIEL también
+                    Dim password As String = exec.crearCliente(nombre, rfc, email1, email2, email3,
                                                    clasificacion, ciec, fiel,
                                                    keyEncrypted, cerEncrypted)
 
-            ' --- Enviar los archivos originales al API ---
-            If keyBytes IsNot Nothing AndAlso cerBytes IsNot Nothing Then
-                Try
-                    UploadFileWithFormData(keyBytes, cerBytes, rfc, fiel).Wait()
-                Catch ex As Exception
-                    Debug.WriteLine("Error en UploadFileWithFormData: " & ex.ToString())
-                End Try
-            Else
-                Debug.WriteLine("Advertencia: Archivos CER/KEY no presentes en la subida.")
-            End If
+                    ' --- Log y respuesta ---
+                    exec.salvarLog(userName, "Se creó el cliente: " & rfc)
 
-            ' --- Log y respuesta ---
-            exec.salvarLog(userName, "Se creó el cliente: " & rfc)
+                    If (clasificacion = "Cliente") Then
+                        Dim body As String = String.Empty
+                        Dim reader As StreamReader = New StreamReader(Server.MapPath("~/includes/recuperarContrasena.html"))
+                        body = reader.ReadToEnd
+                        body = body.Replace("{password}", password)
+                        body = body.Replace("{empleado}", "")
+                        body = body.Replace("{usuario}", rfc)
 
-            If (clasificacion = "Cliente") Then
-                Dim body As String = String.Empty
-                Dim reader As StreamReader = New StreamReader(Server.MapPath("~/includes/recuperarContrasena.html"))
-                body = reader.ReadToEnd
-                body = body.Replace("{password}", password)
-                body = body.Replace("{empleado}", "")
-                body = body.Replace("{usuario}", rfc)
+                        If email1 <> "" Then emailSvc.sendEmail(email1, "Bienvenido a Consultores MMendoza", body)
+                        If email2 <> "" Then emailSvc.sendEmail(email2, "Bienvenido a Consultores MMendoza", body)
+                        If email3 <> "" Then emailSvc.sendEmail(email3, "Bienvenido a Consultores MMendoza", body)
+                    End If
 
-                If email1 <> "" Then emailSvc.sendEmail(email1, "Bienvenido a Consultores MMendoza", body)
-                If email2 <> "" Then emailSvc.sendEmail(email2, "Bienvenido a Consultores MMendoza", body)
-                If email3 <> "" Then emailSvc.sendEmail(email3, "Bienvenido a Consultores MMendoza", body)
-            End If
+                    Response.Write("ok")
+                Case 300
+                    Response.Write(html.errorLabel("Error: " & mensaje))
+                Case 400
+                    Response.Write(html.errorLabel("Error de validación: " & mensaje))
+                Case Else
+                    Response.Write(html.errorLabel("Error inesperado (Código " & codigo & "): " & mensaje))
+            End Select
 
-            Response.Write("ok")
+
 
         Catch ex As Exception
             Response.Write(html.errorLabel("Error al crear cliente: " & ex.Message))
             Debug.WriteLine("Error completo en crearCliente: " & ex.ToString())
         End Try
-    End Sub
+    End Function
 
     Private Sub GetFiel()
         Dim rfc As String = Request("rfc")

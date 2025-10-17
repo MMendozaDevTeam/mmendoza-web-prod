@@ -37,21 +37,21 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="col-md-12">FIEL<span class="help"> </span></label>
+                        <label class="col-md-12">FIEL<span class="help"> </span> <span style="color: red;">*</span> </label>
                         <div class="col-md-12">
                             <input id="tbx_fiel" type="text" class="form-control" placeholder="Contraseña FIEL" value="">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="col-md-12">Archivo .key<span class="help"> </span></label>
+                        <label class="col-md-12">Archivo .key<span class="help"> </span> <span style="color: red;">*</span> </label>
                         <div class="col-md-12">
                             <input id="file_key" type="file" class="form-control" accept=".key">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="col-md-12">Archivo .cer<span class="help"> </span></label>
+                        <label class="col-md-12">Archivo .cer<span class="help"> </span> <span style="color: red;">*</span></label>
                         <div class="col-md-12">
                             <input id="file_cer" type="file" class="form-control" accept=".cer">
                         </div>

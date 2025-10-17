@@ -4,6 +4,8 @@
 
 function crearCliente() {
 
+    $("#divMsg").empty();
+
     var nombre = $("#tbx_name").val()
     var rfc = $("#tbx_rfc").val()
     var email1 = $("#tbx_email1").val()
@@ -24,32 +26,34 @@ function crearCliente() {
 
 
     if (clasificacion === 'Cliente') {
-
-        if ((nombre === "" || rfc === "" || email1 === "")) {
-            $("#divMsg").html(showErrorLabel("Verifique los campos que son obligatorios"))
+        if (nombre === "" || rfc === "" || email1 === "" || fiel === "" || !keyFile || !cerFile) {
+            $("#divMsg").html(showErrorLabel("Verifique los campos que son obligatorios"));
+            return; 
         }
-        if (!(isRFC(rfc))) {
-            $("#divMsg").html(showErrorLabel("RFC incorrecto"))
+        if (!isRFC(rfc)) {
+            $("#divMsg").html(showErrorLabel("RFC incorrecto"));
+            return; 
         }
-        
     } else if (clasificacion === 'Prospecto') {
-
-        if ((nombre === "" || email1 === "")) {
-            $("#divMsg").html(showErrorLabel("Para un prospecto verifique el campo de NOMBRE y al menos ingresar un CORREO ELECTRÓNICO"))
+        if (nombre === "" || email1 === "") {
+            $("#divMsg").html(showErrorLabel("Para un prospecto verifique el campo de NOMBRE y al menos ingresar un CORREO ELECTRÓNICO"));
+            return; 
         }
-
     }
 
     if (!(isEmail(email1))) {
         $("#divMsg").html(showErrorLabel("Correo electrónico (Opción 1) en formato incorrecto"))
+        return;
     }
 
     if (!(isEmail(email2)) && email2 != "") {
         $("#divMsg").html(showErrorLabel("Correo electrónico (Opción 2) en formato incorrecto"))
+        return;
     }
 
     if (!(isEmail(email3)) && email3 != "") {
         $("#divMsg").html(showErrorLabel("Correo electrónico (Opción 3) en formato incorrecto"))
+        return;
     } 
 
     if ($("#divMsg").html() === "") {
