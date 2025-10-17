@@ -208,31 +208,17 @@ Public Class global_exec
 
     Public Function cargarListaDeClientes(username As String) As DataSet
 
-        If (username = "Mendoza") Then
-            query = "select "
-            query += " c.id"
-            query += ",c.[name] as Nombre"
-            query += ",c.RFC "
-            query += ",c.clasificacion as [Clasificacion]"
-            query += ",c.email1"
-            query += ",c.cfdiscount"
-            query += ",c.validFiel"
-            query += " from tb_clientes c"
-            query += " where c.id = 135 or c.id = 58 or c.id = 234 or c.id = 229"
-            query += " order by c.[name]"
-        Else
-            query = "select "
-            query += " c.id"
-            query += ",c.[name] as Nombre"
-            query += ",c.RFC "
-            query += ",c.clasificacion as [Clasificacion]"
-            query += ",c.email1"
-            query += ",c.cfdiscount"
-            query += ",c.validFiel"
-            query += " from tb_clientes c"
-            query += " where c.active = 1"
-            query += " order by c.[name]"
-        End If
+        query = "select "
+        query += " c.id"
+        query += ",c.[name] as Nombre"
+        query += ",c.RFC "
+        query += ",c.clasificacion as [Clasificacion]"
+        query += ",c.email1"
+        query += ",c.cfdiscount"
+        query += ",c.validFiel"
+        query += " from tb_clientes c"
+        query += " where c.active = 1"
+        query += " order by c.[name]"
 
         db.ExecuteQuery(query)
         Return db.dataSet
